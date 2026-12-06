@@ -1,0 +1,55 @@
+# Python / Packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Large reference papers, slides & Office lock files (do not push to Git)
+*.pdf
+!outputs/**/figures/*.pdf
+!outputs/ch3_gpu/*.pdf
+!outputs/ch3_gpu_v2/*.pdf
+!docs/**/*.pdf
+*.pptx
+~$*
+答辩PPT配图/
+开题答辩逐页讲稿与评委问答锦囊.md
+GUI Agent 视觉 Token 剪枝与坐标保真/
+多轮对话可逆剪枝与按需 KV 召回/
+
+# Local model weights, datasets & bulky raw outputs
+models/
+data/
+vlm_data/
+Qwen*/
+outputs/raw/
+outputs/**/*.log
+outputs/**/*.pid
+outputs/ch3_gpu/*.json
+!outputs/ch3_gpu/gpu_suite_summary.json
+!outputs/ch3_gpu/dual_gate_summary.json
+!outputs/ch3_gpu/gate1_equivalence_report.json
+outputs/ch3_gpu_v2/*.json
+!outputs/ch3_gpu_v2/gpu_suite_summary.json
+!outputs/ch3_gpu_v2/dual_gate_summary.json
+!outputs/ch3_gpu_v2/gate1_equivalence_report.json
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.tar.gz
+*.zip
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

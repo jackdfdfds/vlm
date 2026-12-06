@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vlm-shelf"
+version = "0.3.0"
+description = "2D Spatial-Paged Reversible Visual Memory and Asynchronous Recall for Multi-Turn VLMs (Chapter 3 Implementation)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pillow",
+    "pyyaml",
+    "pandas",
+    "scipy",
+    "tqdm",
+    "tabulate",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,6 @@
+﻿Method,Attn Backend,Turn 1 (%),Turn 2 (%),Turn 3 (%),Turn 4 (%),Avg Acc (%),eta_GPU (%),Live Vis KV (MiB),CPU Shelf (MiB),Peak GPU (GiB),Host RSS (GiB),TTFT (ms),TPOT (ms),Decode (tok/s),Session E2E (ms),PCIe (MiB),PCIe Transfers,Unique Pages,PCIe Page Bloat
+Full Cache,sdpa,94.13,91.04,92.47,90.05,92.05,100.0,40.51,0.0,15.677,5.11,496.6,59.8,16.7,2153.1,0.0,0.0,0.0,
+FastV (Static Reuse),sdpa,73.16,47.14,38.97,43.41,51.16,25.47,10.32,0.0,15.678,5.11,507.3,59.7,16.8,1989.0,0.0,0.0,0.0,
+PyramidDrop (Static Reuse),sdpa,53.28,22.44,18.44,22.09,29.53,25.48,10.32,0.0,15.678,5.11,513.5,59.7,16.7,1879.1,0.0,0.0,0.0,
+ET-Prune (Static Reuse),sdpa,60.95,40.35,32.38,33.7,42.39,26.95,10.92,0.0,15.678,5.11,1002.7,59.7,16.7,2418.9,0.0,0.0,0.0,
+"Ours (SpatialShelf-Ch3, standard)",sdpa,85.33,80.32,73.19,61.89,76.07,25.47,10.32,34.64,15.68,5.11,519.7,59.6,16.8,2102.2,15.11,97.5,483.6,1.0

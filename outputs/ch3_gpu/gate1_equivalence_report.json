@@ -1,0 +1,280 @@
+{
+  "gate1_passed": true,
+  "all_exact_match_100pct": true,
+  "total_kd16_padded_slots": 0,
+  "total_kd16_straddle_pages": 0,
+  "equivalence_checks": [
+    {
+      "session_id": "MT-VQA-v2_132509",
+      "benchmark": "Dev-200",
+      "preds_full": [
+        "walking",
+        "yes"
+      ],
+      "preds_100_per_kv": [
+        "walking",
+        "yes"
+      ],
+      "preds_100_shared": [
+        "walking",
+        "yes"
+      ],
+      "exact_match_per_kv": true,
+      "exact_match_shared": true
+    },
+    {
+      "session_id": "MT-VQA-v2_132510",
+      "benchmark": "Dev-200",
+      "preds_full": [
+        "snowboard",
+        "snowboarding"
+      ],
+      "preds_100_per_kv": [
+        "snowboard",
+        "snowboarding"
+      ],
+      "preds_100_shared": [
+        "snowboard",
+        "snowboarding"
+      ],
+      "exact_match_per_kv": true,
+      "exact_match_shared": true
+    },
+    {
+      "session_id": "MT-VQA-v2_263586",
+      "benchmark": "Dev-200",
+      "preds_full": [
+        "right",
+        "pink"
+      ],
+      "preds_100_per_kv": [
+        "right",
+        "pink"
+      ],
+      "preds_100_shared": [
+        "right",
+        "pink"
+      ],
+      "exact_match_per_kv": true,
+      "exact_match_shared": true
+    },
+    {
+      "session_id": "MT-VQA-v2_394659",
+      "benchmark": "Dev-200",
+      "preds_full": [
+        "blue",
+        "not in photo"
+      ],
+      "preds_100_per_kv": [
+        "blue",
+        "not in photo"
+      ],
+      "preds_100_shared": [
+        "blue",
+        "not in photo"
+      ],
+      "exact_match_per_kv": true,
+      "exact_match_shared": true
+    },
+    {
+      "session_id": "MT-VQA-v2_525732",
+      "benchmark": "Dev-200",
+      "preds_full": [
+        "no",
+        "wetsuit"
+      ],
+      "preds_100_per_kv": [
+        "no",
+        "wetsuit"
+      ],
+      "preds_100_shared": [
+        "no",
+        "wetsuit"
+      ],
+      "exact_match_per_kv": true,
+      "exact_match_shared": true
+    },
+    {
+      "session_id": "MT-DocVQA_nkbl0226_p1",
+      "benchmark": "MT-DocVQA",
+      "preds_full": [
+        "UNIVERSITY OF CALIFORNIA, SAN DIEGO",
+        "SAN DIEGO"
+      ],
+      "preds_100_per_kv": [
+        "UNIVERSITY OF CALIFORNIA, SAN DIEGO",
+        "SAN DIEGO"
+      ],
+      "preds_100_shared": [
+        "UNIVERSITY OF CALIFORNIA, SAN DIEGO",
+        "SAN DIEGO"
+      ],
+      "exact_match_per_kv": true,
+      "exact_match_shared": true
+    },
+    {
+      "session_id": "MT-DocVQA_snbx0223_p22",
+      "benchmark": "MT-DocVQA",
+      "preds_full": [
+        "ITC Limited",
+        "AASHIYAAN"
+      ],
+      "preds_100_per_kv": [
+        "ITC Limited",
+        "AASHIYAAN"
+      ],
+      "preds_100_shared": [
+        "ITC Limited",
+        "AASHIYAAN"
+      ],
+      "exact_match_per_kv": true,
+      "exact_match_shared": true
+    },
+    {
+      "session_id": "MT-DocVQA_txpp0227_p10",
+      "benchmark": "MT-DocVQA",
+      "preds_full": [
+        "11:14 to 11:39 a.m.",
+        "Lee A. Waller"
+      ],
+      "preds_100_per_kv": [
+        "11:14 to 11:39 a.m.",
+        "Lee A. Waller"
+      ],
+      "preds_100_shared": [
+        "11:14 to 11:39 a.m.",
+        "Lee A. Waller"
+      ],
+      "exact_match_per_kv": true,
+      "exact_match_shared": true
+    },
+    {
+      "session_id": "MT-DocVQA_snbx0223_p44",
+      "benchmark": "MT-DocVQA",
+      "preds_full": [
+        "2",
+        "6"
+      ],
+      "preds_100_per_kv": [
+        "2",
+        "6"
+      ],
+      "preds_100_shared": [
+        "2",
+        "6"
+      ],
+      "exact_match_per_kv": true,
+      "exact_match_shared": true
+    },
+    {
+      "session_id": "MT-DocVQA_ylvj0223_p21",
+      "benchmark": "MT-DocVQA",
+      "preds_full": [
+        "CIGFIL LIMITED",
+        "CHENNAI"
+      ],
+      "preds_100_per_kv": [
+        "CIGFIL LIMITED",
+        "CHENNAI"
+      ],
+      "preds_100_shared": [
+        "CIGFIL LIMITED",
+        "CHENNAI"
+      ],
+      "exact_match_per_kv": true,
+      "exact_match_shared": true
+    }
+  ],
+  "kd16_geometry_checks": [
+    {
+      "session_id": "MT-VQA-v2_132509",
+      "grid": "22x22",
+      "num_pages": 28,
+      "padded_slots": 0,
+      "straddle_pages": 0,
+      "max_dh": 2.38,
+      "max_dw": 2.75
+    },
+    {
+      "session_id": "MT-VQA-v2_132510",
+      "grid": "18x13",
+      "num_pages": 13,
+      "padded_slots": 0,
+      "straddle_pages": 0,
+      "max_dh": 2.81,
+      "max_dw": 3.19
+    },
+    {
+      "session_id": "MT-VQA-v2_263586",
+      "grid": "17x23",
+      "num_pages": 23,
+      "padded_slots": 0,
+      "straddle_pages": 0,
+      "max_dh": 2.75,
+      "max_dw": 3.62
+    },
+    {
+      "session_id": "MT-VQA-v2_394659",
+      "grid": "17x23",
+      "num_pages": 23,
+      "padded_slots": 0,
+      "straddle_pages": 0,
+      "max_dh": 2.75,
+      "max_dw": 3.62
+    },
+    {
+      "session_id": "MT-VQA-v2_525732",
+      "grid": "23x15",
+      "num_pages": 20,
+      "padded_slots": 0,
+      "straddle_pages": 0,
+      "max_dh": 3.12,
+      "max_dw": 3.5
+    },
+    {
+      "session_id": "MT-DocVQA_nkbl0226_p1",
+      "grid": "31x24",
+      "num_pages": 43,
+      "padded_slots": 0,
+      "straddle_pages": 0,
+      "max_dh": 3.31,
+      "max_dw": 3.31
+    },
+    {
+      "session_id": "MT-DocVQA_snbx0223_p22",
+      "grid": "32x23",
+      "num_pages": 42,
+      "padded_slots": 0,
+      "straddle_pages": 0,
+      "max_dh": 3.38,
+      "max_dw": 3.19
+    },
+    {
+      "session_id": "MT-DocVQA_txpp0227_p10",
+      "grid": "38x19",
+      "num_pages": 42,
+      "padded_slots": 0,
+      "straddle_pages": 0,
+      "max_dh": 3.0,
+      "max_dw": 2.75
+    },
+    {
+      "session_id": "MT-DocVQA_snbx0223_p44",
+      "grid": "32x23",
+      "num_pages": 42,
+      "padded_slots": 0,
+      "straddle_pages": 0,
+      "max_dh": 3.38,
+      "max_dw": 3.19
+    },
+    {
+      "session_id": "MT-DocVQA_ylvj0223_p21",
+      "grid": "32x23",
+      "num_pages": 42,
+      "padded_slots": 0,
+      "straddle_pages": 0,
+      "max_dh": 3.38,
+      "max_dw": 3.19
+    }
+  ]
+}

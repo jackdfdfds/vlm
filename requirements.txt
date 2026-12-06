@@ -1,0 +1,23 @@
+# Core runtime dependencies (install torch/torchvision matching your CUDA version first)
+# Verified on remote py312: torch==2.13.0+cu132, torchvision==0.28.0+cu132, transformers==5.24.1
+accelerate>=1.0.0
+huggingface_hub>=0.25.0
+datasets>=3.0.0
+modelscope>=1.18.0
+qwen-vl-utils>=0.0.10
+av>=12.0.0
+pillow>=10.0.0
+opencv-python-headless>=4.9.0
+numpy>=1.26.0
+scipy>=1.12.0
+pandas>=2.2.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+tqdm>=4.66.0
+tabulate>=0.9.0
+pyyaml>=6.0.1
+einops>=0.8.0
+rouge-score>=0.1.2
+openpyxl>=3.1.0
+pyarrow>=15.0.0
+pytest>=8.0.0

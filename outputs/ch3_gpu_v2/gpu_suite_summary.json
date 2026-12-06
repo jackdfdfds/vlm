@@ -1,0 +1,148 @@
+{
+  "started_at": "2026-12-05 21:34:50",
+  "gpu_name": "NVIDIA L4",
+  "cuda_available": true,
+  "torch_version": "2.14.1+cu130",
+  "stages": {
+    "table_3_1_convbench_min": 87.51,
+    "table_3_2_mt-docvqa_min": 52.45,
+    "table_3_2_mt-textvqa_min": 28.04,
+    "table_3_4_and_fig_3_5_min": 53.82,
+    "table_3_3_q25_min": 77.03,
+    "table_3_3_q3_min": 55.68
+  },
+  "sanity_q25": {
+    "model": "Qwen2.5-VL-7B-Instruct",
+    "all_exact_match_100pct": true,
+    "checks": [
+      {
+        "session_id": "MT-GQA_n161313",
+        "benchmark": "MT-GQA",
+        "preds_full": [
+          "no",
+          "sky"
+        ],
+        "preds_shelf_100": [
+          "no",
+          "sky"
+        ],
+        "preds_ours_std": [
+          "no",
+          "snow"
+        ],
+        "exact_match_100pct": true,
+        "scores_full": [
+          100.0,
+          100.0
+        ],
+        "scores_ours_std": [
+          100.0,
+          0.0
+        ],
+        "eta_gpu_measured_pct": 26.71,
+        "eta_gpu_theory_pct": 25.46,
+        "oracle_recall_pct": 25.0,
+        "peak_gpu_gb": 15.622,
+        "attn_backend": "sdpa"
+      },
+      {
+        "session_id": "MT-DocVQA_nkbl0226_p1",
+        "benchmark": "MT-DocVQA",
+        "preds_full": [
+          "UNIVERSITY OF CALIFORNIA",
+          "SAN DIEGO"
+        ],
+        "preds_shelf_100": [
+          "UNIVERSITY OF CALIFORNIA",
+          "SAN DIEGO"
+        ],
+        "preds_ours_std": [
+          "UNIVERSITY OF CALIFORNIA",
+          "BERKELEY"
+        ],
+        "exact_match_100pct": true,
+        "scores_full": [
+          100.0,
+          100.0
+        ],
+        "scores_ours_std": [
+          100.0,
+          0.0
+        ],
+        "eta_gpu_measured_pct": 25.15,
+        "eta_gpu_theory_pct": 25.46,
+        "oracle_recall_pct": 61.25,
+        "peak_gpu_gb": 15.904,
+        "attn_backend": "sdpa"
+      }
+    ]
+  },
+  "sanity_q3": {
+    "model": "Qwen3-VL-8B-Instruct",
+    "all_exact_match_100pct": true,
+    "checks": [
+      {
+        "session_id": "MT-GQA_n161313",
+        "benchmark": "MT-GQA",
+        "preds_full": [
+          "no",
+          "snow"
+        ],
+        "preds_shelf_100": [
+          "no",
+          "snow"
+        ],
+        "preds_ours_std": [
+          "no",
+          "sky"
+        ],
+        "exact_match_100pct": true,
+        "scores_full": [
+          100.0,
+          0.0
+        ],
+        "scores_ours_std": [
+          100.0,
+          100.0
+        ],
+        "eta_gpu_measured_pct": 31.56,
+        "eta_gpu_theory_pct": 28.36,
+        "oracle_recall_pct": 46.88,
+        "peak_gpu_gb": 16.567,
+        "attn_backend": "sdpa"
+      },
+      {
+        "session_id": "MT-DocVQA_nkbl0226_p1",
+        "benchmark": "MT-DocVQA",
+        "preds_full": [
+          "UNIVERSITY OF CALIFORNIA, SAN DIEGO",
+          "SAN DIEGO"
+        ],
+        "preds_shelf_100": [
+          "UNIVERSITY OF CALIFORNIA, SAN DIEGO",
+          "SAN DIEGO"
+        ],
+        "preds_ours_std": [
+          "UNIVERSITY OF CALIFORNIA, SAN DIEGO",
+          "SAN DIEGO"
+        ],
+        "exact_match_100pct": true,
+        "scores_full": [
+          100.0,
+          100.0
+        ],
+        "scores_ours_std": [
+          100.0,
+          100.0
+        ],
+        "eta_gpu_measured_pct": 31.2,
+        "eta_gpu_theory_pct": 28.36,
+        "oracle_recall_pct": 66.41,
+        "peak_gpu_gb": 16.686,
+        "attn_backend": "sdpa"
+      }
+    ]
+  },
+  "elapsed_min": 55.71,
+  "completed_at": "2026-12-06 03:51:46"
+}

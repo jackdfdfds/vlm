@@ -1,0 +1,67 @@
+# Frozen Stage-0 (Dev-200) default hyperparameters for Chapter 3
+# Reference: 实验具体安排与执行手册.md (对齐定稿开题报告版) & 硕士学位论文开题报告.md (Sections 3.2, 6.2)
+
+backbone:
+  default_gpu_model: "Qwen/Qwen2.5-VL-7B-Instruct"
+  default_cpu_verify_model: "/model/HuggingFace/Qwen/Qwen2.5-VL-3B-Instruct"
+  qwen3_gpu_model: "/model/ModelScope/Qwen/Qwen3-VL-8B-Instruct"
+  qwen3_thinking_4b_model: "/model/ModelScope/Qwen/Qwen3-VL-4B-Thinking"
+  qwen3_thinking_8b_model: "/model/ModelScope/Qwen/Qwen3-VL-8B-Thinking"
+  dtype: "bfloat16"
+
+decoding:
+  do_sample: false
+  max_new_tokens: 64
+  seed: 42
+
+spatial_shelf:
+  shallow_layers_qwen25: 2
+  shallow_layers_qwen3: 4          # Protects DeepStack layers 0, 1, 2 + entry boundary
+  page_size_2d: 4                  # 4x4 = 16 tokens per 2D page (swept across P in {4, 16, 64})
+  num_layer_groups: 4              # G_L = 4 middle/deep layer groups
+  anchor_mode: "uniform_2d"
+  page_mode: "morton_2d"           # Recursive 16-multiple 2D KD-bisection + local Morton order
+  use_valid_mask: true
+  align_remainder: true
+  # Main routing & scorer switches (explicitly frozen & decomposed in Table 3.4 Ablation C)
+  gqa_mode: "gqa_per_kv_head"      # Per-KV-head group-aligned independent page selection
+  scorer_mode: "ours_inv_mrope"    # Pre-RoPE [m, M] + Page-Centroid Inverse M-RoPE rotation
+  bound_mode: "ellipsoid"
+  use_sink_calibration: true
+  ellipsoid_beta: 0.60
+  query_agg_mode: "max_plus_last"
+  horiz_continuation_weight: 0.22
+  archive_visibility_mode: "active_only"
+  record_oracle_recall: false      # MUST stay false during pure performance timing runs!
+
+# Standardized GPU active visual KV budget tiers (eta_GPU)
+# Main tables (Table 3.1 / 4.1) evaluate ONLY `tight` and `standard`; `generous` is swept in Fig 3.5.
+main_table_tiers: ["tight", "standard"]
+
+budget_tiers:
+  tight:
+    rho_a: 0.05
+    rho_r: 0.05
+    target_eta_gpu_qwen25_7b: 0.1768
+    target_eta_gpu_qwen3_8b: 0.2097
+  standard:
+    rho_a: 0.08
+    rho_r: 0.10
+    target_eta_gpu_qwen25_7b: 0.2546
+    target_eta_gpu_qwen3_8b: 0.2836
+  generous:
+    rho_a: 0.10
+    rho_r: 0.20
+    target_eta_gpu_qwen25_7b: 0.3732
+    target_eta_gpu_qwen3_8b: 0.3894
+
+profiling:
+  warmup_samples: 5
+  cpu_verify_warmup_samples: 1
+  units:
+    memory: "MiB/GiB (2^20 / 2^30 B)"
+    bandwidth: "GB/s (10^9 B/s)"
+
+sensitivity_grid:
+  rho_a_values: [0.00, 0.05, 0.08, 0.12]
+  rho_r_values: [0.05, 0.10, 0.15, 0.25]

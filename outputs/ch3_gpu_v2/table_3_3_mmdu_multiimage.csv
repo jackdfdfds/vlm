@@ -1,0 +1,17 @@
+﻿Model,Protocol,Method,Attn Backend,Turns 1-3 (%),Turns 4-8 (%),Turns 9+ (%),Dynamic Subset (%),Runnable Imgs,Avg Acc (%),eta_GPU (%),Live Vis KV (MiB),CPU Shelf (MiB),Peak GPU (GiB),Host RSS (GiB),TTFT (ms),TPOT (ms),Decode (tok/s),Session E2E (ms),PCIe (MiB),PCIe Transfers,Unique Pages,OOM Rate (%),Miss Rate (%),PCIe Page Bloat
+Qwen2.5-VL-7B-Instruct,original_order,Full Cache,sdpa,9.25,9.16,11.86,10.21,2-5,10.21,100.0,60.12,0.0,15.846,5.11,407.3,60.1,16.6,31397.3,0.0,0.0,0.0,0.0,,
+Qwen2.5-VL-7B-Instruct,original_order,SnapKV (NeurIPS'24),sdpa,8.97,9.2,12.15,10.23,2-5,10.23,25.44,15.29,0.0,15.745,5.11,414.6,59.9,16.7,31271.4,0.0,0.0,0.0,0.0,,
+Qwen2.5-VL-7B-Instruct,original_order,VL-Cache (ICLR'25),sdpa,8.83,9.14,11.79,10.12,2-5,10.12,25.46,15.31,0.0,15.745,5.11,421.7,59.9,16.7,31218.5,0.0,0.0,0.0,0.0,,
+Qwen2.5-VL-7B-Instruct,original_order,SnapKV + MixKV (ICLR'26),sdpa,9.07,9.01,11.81,10.08,2-5,10.08,25.44,15.29,0.0,15.745,5.11,416.4,59.9,16.7,31305.6,0.0,0.0,0.0,0.0,,
+Qwen2.5-VL-7B-Instruct,original_order,"ReKV (ICLR'25, Mean-Key)",sdpa,8.87,8.78,11.97,9.97,2-5,9.97,19.55,11.21,60.12,15.72,5.11,442.3,59.9,16.7,31668.0,143.78,430.5,0.0,0.0,,
+Qwen2.5-VL-7B-Instruct,original_order,ArkVale-Visual (NeurIPS'24),masked_sdpa,8.87,8.84,11.58,9.9,2-5,9.9,25.29,15.34,56.52,15.776,5.11,485.2,133.8,7.5,67696.8,604.4,11871.7,77362.6,0.0,19.2,
+Qwen2.5-VL-7B-Instruct,original_order,"Ours (SpatialShelf-Ch3, standard)",sdpa,9.02,8.96,11.87,10.08,2-5,10.08,25.42,15.14,51.39,15.769,5.11,432.8,59.9,16.7,31436.6,77.19,399.8,2470.0,0.0,,1.0
+Qwen2.5-VL-7B-Instruct,original_order,"Ours (Full Prior-Vis Archive Control, standard)",sdpa,8.99,8.96,12.04,10.12,2-5,10.12,25.42,15.14,51.39,15.769,5.11,436.3,59.9,16.7,31454.0,77.19,399.8,2470.0,0.0,,1.0
+Qwen3-VL-8B-Instruct,original_order,Full Cache,sdpa,8.39,7.6,9.82,8.79,2-5,8.79,100.0,78.67,0.0,16.93,7.05,290.7,66.6,15.0,32827.4,0.0,0.0,0.0,0.0,,
+Qwen3-VL-8B-Instruct,original_order,SnapKV (NeurIPS'24),sdpa,8.3,7.76,9.84,8.86,2-5,8.86,28.35,22.3,0.0,16.761,7.05,304.6,66.5,15.0,32794.9,0.0,0.0,0.0,0.0,,
+Qwen3-VL-8B-Instruct,original_order,VL-Cache (ICLR'25),sdpa,8.36,7.49,9.67,8.68,2-5,8.68,28.36,22.31,0.0,16.761,7.05,308.1,66.5,15.0,32812.4,0.0,0.0,0.0,0.0,,
+Qwen3-VL-8B-Instruct,original_order,SnapKV + MixKV (ICLR'26),sdpa,8.23,7.92,9.08,8.69,2-5,8.69,28.35,22.3,0.0,16.761,7.05,319.5,66.5,15.0,32841.4,0.0,0.0,0.0,0.0,,
+Qwen3-VL-8B-Instruct,original_order,"ReKV (ICLR'25, Mean-Key)",sdpa,8.81,7.75,10.23,9.01,2-5,9.01,25.92,20.96,78.67,16.762,7.05,343.0,66.5,15.0,33323.0,233.68,525.6,0.0,0.0,,
+Qwen3-VL-8B-Instruct,original_order,ArkVale-Visual (NeurIPS'24),masked_sdpa,8.37,7.8,9.57,8.73,2-5,8.73,28.53,22.45,72.2,16.776,7.05,426.3,211.2,4.8,100187.6,869.6,14633.6,111309.1,0.0,24.6,
+Qwen3-VL-8B-Instruct,original_order,"Ours (SpatialShelf-Ch3, standard)",sdpa,8.19,7.58,9.69,8.65,2-5,8.65,28.47,22.42,63.4,16.78,7.05,325.2,66.5,15.0,33026.6,83.6,467.2,1337.6,0.0,,1.0
+Qwen3-VL-8B-Instruct,original_order,"Ours (Full Prior-Vis Archive Control, standard)",sdpa,8.1,7.43,9.82,8.64,2-5,8.64,28.47,22.42,63.4,16.78,7.05,331.8,66.5,15.0,33047.2,83.6,467.2,1337.6,0.0,,1.0
