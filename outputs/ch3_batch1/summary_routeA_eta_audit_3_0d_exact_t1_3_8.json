@@ -1,0 +1,9 @@
+{
+  "completed_at": "2026-12-07 16:58:30",
+  "elapsed_min": 42.87,
+  "subparts": [
+    "eta_audit_3_0d",
+    "exact_t1_3_8"
+  ],
+  "dev_sessions": 200
+}

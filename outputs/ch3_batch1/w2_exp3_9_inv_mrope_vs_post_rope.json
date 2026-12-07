@@ -1,0 +1,270 @@
+{
+  "table": [
+    {
+      "Regime": "DocVQA Dev P=16",
+      "Scorer": "Pre-RoPE No-Rot",
+      "N": 200,
+      "Avg Acc (95% CI %)": "76.19 ± 2.98",
+      "Recall@K (95% CI %)": "43.06 ± 0.88",
+      "eta_GPU (%)": 24.56,
+      "dH/dW mean": "0.99/2.13/3.31/1.12/2.43/3.31",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "DocVQA Dev P=16",
+      "Scorer": "Post-RoPE Directory",
+      "N": 200,
+      "Avg Acc (95% CI %)": "83.34 ± 2.65",
+      "Recall@K (95% CI %)": "57.35 ± 0.71",
+      "eta_GPU (%)": 25.38,
+      "dH/dW mean": "0.99/2.13/3.31/1.12/2.43/3.31",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "DocVQA Dev P=16",
+      "Scorer": "Centroid Inv-MRoPE (Ours)",
+      "N": 200,
+      "Avg Acc (95% CI %)": "82.79 ± 2.67",
+      "Recall@K (95% CI %)": "57.34 ± 0.71",
+      "eta_GPU (%)": 24.56,
+      "dH/dW mean": "0.99/2.13/3.31/1.12/2.43/3.31",
+      "Inv vs Post Paired": "Acc -0.55(p=0.227) / Rec -0.01(p=0.907)"
+    },
+    {
+      "Regime": "DocVQA Dev P=16",
+      "Scorer": "Exact Delta-Pos (Upper)",
+      "N": 200,
+      "Avg Acc (95% CI %)": "82.78 ± 2.80",
+      "Recall@K (95% CI %)": "57.35 ± 0.69",
+      "eta_GPU (%)": 24.56,
+      "dH/dW mean": "0.99/2.13/3.31/1.12/2.43/3.31",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "DocVQA Dev P=64",
+      "Scorer": "Pre-RoPE No-Rot",
+      "N": 200,
+      "Avg Acc (95% CI %)": "71.49 ± 3.53",
+      "Recall@K (95% CI %)": "39.55 ± 1.19",
+      "eta_GPU (%)": 28.55,
+      "dH/dW mean": "1.96/4.15/6.38/2.33/5.04/6.77",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "DocVQA Dev P=64",
+      "Scorer": "Post-RoPE Directory",
+      "N": 200,
+      "Avg Acc (95% CI %)": "76.33 ± 3.16",
+      "Recall@K (95% CI %)": "55.38 ± 1.05",
+      "eta_GPU (%)": 28.75,
+      "dH/dW mean": "1.96/4.15/6.38/2.33/5.04/6.77",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "DocVQA Dev P=64",
+      "Scorer": "Centroid Inv-MRoPE (Ours)",
+      "N": 200,
+      "Avg Acc (95% CI %)": "76.92 ± 3.26",
+      "Recall@K (95% CI %)": "55.60 ± 1.06",
+      "eta_GPU (%)": 28.55,
+      "dH/dW mean": "1.96/4.15/6.38/2.33/5.04/6.77",
+      "Inv vs Post Paired": "Acc +0.59(p=0.299) / Rec +0.22(p=0.025)"
+    },
+    {
+      "Regime": "DocVQA Dev P=64",
+      "Scorer": "Exact Delta-Pos (Upper)",
+      "N": 200,
+      "Avg Acc (95% CI %)": "77.07 ± 3.24",
+      "Recall@K (95% CI %)": "55.47 ± 1.11",
+      "eta_GPU (%)": 28.55,
+      "dH/dW mean": "1.96/4.15/6.38/2.33/5.04/6.77",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "4-Img DocVQA P=16",
+      "Scorer": "Pre-RoPE No-Rot",
+      "N": 50,
+      "Avg Acc (95% CI %)": "68.68 ± 4.18",
+      "Recall@K (95% CI %)": "46.77 ± 0.88",
+      "eta_GPU (%)": 24.91,
+      "dH/dW mean": "0.99/2.13/3.31/1.12/2.43/3.31",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "4-Img DocVQA P=16",
+      "Scorer": "Post-RoPE Directory",
+      "N": 50,
+      "Avg Acc (95% CI %)": "75.63 ± 4.15",
+      "Recall@K (95% CI %)": "60.59 ± 0.67",
+      "eta_GPU (%)": 25.73,
+      "dH/dW mean": "0.99/2.13/3.31/1.12/2.43/3.31",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "4-Img DocVQA P=16",
+      "Scorer": "Centroid Inv-MRoPE (Ours)",
+      "N": 50,
+      "Avg Acc (95% CI %)": "75.00 ± 4.54",
+      "Recall@K (95% CI %)": "60.66 ± 0.64",
+      "eta_GPU (%)": 24.91,
+      "dH/dW mean": "0.99/2.13/3.31/1.12/2.43/3.31",
+      "Inv vs Post Paired": "Acc -0.62(p=0.573) / Rec +0.07(p=0.306)"
+    },
+    {
+      "Regime": "4-Img DocVQA P=16",
+      "Scorer": "Exact Delta-Pos (Upper)",
+      "N": 50,
+      "Avg Acc (95% CI %)": "74.80 ± 4.47",
+      "Recall@K (95% CI %)": "60.60 ± 0.65",
+      "eta_GPU (%)": 24.91,
+      "dH/dW mean": "0.99/2.13/3.31/1.12/2.43/3.31",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "4-Img DocVQA P=64",
+      "Scorer": "Pre-RoPE No-Rot",
+      "N": 50,
+      "Avg Acc (95% CI %)": "67.03 ± 5.26",
+      "Recall@K (95% CI %)": "39.94 ± 1.29",
+      "eta_GPU (%)": 25.58,
+      "dH/dW mean": "1.96/4.15/6.38/2.33/5.04/6.77",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "4-Img DocVQA P=64",
+      "Scorer": "Post-RoPE Directory",
+      "N": 50,
+      "Avg Acc (95% CI %)": "71.34 ± 4.91",
+      "Recall@K (95% CI %)": "55.76 ± 1.02",
+      "eta_GPU (%)": 25.78,
+      "dH/dW mean": "1.96/4.15/6.38/2.33/5.04/6.77",
+      "Inv vs Post Paired": "-"
+    },
+    {
+      "Regime": "4-Img DocVQA P=64",
+      "Scorer": "Centroid Inv-MRoPE (Ours)",
+      "N": 50,
+      "Avg Acc (95% CI %)": "71.47 ± 4.84",
+      "Recall@K (95% CI %)": "55.92 ± 1.04",
+      "eta_GPU (%)": 25.58,
+      "dH/dW mean": "1.96/4.15/6.38/2.33/5.04/6.77",
+      "Inv vs Post Paired": "Acc +0.14(p=0.842) / Rec +0.16(p=0.289)"
+    },
+    {
+      "Regime": "4-Img DocVQA P=64",
+      "Scorer": "Exact Delta-Pos (Upper)",
+      "N": 50,
+      "Avg Acc (95% CI %)": "71.90 ± 5.01",
+      "Recall@K (95% CI %)": "55.80 ± 1.04",
+      "eta_GPU (%)": 25.58,
+      "dH/dW mean": "1.96/4.15/6.38/2.33/5.04/6.77",
+      "Inv vs Post Paired": "-"
+    }
+  ],
+  "details": {
+    "split_meta": {
+      "total_records": 708,
+      "unique_image_ids": 566,
+      "dev_sessions": 204,
+      "dev_unique_image_ids": 169,
+      "test_sessions": 504,
+      "test_unique_image_ids": 397,
+      "overlap_count": 0,
+      "seed": 42,
+      "returned_split": "dev",
+      "returned_sessions": 200
+    },
+    "docvqa_dev_p16_inv_vs_post": {
+      "acc": {
+        "diff": -0.5464920000000001,
+        "p_value": 0.2273863068465767,
+        "ci_lo": -1.5079939875,
+        "ci_hi": 0.3036047999999996,
+        "n": 200
+      },
+      "recall": {
+        "diff": -0.007621000000000073,
+        "p_value": 0.9065467266366817,
+        "ci_lo": -0.12537161250000017,
+        "ci_hi": 0.11049849999999985,
+        "n": 200
+      }
+    },
+    "docvqa_dev_p16_inv_vs_norot_rec": {
+      "diff": 14.284974499999999,
+      "p_value": 0.0004997501249375312,
+      "ci_lo": 13.56759735,
+      "ci_hi": 14.9271256625,
+      "n": 200
+    },
+    "docvqa_dev_p64_inv_vs_post": {
+      "acc": {
+        "diff": 0.5885029999999999,
+        "p_value": 0.2993503248375812,
+        "ci_lo": -0.5414845125000002,
+        "ci_hi": 1.7135334750000002,
+        "n": 200
+      },
+      "recall": {
+        "diff": 0.2226499999999998,
+        "p_value": 0.025487256371814093,
+        "ci_lo": 0.03124129999999971,
+        "ci_hi": 0.4101465624999997,
+        "n": 200
+      }
+    },
+    "docvqa_dev_p64_inv_vs_norot_rec": {
+      "diff": 16.0429635,
+      "p_value": 0.0004997501249375312,
+      "ci_lo": 15.050674862500001,
+      "ci_hi": 17.1017545875,
+      "n": 200
+    },
+    "4img_docvqa_p16_inv_vs_post": {
+      "acc": {
+        "diff": -0.6223820000000001,
+        "p_value": 0.5727136431784108,
+        "ci_lo": -2.85265975,
+        "ci_hi": 1.6362503999999964,
+        "n": 50
+      },
+      "recall": {
+        "diff": 0.07070400000000006,
+        "p_value": 0.3058470764617691,
+        "ci_lo": -0.06784334999999994,
+        "ci_hi": 0.2047885500000004,
+        "n": 50
+      }
+    },
+    "4img_docvqa_p16_inv_vs_norot_rec": {
+      "diff": 13.897604,
+      "p_value": 0.0004997501249375312,
+      "ci_lo": 13.118982100000002,
+      "ci_hi": 14.6654416,
+      "n": 50
+    },
+    "4img_docvqa_p64_inv_vs_post": {
+      "acc": {
+        "diff": 0.1368560000000001,
+        "p_value": 0.8415792103948025,
+        "ci_lo": -1.26171075,
+        "ci_hi": 1.6305474999999998,
+        "n": 50
+      },
+      "recall": {
+        "diff": 0.15583999999999976,
+        "p_value": 0.2888555722138931,
+        "ci_lo": -0.14255640000000022,
+        "ci_hi": 0.4225287499999996,
+        "n": 50
+      }
+    },
+    "4img_docvqa_p64_inv_vs_norot_rec": {
+      "diff": 15.977084,
+      "p_value": 0.0004997501249375312,
+      "ci_lo": 14.903684899999998,
+      "ci_hi": 17.0568515,
+      "n": 50
+    }
+  }
+}

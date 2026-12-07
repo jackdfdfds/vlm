@@ -1,0 +1,54 @@
+{
+  "table": [
+    {
+      "Method": "Full Cache (100%)",
+      "N": 50,
+      "Avg Words": 167.4,
+      "Turn 1 (/10)": 6.14,
+      "Turn 2 (/10)": 6.14,
+      "Turn 3 (/10)": 5.58,
+      "Avg Score (95% CI /10)": "5.95 ± 0.56",
+      "Retention (%)": 100.0,
+      "vs SnapKV": "-"
+    },
+    {
+      "Method": "SnapKV (18%)",
+      "N": 50,
+      "Avg Words": 175.6,
+      "Turn 1 (/10)": 5.72,
+      "Turn 2 (/10)": 5.5,
+      "Turn 3 (/10)": 4.8,
+      "Avg Score (95% CI /10)": "5.34 ± 0.60",
+      "Retention (%)": 89.7,
+      "vs SnapKV": "-"
+    },
+    {
+      "Method": "Ours P=16 (A=8%, R=10%, h_w=0.0)",
+      "N": 50,
+      "Avg Words": 170.7,
+      "Turn 1 (/10)": 5.6,
+      "Turn 2 (/10)": 5.36,
+      "Turn 3 (/10)": 5.04,
+      "Avg Score (95% CI /10)": "5.33 ± 0.60",
+      "Retention (%)": 89.6,
+      "vs SnapKV": "-0.01 (p=0.9655)"
+    }
+  ],
+  "details": {
+    "ours_vs_snapkv": {
+      "diff": -0.006666666666666678,
+      "p_value": 0.9655172413793104,
+      "ci_lo": -0.32683333333333336,
+      "ci_hi": 0.30666666666666664,
+      "n": 50
+    },
+    "ours_vs_full": {
+      "diff": -0.62,
+      "p_value": 0.025487256371814093,
+      "ci_lo": -1.1935000000000002,
+      "ci_hi": -0.13333333333333336,
+      "n": 50
+    },
+    "judge_model": "/root/vlm/Qwen2.5-32B-Instruct"
+  }
+}

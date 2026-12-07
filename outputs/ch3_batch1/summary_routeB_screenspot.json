@@ -1,0 +1,8 @@
+{
+  "completed_at": "2026-12-07 16:41:12",
+  "elapsed_min": 125.86,
+  "benchmarks": [
+    "screenspot"
+  ],
+  "n_samples": 500
+}

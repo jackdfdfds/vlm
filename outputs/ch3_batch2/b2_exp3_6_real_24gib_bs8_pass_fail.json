@@ -1,0 +1,34 @@
+{
+  "full_cache": {
+    "oom": true,
+    "would_oom_24gib": true,
+    "completed_sessions": 3,
+    "target_sessions": 8,
+    "peak_gpu_gib": 22.854,
+    "end_gpu_gib": 22.759,
+    "total_live_vis_kv_gib": 3.205,
+    "total_cpu_shelf_gib": 0.0,
+    "host_rss_gib": 5.05,
+    "avg_acc_pct": 76.09,
+    "cap_gib": 24.0,
+    "method": "full_cache",
+    "probe_bs": 8,
+    "probe_images": 16
+  },
+  "ours_frozen": {
+    "oom": false,
+    "would_oom_24gib": false,
+    "completed_sessions": 8,
+    "target_sessions": 8,
+    "peak_gpu_gib": 22.903,
+    "end_gpu_gib": 20.364,
+    "total_live_vis_kv_gib": 2.113,
+    "total_cpu_shelf_gib": 7.279,
+    "host_rss_gib": 17.97,
+    "avg_acc_pct": 72.44,
+    "cap_gib": 24.0,
+    "method": "ours_frozen",
+    "probe_bs": 8,
+    "probe_images": 16
+  }
+}

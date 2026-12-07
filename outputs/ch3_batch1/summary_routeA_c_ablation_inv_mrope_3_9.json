@@ -1,0 +1,9 @@
+{
+  "completed_at": "2026-12-07 17:26:43",
+  "elapsed_min": 171.55,
+  "subparts": [
+    "c_ablation",
+    "inv_mrope_3_9"
+  ],
+  "dev_sessions": 200
+}

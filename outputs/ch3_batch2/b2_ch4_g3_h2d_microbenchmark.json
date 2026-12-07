@@ -1,0 +1,64 @@
+{
+  "table": [
+    {
+      "Target Payload (MiB)": 0.22,
+      "Actual Payload (MiB)": 0.219,
+      "CPU Gather (ms)": 0.0079,
+      "Pinned H2D (ms)": 0.0054,
+      "H2D BW (GB/s)": 42.68,
+      "Gather+H2D (ms)": 0.0133,
+      "1-Layer Fwd (ms)": 0.4578,
+      "Hidable in 1 Layer?": "YES"
+    },
+    {
+      "Target Payload (MiB)": 0.5,
+      "Actual Payload (MiB)": 0.5,
+      "CPU Gather (ms)": 0.0084,
+      "Pinned H2D (ms)": 0.0105,
+      "H2D BW (GB/s)": 49.72,
+      "Gather+H2D (ms)": 0.0189,
+      "1-Layer Fwd (ms)": 0.4578,
+      "Hidable in 1 Layer?": "YES"
+    },
+    {
+      "Target Payload (MiB)": 1.0,
+      "Actual Payload (MiB)": 1.0,
+      "CPU Gather (ms)": 0.0086,
+      "Pinned H2D (ms)": 0.0201,
+      "H2D BW (GB/s)": 52.08,
+      "Gather+H2D (ms)": 0.0287,
+      "1-Layer Fwd (ms)": 0.4578,
+      "Hidable in 1 Layer?": "YES"
+    },
+    {
+      "Target Payload (MiB)": 2.0,
+      "Actual Payload (MiB)": 2.0,
+      "CPU Gather (ms)": 0.0101,
+      "Pinned H2D (ms)": 0.0387,
+      "H2D BW (GB/s)": 54.22,
+      "Gather+H2D (ms)": 0.0488,
+      "1-Layer Fwd (ms)": 0.4578,
+      "Hidable in 1 Layer?": "YES"
+    },
+    {
+      "Target Payload (MiB)": 4.0,
+      "Actual Payload (MiB)": 4.0,
+      "CPU Gather (ms)": 0.0134,
+      "Pinned H2D (ms)": 0.0764,
+      "H2D BW (GB/s)": 54.89,
+      "Gather+H2D (ms)": 0.0898,
+      "1-Layer Fwd (ms)": 0.4578,
+      "Hidable in 1 Layer?": "YES"
+    },
+    {
+      "Target Payload (MiB)": 7.0,
+      "Actual Payload (MiB)": 7.0,
+      "CPU Gather (ms)": 0.0186,
+      "Pinned H2D (ms)": 0.1445,
+      "H2D BW (GB/s)": 50.8,
+      "Gather+H2D (ms)": 0.1631,
+      "1-Layer Fwd (ms)": 0.4578,
+      "Hidable in 1 Layer?": "YES"
+    }
+  ]
+}

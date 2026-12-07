@@ -5,6 +5,7 @@
 version: "ch3-frozen-v1"
 frozen_date: "2026-12-08"
 frozen_from_dev_suite: "outputs/ch3_batch1"
+frozen_git_commit: "19a0d4fedaf12f9623fff40d5fc57ce78975abda"
 dev_evidence_summary:
   r7_p4_int8_docvqa_dev200: "91.37 +- 1.73% vs P=16 82.79 +- 2.67% (+8.57 pp, p=0.0005), Recall 65.78% (+8.44 pp), iso-VRAM eta=24.71%, PCIe -14%"
   r7_p4_int8_vqav2_dev200: "81.92 +- 2.61% (98.0% retention), Recall 61.72% (+5.04 pp, p=0.0005), PCIe -24%, iso-VRAM eta=24.78%"
@@ -13,6 +14,8 @@ dev_evidence_summary:
   r4_horiz_cont: "Disabled (0.0) per R4"
   r5_gqa_mode: "Kept gqa_per_kv_head per R5"
   exp3_8_exact_t1_docvqa_dev200: "Turn-1 95.65 +- 2.37% vs Full 97.10% (-1.45 pp <= 3 pp criterion), Avg 91.57% (94.86% retention), Recall 70.55%, TPOT 37.3ms (0 overhead) -> KEEP"
+  exp3_9_inv_mrope_dev200: "Beats No-Rot by +14.28 to +16.04 pp Recall (p=0.0005); statistically edges Post-RoPE at P=64 (+0.22 pp Recall, p=0.025) and matches Exact Delta-Pos (<0.15 pp) with unified Pre-RoPE directory"
+  exp3_0a_convbench_32b_judge: "Qwen2.5-32B-Instruct bf16 judge (N=50, 512 tok): Full 5.95 +- 0.56, Ours 5.33 +- 0.60 vs SnapKV 5.34 +- 0.60 (p=0.9655 tied, Turn 3 5.04 > 4.80)"
   exp3_7_anchors_n500: "RefCOCO-HiRes N=500: 8% 2D Uniform beats 0%+18% on PiB (+4.60 pp, p=0.0038) & IoU@0.5 (+6.80 pp, p=0.00124); ScreenSpot-HiRes N=500: 4% 2D Uniform leads (59.0% vs 56.4%, p=0.203); enables zero-pad dense SDPA -> KEEP uniform_2d"
 
 model_defaults:

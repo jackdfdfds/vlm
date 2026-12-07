@@ -1,0 +1,480 @@
+{
+  "table": [
+    {
+      "rho_a (%)": 100,
+      "rho_r (%)": 0,
+      "Theo eta (%)": 100.0,
+      "Meas eta (%)": 100.0,
+      "Avg Acc (95% CI %)": "81.98 ± 4.32",
+      "Retention (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "TPOT (ms)": 16.7,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "Full Ref"
+    },
+    {
+      "rho_a (%)": 0,
+      "rho_r (%)": 5,
+      "Theo eta (%)": 14.11,
+      "Meas eta (%)": 14.48,
+      "Avg Acc (95% CI %)": "76.98 ± 4.95",
+      "Retention (%)": 93.9,
+      "PCIe (MiB)": 3.6,
+      "TPOT (ms)": 17.0,
+      "Attn Backend": "masked_sdpa",
+      "Pareto Frontier": "YES"
+    },
+    {
+      "rho_a (%)": 0,
+      "rho_r (%)": 10,
+      "Theo eta (%)": 19.11,
+      "Meas eta (%)": 19.09,
+      "Avg Acc (95% CI %)": "79.27 ± 4.53",
+      "Retention (%)": 96.7,
+      "PCIe (MiB)": 7.2,
+      "TPOT (ms)": 17.1,
+      "Attn Backend": "masked_sdpa",
+      "Pareto Frontier": "YES"
+    },
+    {
+      "rho_a (%)": 0,
+      "rho_r (%)": 15,
+      "Theo eta (%)": 24.11,
+      "Meas eta (%)": 23.91,
+      "Avg Acc (95% CI %)": "80.10 ± 4.38",
+      "Retention (%)": 97.71,
+      "PCIe (MiB)": 11.0,
+      "TPOT (ms)": 17.1,
+      "Attn Backend": "masked_sdpa",
+      "Pareto Frontier": "no"
+    },
+    {
+      "rho_a (%)": 0,
+      "rho_r (%)": 25,
+      "Theo eta (%)": 34.11,
+      "Meas eta (%)": 33.11,
+      "Avg Acc (95% CI %)": "81.88 ± 4.38",
+      "Retention (%)": 99.87,
+      "PCIe (MiB)": 18.15,
+      "TPOT (ms)": 17.4,
+      "Attn Backend": "masked_sdpa",
+      "Pareto Frontier": "no"
+    },
+    {
+      "rho_a (%)": 5,
+      "rho_r (%)": 5,
+      "Theo eta (%)": 18.75,
+      "Meas eta (%)": 18.92,
+      "Avg Acc (95% CI %)": "78.96 ± 4.53",
+      "Retention (%)": 96.32,
+      "PCIe (MiB)": 3.65,
+      "TPOT (ms)": 17.0,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "YES"
+    },
+    {
+      "rho_a (%)": 5,
+      "rho_r (%)": 10,
+      "Theo eta (%)": 23.75,
+      "Meas eta (%)": 23.89,
+      "Avg Acc (95% CI %)": "79.58 ± 4.53",
+      "Retention (%)": 97.08,
+      "PCIe (MiB)": 7.52,
+      "TPOT (ms)": 17.0,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "no"
+    },
+    {
+      "rho_a (%)": 5,
+      "rho_r (%)": 15,
+      "Theo eta (%)": 28.75,
+      "Meas eta (%)": 28.33,
+      "Avg Acc (95% CI %)": "80.10 ± 4.74",
+      "Retention (%)": 97.71,
+      "PCIe (MiB)": 11.02,
+      "TPOT (ms)": 16.9,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "no"
+    },
+    {
+      "rho_a (%)": 5,
+      "rho_r (%)": 25,
+      "Theo eta (%)": 38.75,
+      "Meas eta (%)": 37.67,
+      "Avg Acc (95% CI %)": "83.12 ± 4.32",
+      "Retention (%)": 101.4,
+      "PCIe (MiB)": 18.27,
+      "TPOT (ms)": 17.1,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "YES"
+    },
+    {
+      "rho_a (%)": 8,
+      "rho_r (%)": 5,
+      "Theo eta (%)": 21.54,
+      "Meas eta (%)": 21.75,
+      "Avg Acc (95% CI %)": "80.62 ± 4.38",
+      "Retention (%)": 98.35,
+      "PCIe (MiB)": 3.65,
+      "TPOT (ms)": 17.1,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "YES"
+    },
+    {
+      "rho_a (%)": 8,
+      "rho_r (%)": 10,
+      "Theo eta (%)": 26.54,
+      "Meas eta (%)": 26.4,
+      "Avg Acc (95% CI %)": "81.46 ± 4.43",
+      "Retention (%)": 99.36,
+      "PCIe (MiB)": 7.28,
+      "TPOT (ms)": 16.7,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "YES"
+    },
+    {
+      "rho_a (%)": 8,
+      "rho_r (%)": 15,
+      "Theo eta (%)": 31.54,
+      "Meas eta (%)": 31.2,
+      "Avg Acc (95% CI %)": "82.19 ± 4.32",
+      "Retention (%)": 100.25,
+      "PCIe (MiB)": 11.05,
+      "TPOT (ms)": 16.8,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "YES"
+    },
+    {
+      "rho_a (%)": 8,
+      "rho_r (%)": 25,
+      "Theo eta (%)": 41.54,
+      "Meas eta (%)": 40.44,
+      "Avg Acc (95% CI %)": "83.23 ± 4.22",
+      "Retention (%)": 101.52,
+      "PCIe (MiB)": 18.23,
+      "TPOT (ms)": 16.8,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "YES"
+    },
+    {
+      "rho_a (%)": 12,
+      "rho_r (%)": 5,
+      "Theo eta (%)": 25.25,
+      "Meas eta (%)": 25.23,
+      "Avg Acc (95% CI %)": "80.42 ± 4.64",
+      "Retention (%)": 98.09,
+      "PCIe (MiB)": 3.68,
+      "TPOT (ms)": 17.2,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "no"
+    },
+    {
+      "rho_a (%)": 12,
+      "rho_r (%)": 10,
+      "Theo eta (%)": 30.25,
+      "Meas eta (%)": 30.11,
+      "Avg Acc (95% CI %)": "80.94 ± 4.27",
+      "Retention (%)": 98.73,
+      "PCIe (MiB)": 7.5,
+      "TPOT (ms)": 17.3,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "no"
+    },
+    {
+      "rho_a (%)": 12,
+      "rho_r (%)": 15,
+      "Theo eta (%)": 35.25,
+      "Meas eta (%)": 34.67,
+      "Avg Acc (95% CI %)": "82.19 ± 4.22",
+      "Retention (%)": 100.25,
+      "PCIe (MiB)": 11.08,
+      "TPOT (ms)": 16.9,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "no"
+    },
+    {
+      "rho_a (%)": 12,
+      "rho_r (%)": 25,
+      "Theo eta (%)": 45.25,
+      "Meas eta (%)": 43.89,
+      "Avg Acc (95% CI %)": "82.92 ± 4.27",
+      "Retention (%)": 101.14,
+      "PCIe (MiB)": 18.25,
+      "TPOT (ms)": 17.0,
+      "Attn Backend": "sdpa",
+      "Pareto Frontier": "no"
+    }
+  ],
+  "details": {
+    "split_meta": {
+      "total_records": 600,
+      "unique_image_ids": 600,
+      "dev_sessions": 200,
+      "dev_unique_image_ids": 200,
+      "test_sessions": 400,
+      "test_unique_image_ids": 400,
+      "overlap_count": 0,
+      "seed": 42,
+      "returned_split": "dev",
+      "returned_sessions": 80
+    },
+    "grid": [
+      {
+        "rho_a_pct": 0,
+        "rho_r_pct": 5,
+        "theo_eta_pct": 14.11,
+        "meas_eta_pct": 14.48,
+        "avg_ci": {
+          "mean": 76.97916666666666,
+          "ci_lo": 71.77083333333334,
+          "ci_hi": 81.66666666666667,
+          "half_width": 4.947916666666664,
+          "n": 80
+        },
+        "pcie_mib": 3.6,
+        "tpot_ms": 17.0,
+        "attn_backend": "masked_sdpa"
+      },
+      {
+        "rho_a_pct": 0,
+        "rho_r_pct": 10,
+        "theo_eta_pct": 19.11,
+        "meas_eta_pct": 19.09,
+        "avg_ci": {
+          "mean": 79.27083333333334,
+          "ci_lo": 74.68489583333333,
+          "ci_hi": 83.75,
+          "half_width": 4.532552083333336,
+          "n": 80
+        },
+        "pcie_mib": 7.2,
+        "tpot_ms": 17.1,
+        "attn_backend": "masked_sdpa"
+      },
+      {
+        "rho_a_pct": 0,
+        "rho_r_pct": 15,
+        "theo_eta_pct": 24.11,
+        "meas_eta_pct": 23.91,
+        "avg_ci": {
+          "mean": 80.10416666666667,
+          "ci_lo": 75.52083333333334,
+          "ci_hi": 84.2734375,
+          "half_width": 4.376302083333329,
+          "n": 80
+        },
+        "pcie_mib": 11.0,
+        "tpot_ms": 17.1,
+        "attn_backend": "masked_sdpa"
+      },
+      {
+        "rho_a_pct": 0,
+        "rho_r_pct": 25,
+        "theo_eta_pct": 34.11,
+        "meas_eta_pct": 33.11,
+        "avg_ci": {
+          "mean": 81.875,
+          "ci_lo": 77.1875,
+          "ci_hi": 85.9375,
+          "half_width": 4.375,
+          "n": 80
+        },
+        "pcie_mib": 18.15,
+        "tpot_ms": 17.4,
+        "attn_backend": "masked_sdpa"
+      },
+      {
+        "rho_a_pct": 5,
+        "rho_r_pct": 5,
+        "theo_eta_pct": 18.75,
+        "meas_eta_pct": 18.92,
+        "avg_ci": {
+          "mean": 78.95833333333333,
+          "ci_lo": 74.16666666666667,
+          "ci_hi": 83.23177083333333,
+          "half_width": 4.532552083333329,
+          "n": 80
+        },
+        "pcie_mib": 3.65,
+        "tpot_ms": 17.0,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 5,
+        "rho_r_pct": 10,
+        "theo_eta_pct": 23.75,
+        "meas_eta_pct": 23.89,
+        "avg_ci": {
+          "mean": 79.58333333333333,
+          "ci_lo": 75.10156249999999,
+          "ci_hi": 84.16666666666666,
+          "half_width": 4.532552083333336,
+          "n": 80
+        },
+        "pcie_mib": 7.52,
+        "tpot_ms": 17.0,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 5,
+        "rho_r_pct": 15,
+        "theo_eta_pct": 28.75,
+        "meas_eta_pct": 28.33,
+        "avg_ci": {
+          "mean": 80.10416666666667,
+          "ci_lo": 75.20833333333333,
+          "ci_hi": 84.6875,
+          "half_width": 4.739583333333336,
+          "n": 80
+        },
+        "pcie_mib": 11.02,
+        "tpot_ms": 16.9,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 5,
+        "rho_r_pct": 25,
+        "theo_eta_pct": 38.75,
+        "meas_eta_pct": 37.67,
+        "avg_ci": {
+          "mean": 83.125,
+          "ci_lo": 78.54166666666667,
+          "ci_hi": 87.19010416666666,
+          "half_width": 4.324218749999993,
+          "n": 80
+        },
+        "pcie_mib": 18.27,
+        "tpot_ms": 17.1,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 8,
+        "rho_r_pct": 5,
+        "theo_eta_pct": 21.54,
+        "meas_eta_pct": 21.75,
+        "avg_ci": {
+          "mean": 80.625,
+          "ci_lo": 76.24739583333333,
+          "ci_hi": 85.0,
+          "half_width": 4.376302083333336,
+          "n": 80
+        },
+        "pcie_mib": 3.65,
+        "tpot_ms": 17.1,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 8,
+        "rho_r_pct": 10,
+        "theo_eta_pct": 26.54,
+        "meas_eta_pct": 26.4,
+        "avg_ci": {
+          "mean": 81.45833333333334,
+          "ci_lo": 76.875,
+          "ci_hi": 85.72916666666666,
+          "half_width": 4.427083333333329,
+          "n": 80
+        },
+        "pcie_mib": 7.28,
+        "tpot_ms": 16.7,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 8,
+        "rho_r_pct": 15,
+        "theo_eta_pct": 31.54,
+        "meas_eta_pct": 31.2,
+        "avg_ci": {
+          "mean": 82.1875,
+          "ci_lo": 77.70833333333333,
+          "ci_hi": 86.35416666666666,
+          "half_width": 4.322916666666664,
+          "n": 80
+        },
+        "pcie_mib": 11.05,
+        "tpot_ms": 16.8,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 8,
+        "rho_r_pct": 25,
+        "theo_eta_pct": 41.54,
+        "meas_eta_pct": 40.44,
+        "avg_ci": {
+          "mean": 83.22916666666667,
+          "ci_lo": 78.85156249999999,
+          "ci_hi": 87.29166666666666,
+          "half_width": 4.220052083333336,
+          "n": 80
+        },
+        "pcie_mib": 18.23,
+        "tpot_ms": 16.8,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 12,
+        "rho_r_pct": 5,
+        "theo_eta_pct": 25.25,
+        "meas_eta_pct": 25.23,
+        "avg_ci": {
+          "mean": 80.41666666666667,
+          "ci_lo": 75.72656249999999,
+          "ci_hi": 85.0,
+          "half_width": 4.636718750000007,
+          "n": 80
+        },
+        "pcie_mib": 3.68,
+        "tpot_ms": 17.2,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 12,
+        "rho_r_pct": 10,
+        "theo_eta_pct": 30.25,
+        "meas_eta_pct": 30.11,
+        "avg_ci": {
+          "mean": 80.9375,
+          "ci_lo": 76.45833333333333,
+          "ci_hi": 85.00260416666666,
+          "half_width": 4.272135416666664,
+          "n": 80
+        },
+        "pcie_mib": 7.5,
+        "tpot_ms": 17.3,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 12,
+        "rho_r_pct": 15,
+        "theo_eta_pct": 35.25,
+        "meas_eta_pct": 34.67,
+        "avg_ci": {
+          "mean": 82.1875,
+          "ci_lo": 77.80729166666667,
+          "ci_hi": 86.25,
+          "half_width": 4.221354166666664,
+          "n": 80
+        },
+        "pcie_mib": 11.08,
+        "tpot_ms": 16.9,
+        "attn_backend": "sdpa"
+      },
+      {
+        "rho_a_pct": 12,
+        "rho_r_pct": 25,
+        "theo_eta_pct": 45.25,
+        "meas_eta_pct": 43.89,
+        "avg_ci": {
+          "mean": 82.91666666666666,
+          "ci_lo": 78.4375,
+          "ci_hi": 86.97916666666667,
+          "half_width": 4.270833333333336,
+          "n": 80
+        },
+        "pcie_mib": 18.25,
+        "tpot_ms": 17.0,
+        "attn_backend": "sdpa"
+      }
+    ]
+  }
+}
