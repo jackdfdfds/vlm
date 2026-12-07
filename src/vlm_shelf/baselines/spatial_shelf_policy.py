@@ -297,6 +297,7 @@ class SpatialShelfCh3Policy(VisualMemoryPolicy):
             "implementation_tag": self.implementation_tag,
             "config_switches": self.config.switch_summary(),
             "geometry_stats": geom,
+            "memory_stats": self.get_memory_stats(),
             "last_selected_pages_by_group": selected_lists,
         }
         out.update(self.extra_metadata)

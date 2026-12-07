@@ -48,13 +48,38 @@ class LayerGroupDirectory:
 
     entry_layer: int
     layers: list[int]
+    directory_int8: bool = False
     m_pre: Optional[torch.Tensor] = None       # (B, H_kv, N_p_total, D)
     M_pre: Optional[torch.Tensor] = None       # (B, H_kv, N_p_total, D)
+    m_pre_q: Optional[torch.Tensor] = None     # int8 quantized m_pre when directory_int8=True
+    m_pre_scale: Optional[torch.Tensor] = None # (B, H_kv, N_p_total, 1)
+    M_pre_q: Optional[torch.Tensor] = None     # int8 quantized M_pre when directory_int8=True
+    M_pre_scale: Optional[torch.Tensor] = None # (B, H_kv, N_p_total, 1)
     cos_bar: Optional[torch.Tensor] = None     # (B, N_p_total, D)
     sin_bar: Optional[torch.Tensor] = None     # (B, N_p_total, D)
     # Optional Post-RoPE bounds (populated ONLY when scorer_mode == "post_rope_bbox")
     m_post: Optional[torch.Tensor] = None      # (B, H_kv, N_p_total, D)
     M_post: Optional[torch.Tensor] = None      # (B, H_kv, N_p_total, D)
+
+    @staticmethod
+    def _quantize_sym_int8(x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        scale = x.float().abs().amax(dim=-1, keepdim=True).clamp(min=1e-6) / 127.0
+        q = torch.clamp(torch.round(x.float() / scale), -127, 127).to(torch.int8)
+        return q, scale.to(x.dtype)
+
+    def get_m_pre(self, target_dtype: torch.dtype) -> Optional[torch.Tensor]:
+        if self.directory_int8:
+            if self.m_pre_q is None or self.m_pre_scale is None:
+                return None
+            return (self.m_pre_q.float() * self.m_pre_scale.float()).to(target_dtype)
+        return self.m_pre
+
+    def get_M_pre(self, target_dtype: torch.dtype) -> Optional[torch.Tensor]:
+        if self.directory_int8:
+            if self.M_pre_q is None or self.M_pre_scale is None:
+                return None
+            return (self.M_pre_q.float() * self.M_pre_scale.float()).to(target_dtype)
+        return self.M_pre
 
     def append(
         self,
@@ -65,6 +90,29 @@ class LayerGroupDirectory:
         m_post_new: Optional[torch.Tensor] = None,
         M_post_new: Optional[torch.Tensor] = None,
     ) -> None:
+        if self.directory_int8:
+            mq, ms = self._quantize_sym_int8(m_pre_new)
+            Mq, Ms = self._quantize_sym_int8(M_pre_new)
+            if self.m_pre_q is None:
+                self.m_pre_q, self.m_pre_scale = mq, ms
+                self.M_pre_q, self.M_pre_scale = Mq, Ms
+                self.cos_bar = cos_bar_new
+                self.sin_bar = sin_bar_new
+                self.m_post = m_post_new
+                self.M_post = M_post_new
+            else:
+                assert self.m_pre_scale is not None and self.M_pre_q is not None and self.M_pre_scale is not None
+                self.m_pre_q = torch.cat([self.m_pre_q, mq], dim=2)
+                self.m_pre_scale = torch.cat([self.m_pre_scale, ms], dim=2)
+                self.M_pre_q = torch.cat([self.M_pre_q, Mq], dim=2)
+                self.M_pre_scale = torch.cat([self.M_pre_scale, Ms], dim=2)
+                self.cos_bar = torch.cat([self.cos_bar, cos_bar_new], dim=1)
+                self.sin_bar = torch.cat([self.sin_bar, sin_bar_new], dim=1)
+                if m_post_new is not None and self.m_post is not None:
+                    self.m_post = torch.cat([self.m_post, m_post_new], dim=2)
+                    self.M_post = torch.cat([self.M_post, M_post_new], dim=2)
+            return
+
         if self.m_pre is None:
             self.m_pre = m_pre_new
             self.M_pre = M_pre_new
@@ -83,12 +131,18 @@ class LayerGroupDirectory:
 
     @property
     def num_pages(self) -> int:
+        if self.directory_int8:
+            return 0 if self.m_pre_q is None else int(self.m_pre_q.shape[2])
         return 0 if self.m_pre is None else int(self.m_pre.shape[2])
 
     def gpu_nbytes(self) -> int:
         return (
             tensor_nbytes(self.m_pre)
             + tensor_nbytes(self.M_pre)
+            + tensor_nbytes(self.m_pre_q)
+            + tensor_nbytes(self.m_pre_scale)
+            + tensor_nbytes(self.M_pre_q)
+            + tensor_nbytes(self.M_pre_scale)
             + tensor_nbytes(self.cos_bar)
             + tensor_nbytes(self.sin_bar)
             + tensor_nbytes(self.m_post)
@@ -178,7 +232,8 @@ class SpatialShelfMemory:
 
         # 5. Ultra-thin GPU Pre-RoPE page directories at the G=4 group entry layers
         self.directories: list[LayerGroupDirectory] = [
-            LayerGroupDirectory(entry_layer=grp[0], layers=grp) for grp in self.layer_groups
+            LayerGroupDirectory(entry_layer=grp[0], layers=grp, directory_int8=config.directory_int8)
+            for grp in self.layer_groups
         ]
 
         # 6. Global page validity mask, original raster order, right-neighbors & per-image layout history
@@ -674,49 +729,92 @@ class SpatialShelfMemory:
             k_pages = min(k_pages, n_pages)
 
         with self.event_log.record_span("routing"):
-            assert (
-                directory.m_pre is not None
-                and directory.M_pre is not None
-                and directory.cos_bar is not None
-                and directory.sin_bar is not None
-            )
-            use_softmax_cal = self.config.bound_mode == "ellipsoid"
-            sink_lse: Optional[torch.Tensor] = None
-            if use_softmax_cal and self.config.use_sink_calibration:
-                sink_parts = [
-                    t
-                    for t in (
-                        self.prefix_text_k[layer_idx],
-                        self.anchor_k[layer_idx],
-                        self.text_k[layer_idx],
-                    )
-                    if t is not None
-                ]
-                if sink_parts:
-                    sink_k = sink_parts[0] if len(sink_parts) == 1 else torch.cat(sink_parts, dim=2)
-                    bsz_q, h_q_cur, q_len_cur, d_cur = q_tilde.shape
-                    g_gqa_cur = h_q_cur // self.num_kv_heads
-                    q_f = q_tilde.float().view(bsz_q, self.num_kv_heads, g_gqa_cur, q_len_cur, d_cur)
-                    sink_logits = torch.einsum("bhgqd,bhkd->bhgqk", q_f, sink_k.float()) / (d_cur**0.5)
-                    sink_lse = torch.logsumexp(sink_logits, dim=-1)  # (B, H_kv, G, Q_sel)
+            fk_same_turn = self._same_turn_full_vis_k.get(layer_idx)
+            if (
+                self.config.exact_prefill_turn_routing
+                and fk_same_turn is not None
+                and len(self.image_layouts) == 1
+                and self.image_layouts[0].num_pages == n_pages
+            ):
+                # Exp 3.8: Exact prefill-turn page selection while full visual KV is already on GPU (0 extra H2D)
+                bsz_q, h_q_cur, q_len_cur, d_cur = q_tilde.shape
+                g_gqa_cur = h_q_cur // self.num_kv_heads
+                q_f = q_tilde.float().view(bsz_q, self.num_kv_heads, g_gqa_cur, q_len_cur, d_cur)
+                vis_logits_all = torch.einsum("bhgqd,bhnd->bhgqn", q_f, fk_same_turn.float()) / (d_cur**0.5)
+                ctx_parts = [t for t in (self.prefix_text_k[layer_idx], self.text_k[layer_idx]) if t is not None]
+                if ctx_parts:
+                    ctx_k = ctx_parts[0] if len(ctx_parts) == 1 else torch.cat(ctx_parts, dim=2)
+                    ctx_logits = torch.einsum("bhgqd,bhkd->bhgqk", q_f, ctx_k.float()) / (d_cur**0.5)
+                    all_logits = torch.cat([vis_logits_all, ctx_logits], dim=-1)
+                    lse_all = torch.logsumexp(all_logits, dim=-1, keepdim=True)
+                else:
+                    lse_all = torch.logsumexp(vis_logits_all, dim=-1, keepdim=True)
+                vis_probs = torch.exp(vis_logits_all - lse_all)  # (B, H_kv, G, Q, N_v)
 
-            scores_q = score_pages_with_bounds(
-                q_tilde=q_tilde,
-                q_pre=q_pre,
-                m_pre=directory.m_pre,
-                M_pre=directory.M_pre,
-                cos_bar=directory.cos_bar,
-                sin_bar=directory.sin_bar,
-                scorer_mode=self.config.scorer_mode,
-                m_post=directory.m_post,
-                M_post=directory.M_post,
-                query_chunk_size=self.config.query_chunk_size,
-                bound_mode=self.config.bound_mode,
-                normalize_per_query_softmax=use_softmax_cal,
-                sink_lse=sink_lse,
-                query_agg_mode=self.config.query_agg_mode,
-                ellipsoid_beta=self.config.ellipsoid_beta,
-            )
+                lay0 = self.image_layouts[0]
+                safe_idx = lay0.page_token_indices.reshape(-1).clamp(min=0).to(device=fk_same_turn.device)
+                vm_page = lay0.valid_mask.to(device=fk_same_turn.device, dtype=torch.float32).view(
+                    1, 1, 1, 1, n_pages, page_size
+                )
+                page_tok_probs = torch.index_select(vis_probs, dim=-1, index=safe_idx).view(
+                    bsz_q, self.num_kv_heads, g_gqa_cur, q_len_cur, n_pages, page_size
+                )
+                page_q_mass = (page_tok_probs * vm_page).sum(dim=-1)  # (B, H_kv, G, Q, N_p)
+                if self.config.query_agg_mode == "max_plus_last":
+                    agg = 0.5 * page_q_mass.amax(dim=3) + 0.5 * page_q_mass[:, :, :, -1, :]
+                else:
+                    agg = page_q_mass.mean(dim=3)
+                scores_q = agg.reshape(bsz_q, h_q_cur, n_pages)
+            else:
+                m_pre_eff = directory.get_m_pre(q_tilde.dtype)
+                M_pre_eff = directory.get_M_pre(q_tilde.dtype)
+                assert (
+                    m_pre_eff is not None
+                    and M_pre_eff is not None
+                    and directory.cos_bar is not None
+                    and directory.sin_bar is not None
+                )
+                use_softmax_cal = (
+                    (self.config.bound_mode == "ellipsoid")
+                    if self.config.use_query_softmax is None
+                    else bool(self.config.use_query_softmax)
+                )
+                sink_lse: Optional[torch.Tensor] = None
+                if use_softmax_cal and self.config.use_sink_calibration:
+                    sink_parts = [
+                        t
+                        for t in (
+                            self.prefix_text_k[layer_idx],
+                            self.anchor_k[layer_idx],
+                            self.text_k[layer_idx],
+                        )
+                        if t is not None
+                    ]
+                    if sink_parts:
+                        sink_k = sink_parts[0] if len(sink_parts) == 1 else torch.cat(sink_parts, dim=2)
+                        bsz_q, h_q_cur, q_len_cur, d_cur = q_tilde.shape
+                        g_gqa_cur = h_q_cur // self.num_kv_heads
+                        q_f = q_tilde.float().view(bsz_q, self.num_kv_heads, g_gqa_cur, q_len_cur, d_cur)
+                        sink_logits = torch.einsum("bhgqd,bhkd->bhgqk", q_f, sink_k.float()) / (d_cur**0.5)
+                        sink_lse = torch.logsumexp(sink_logits, dim=-1)  # (B, H_kv, G, Q_sel)
+
+                scores_q = score_pages_with_bounds(
+                    q_tilde=q_tilde,
+                    q_pre=q_pre,
+                    m_pre=m_pre_eff,
+                    M_pre=M_pre_eff,
+                    cos_bar=directory.cos_bar,
+                    sin_bar=directory.sin_bar,
+                    scorer_mode=self.config.scorer_mode,
+                    m_post=directory.m_post,
+                    M_post=directory.M_post,
+                    query_chunk_size=self.config.query_chunk_size,
+                    bound_mode=self.config.bound_mode,
+                    normalize_per_query_softmax=use_softmax_cal,
+                    sink_lse=sink_lse,
+                    query_agg_mode=self.config.query_agg_mode,
+                    ellipsoid_beta=self.config.ellipsoid_beta,
+                )
 
             # Lightweight horizontal reading-order continuation (precomputed GPU indices -> 0 sync!)
             h_w = float(self.config.horiz_continuation_weight)
@@ -939,6 +1037,7 @@ class SpatialShelfMemory:
                 selected_pages=idx_cpu,
                 k_pages=k_pages,
                 context_k_parts=ctx_parts,
+                force_per_kv_oracle=self.config.force_per_kv_oracle,
             )
             self.diagnostics.oracle_recalls.append(recall)
         self._pending_oracle_checks.clear()
@@ -1198,12 +1297,36 @@ class SpatialShelfMemory:
         eta_measured = live_visual_bytes / float(max(1, full_vis_bytes))
         eta_theory = self.config.theoretical_eta_gpu(self.num_layers, is_qwen3_vl=self.is_qwen3_vl)
 
+        tiny_img_tokens = sum(
+            int(lay.anchor_indices.numel()) for lay in self.image_layouts if lay.is_tiny_all_anchor
+        )
+        deep_layers = max(0, self.num_layers - self.shallow_layers)
+        tiny_img_bytes = (
+            2 * deep_layers * self.batch_size * self.num_kv_heads * tiny_img_tokens * self.head_dim * elem_bytes
+        )
+        active_routed_tokens = 0
+        if deep_layers > 0:
+            active_routed_tokens = sum(
+                int(self.active_vis_k[l].shape[2])
+                for l in range(self.shallow_layers, self.num_layers)
+                if self.active_vis_k[l] is not None
+            ) / float(deep_layers)
+        actual_anchor_pct = 100.0 * float(self.total_anchor_tokens) / float(max(1, self.total_visual_tokens))
+        actual_routed_pct = 100.0 * float(active_routed_tokens) / float(max(1, self.total_visual_tokens))
+
         mib = 1024.0 * 1024.0
         return {
             "full_visual_kv_mb": full_vis_bytes / mib,
             "live_visual_kv_mb": live_visual_bytes / mib,
+            "shallow_vis_mb": shallow_vis_bytes / mib,
+            "anchor_vis_mb": anchor_bytes / mib,
+            "active_routed_vis_mb": active_routed_bytes / mib,
             "cpu_shelf_mb": cpu_shelf_bytes / mib,
             "gpu_directory_mb": directory_bytes / mib,
+            "tiny_img_anchor_mb": tiny_img_bytes / mib,
+            "actual_anchor_pct": actual_anchor_pct,
+            "actual_routed_pct": actual_routed_pct,
             "eta_gpu_measured": eta_measured,
             "eta_gpu_theoretical": eta_theory,
+            "eta_delta_pp": (eta_measured - eta_theory) * 100.0,
         }

@@ -1,0 +1,121 @@
+{
+  "table": [
+    {
+      "Method": "Full Cache",
+      "N": 160,
+      "Point-in-Box (%)": 53.75,
+      "IoU@0.5 (%)": 9.38,
+      "Mean IoU (%)": 17.19,
+      "Mean Drift (px)": 56.6,
+      "Parse Rate (%)": 78.8,
+      "eta_GPU (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "Page Recall@K (%)": NaN,
+      "E2E (ms)": 1345.6
+    },
+    {
+      "Method": "Shelf: 0% Anchor + 18% Routed (Iso)",
+      "N": 160,
+      "Point-in-Box (%)": 33.12,
+      "IoU@0.5 (%)": 0.62,
+      "Mean IoU (%)": 7.2,
+      "Mean Drift (px)": 73.0,
+      "Parse Rate (%)": 63.1,
+      "eta_GPU (%)": 25.73,
+      "PCIe (MiB)": 9.74,
+      "Page Recall@K (%)": 60.19,
+      "E2E (ms)": 1128.8
+    },
+    {
+      "Method": "Shelf: 0% Anchor + 15% Routed (Lean)",
+      "N": 160,
+      "Point-in-Box (%)": 29.38,
+      "IoU@0.5 (%)": 1.25,
+      "Mean IoU (%)": 6.69,
+      "Mean Drift (px)": 73.2,
+      "Parse Rate (%)": 58.1,
+      "eta_GPU (%)": 22.82,
+      "PCIe (MiB)": 8.12,
+      "Page Recall@K (%)": 57.45,
+      "E2E (ms)": 827.9
+    },
+    {
+      "Method": "Shelf: 8% Random + 10% Routed",
+      "N": 160,
+      "Point-in-Box (%)": 29.38,
+      "IoU@0.5 (%)": 2.5,
+      "Mean IoU (%)": 6.65,
+      "Mean Drift (px)": 76.1,
+      "Parse Rate (%)": 59.4,
+      "eta_GPU (%)": 25.27,
+      "PCIe (MiB)": 4.88,
+      "Page Recall@K (%)": 52.85,
+      "E2E (ms)": 692.6
+    },
+    {
+      "Method": "Shelf: 8% 2D Uniform + 10% Routed (Ours)",
+      "N": 160,
+      "Point-in-Box (%)": 24.38,
+      "IoU@0.5 (%)": 1.25,
+      "Mean IoU (%)": 5.49,
+      "Mean Drift (px)": 79.8,
+      "Parse Rate (%)": 50.0,
+      "eta_GPU (%)": 25.27,
+      "PCIe (MiB)": 4.88,
+      "Page Recall@K (%)": 52.99,
+      "E2E (ms)": 696.4,
+      "McNemar p vs 0%+18%": "p=0.03355 (12/26)",
+      "McNemar p vs 8%Rand": "p=0.2153 (12/20)"
+    },
+    {
+      "Method": "Shelf: 4% 2D Uniform + 14% Routed",
+      "N": 160,
+      "Point-in-Box (%)": 32.5,
+      "IoU@0.5 (%)": 1.88,
+      "Mean IoU (%)": 7.82,
+      "Mean Drift (px)": 65.5,
+      "Parse Rate (%)": 58.1,
+      "eta_GPU (%)": 25.34,
+      "PCIe (MiB)": 8.12,
+      "Page Recall@K (%)": 57.68,
+      "E2E (ms)": 693.7
+    },
+    {
+      "Method": "Shelf: 8% 2D Uniform + 10% Routed (D2 Shared-KV)",
+      "N": 160,
+      "Point-in-Box (%)": 29.38,
+      "IoU@0.5 (%)": 3.75,
+      "Mean IoU (%)": 7.81,
+      "Mean Drift (px)": 82.8,
+      "Parse Rate (%)": 56.2,
+      "eta_GPU (%)": 25.27,
+      "PCIe (MiB)": 4.88,
+      "Page Recall@K (%)": 53.07,
+      "E2E (ms)": 691.2
+    }
+  ],
+  "details": {
+    "stats": {
+      "mcnemar_uniform8_vs_noanc18": {
+        "p_value": 0.033552,
+        "uniform_wins": 12,
+        "noanc18_wins": 26
+      },
+      "mcnemar_uniform8_vs_random8": {
+        "p_value": 0.215327,
+        "uniform_wins": 12,
+        "random_wins": 20
+      },
+      "mcnemar_uniform8_vs_noanc15": {
+        "p_value": 0.242985,
+        "uniform_wins": 14,
+        "noanc15_wins": 22
+      },
+      "mcnemar_d2_vs_d3": {
+        "p_value": 0.168638,
+        "d2_wins": 17,
+        "d3_wins": 9
+      }
+    }
+  }
+}

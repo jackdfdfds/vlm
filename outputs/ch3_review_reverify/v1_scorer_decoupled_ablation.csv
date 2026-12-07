@@ -1,0 +1,16 @@
+Group,Variant,Attn Backend,Turn 1 (%),Turn 2 (%),Turn 3 (%),Turn 4 (%),Avg Acc (%),eta_GPU (%),Live Vis KV (MiB),CPU Shelf (MiB),Peak GPU (GiB),Host RSS (GiB),TTFT (ms),TPOT (ms),Decode (tok/s),Session E2E (ms),PCIe (MiB),PCIe Transfers,Unique Pages,Time (s),Page Recall@K (%),PCIe Page Bloat
+Ceiling,V1_00: Full Cache (100% Upper Bound),sdpa,95.52,93.83,93.97,91.47,93.7,100.0,54.5,0.0,15.707,5.06,401.2,35.9,30.0,1486.9,0.0,0.0,0.0,75.2,,
+Decouple C5,V1_01: Inv-MRoPE + Hyperbox + Raw (Old C3),sdpa,73.87,54.25,61.32,53.75,60.8,24.64,13.43,46.51,15.711,5.06,649.7,36.0,28.0,1674.2,19.5,104.0,624.0,91.8,27.45,1.0
+Decouple C5,V1_02: Inv-MRoPE + Hyperbox + Softmax (No Sink),sdpa,74.98,56.91,61.28,52.68,61.46,24.64,13.43,46.51,15.711,5.06,631.7,35.4,28.3,1646.4,19.5,104.0,624.0,90.0,28.61,1.0
+Decouple C5,V1_03: Inv-MRoPE + Hyperbox + Softmax + Sink,sdpa,74.98,56.91,61.28,52.68,61.46,24.64,13.43,46.51,15.711,5.06,619.4,34.8,28.9,1648.2,19.5,104.0,624.0,90.1,28.61,1.0
+Decouple C5,V1_04: Inv-MRoPE + Ellipsoid(beta=1.0) + Raw,sdpa,89.75,78.12,77.63,59.47,76.24,24.64,13.43,46.51,15.711,5.06,573.9,35.5,28.3,1653.5,19.5,104.0,624.0,90.6,55.88,1.0
+Decouple C5,V1_05: Inv-MRoPE + Ellipsoid(beta=1.0) + Softmax (No Sink),sdpa,92.08,80.51,83.11,65.37,80.27,24.64,13.43,46.51,15.711,5.06,603.8,34.7,28.9,1672.9,19.5,104.0,624.0,91.2,57.05,1.0
+Decouple C5,V1_06: Inv-MRoPE + Ellipsoid(beta=1.0) + Softmax + Sink (Zero-Param),sdpa,91.86,75.15,78.4,68.66,78.52,24.64,13.43,46.51,15.711,5.06,603.3,34.3,29.4,1658.1,19.5,104.0,624.0,90.6,59.42,1.0
+Beta Sweep,V1_07: Inv-MRoPE + Ellipsoid(beta=0.6) + Softmax + Sink (Old C5),sdpa,94.44,81.7,83.78,76.73,84.17,24.64,13.43,46.51,15.711,5.06,623.7,34.6,29.0,1691.1,19.5,104.0,624.0,91.9,59.11,1.0
+Beta Sweep,"V1_08: Inv-MRoPE + Ellipsoid(beta=0.0, Mean-Only) + Softmax + Sink",sdpa,84.99,76.54,80.93,63.37,76.46,24.64,13.43,46.51,15.711,5.06,601.7,34.6,29.0,1684.2,19.5,104.0,624.0,91.9,55.21,1.0
+Clean Inv-MRoPE,V1_09: Post-RoPE + Ellipsoid(1.0) + Sink + max_plus_last,sdpa,91.13,84.5,80.76,75.82,83.05,25.46,13.87,46.51,15.712,5.06,608.8,34.7,29.0,1667.1,19.5,104.0,624.0,91.0,58.03,1.0
+Clean Inv-MRoPE,V1_10: Pre-RoPE No-Rot + Ellipsoid(1.0) + Sink + max_plus_last,sdpa,92.43,74.57,76.28,78.42,80.43,24.64,13.43,46.51,15.711,5.06,597.8,35.0,28.7,1689.9,19.5,104.0,624.0,92.2,45.88,1.0
+Clean Inv-MRoPE,V1_11: Centroid Inv-MRoPE + Ellipsoid(1.0) + Sink + max_plus_last,sdpa,89.13,85.09,82.26,81.73,84.55,24.64,13.43,46.51,15.711,5.06,532.4,32.8,30.6,1531.8,19.5,104.0,624.0,83.4,58.11,1.0
+Clean Inv-MRoPE,V1_12: Exact Delta-Pos + Ellipsoid(1.0) + Sink + max_plus_last,sdpa,90.66,84.57,80.76,83.06,84.76,24.64,13.43,46.51,15.712,5.06,540.9,31.6,32.1,1517.0,19.5,104.0,624.0,82.7,58.06,1.0
+Heuristic Check,V1_13: Centroid Inv-MRoPE + Ellipsoid(0.6) + Sink + max_plus_last (h_w=0.0),sdpa,93.68,85.05,82.54,79.35,85.15,24.64,13.43,46.51,15.711,5.06,524.9,31.0,33.5,1489.3,19.5,104.0,624.0,81.0,57.02,1.0
+Heuristic Check,V1_14: V1_13 + horiz_continuation=0.22 (Old C7),sdpa,90.31,88.61,82.81,78.45,85.05,24.64,13.43,46.51,15.711,5.06,556.1,33.1,30.2,1583.8,19.5,104.0,624.0,86.4,56.39,1.0

@@ -180,6 +180,7 @@ def compute_oracle_page_recall(
     k_pages: int,
     context_k_parts: Optional[list[torch.Tensor]] = None,
     sink_lse: Optional[torch.Tensor] = None,
+    force_per_kv_oracle: bool = False,
 ) -> float:
     """Compute invariant Page Recall@K against exact Full-Cache Post-RoPE Attention Oracle.
 
@@ -234,7 +235,7 @@ def compute_oracle_page_recall(
     page_mass = attn_probs.view(bsz, h_kv, g_gqa, q_len, n_pages, page_size).sum(dim=-1)
     oracle_kv_scores = page_mass.mean(dim=(2, 3))  # (B, H_kv, N_p)
 
-    if selected_pages.ndim == 2:
+    if selected_pages.ndim == 2 and not force_per_kv_oracle:
         oracle_shared = oracle_kv_scores.mean(dim=1)  # (B, N_p)
         oracle_top = torch.topk(oracle_shared, k=k_eff, dim=-1).indices
         recalls = []
@@ -244,11 +245,16 @@ def compute_oracle_page_recall(
             recalls.append(len(sel_set & orc_set) / float(k_eff))
         return float(sum(recalls) / max(1, len(recalls)))
     else:
+        sel_3d = (
+            selected_pages.unsqueeze(1).expand(-1, h_kv, -1)
+            if selected_pages.ndim == 2
+            else selected_pages
+        )
         oracle_top = torch.topk(oracle_kv_scores, k=k_eff, dim=-1).indices  # (B, H_kv, K)
         recalls = []
         for b in range(bsz):
             for h in range(h_kv):
-                sel_set = set(selected_pages[b, h].detach().cpu().tolist())
+                sel_set = set(sel_3d[b, h, :k_eff].detach().cpu().tolist())
                 orc_set = set(oracle_top[b, h].detach().cpu().tolist())
                 recalls.append(len(sel_set & orc_set) / float(k_eff))
         return float(sum(recalls) / max(1, len(recalls)))

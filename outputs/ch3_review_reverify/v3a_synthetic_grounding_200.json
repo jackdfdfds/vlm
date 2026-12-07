@@ -1,0 +1,72 @@
+{
+  "table": [
+    {
+      "Method": "Full Cache",
+      "N": 200,
+      "Point-in-Box (%)": 82.5,
+      "IoU@0.5 (%)": 79.0,
+      "Mean IoU (%)": 74.85,
+      "Mean Drift (px)": 7.9,
+      "Parse Rate (%)": 100.0,
+      "eta_GPU (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "Page Recall@K (%)": NaN,
+      "E2E (ms)": 1456.3
+    },
+    {
+      "Method": "Pure FG (16%, No Anchors)",
+      "N": 200,
+      "Point-in-Box (%)": 60.5,
+      "IoU@0.5 (%)": 46.5,
+      "Mean IoU (%)": 52.52,
+      "Mean Drift (px)": 18.1,
+      "Parse Rate (%)": 100.0,
+      "eta_GPU (%)": 22.0,
+      "PCIe (MiB)": 0.0,
+      "Page Recall@K (%)": NaN,
+      "E2E (ms)": 1433.7
+    },
+    {
+      "Method": "FG (8%) + 8% Random Anchors",
+      "N": 200,
+      "Point-in-Box (%)": 70.5,
+      "IoU@0.5 (%)": 58.0,
+      "Mean IoU (%)": 59.89,
+      "Mean Drift (px)": 14.5,
+      "Parse Rate (%)": 100.0,
+      "eta_GPU (%)": 22.0,
+      "PCIe (MiB)": 0.0,
+      "Page Recall@K (%)": NaN,
+      "E2E (ms)": 1431.1
+    },
+    {
+      "Method": "FG (8%) + 8% 2D Uniform Anchors (Ours)",
+      "N": 200,
+      "Point-in-Box (%)": 83.0,
+      "IoU@0.5 (%)": 72.0,
+      "Mean IoU (%)": 68.67,
+      "Mean Drift (px)": 10.4,
+      "Parse Rate (%)": 100.0,
+      "eta_GPU (%)": 22.0,
+      "PCIe (MiB)": 0.0,
+      "Page Recall@K (%)": NaN,
+      "E2E (ms)": 1370.2,
+      "McNemar p vs Base": "p=1.967e-11 (48/3)",
+      "McNemar p vs Rand": "p=0.0001702 (34/9)"
+    }
+  ],
+  "details": {
+    "stats": {
+      "mcnemar_uniform_vs_pure_fg": {
+        "p_value": 0.0,
+        "uniform_only_wins": 48,
+        "fg_only_wins": 3
+      },
+      "mcnemar_uniform_vs_random": {
+        "p_value": 0.00017,
+        "uniform_only_wins": 34,
+        "random_only_wins": 9
+      }
+    }
+  }
+}

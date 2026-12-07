@@ -47,11 +47,15 @@ class SpatialShelfConfig:
     bound_mode: BoundMode = "ellipsoid"
     gqa_mode: GQAMode = "gqa_per_kv_head"
     routing_last_k_queries: int = 0
+    use_query_softmax: bool | None = None
     use_sink_calibration: bool = True
     ellipsoid_beta: float = 0.60
     query_agg_mode: QueryAggMode = "max_plus_last"
     horiz_continuation_weight: float = 0.22
     query_chunk_size: int = 16
+    force_per_kv_oracle: bool = False
+    directory_int8: bool = False
+    exact_prefill_turn_routing: bool = False
 
     # Multi-image causal archive visibility control (Table 3.3 MMDU)
     archive_visibility_mode: ArchiveVisibilityMode = "active_only"
@@ -100,11 +104,12 @@ class SpatialShelfConfig:
         G = float(min(self.num_layer_groups, max(1, num_layers - l0)))
         P2 = float(max(1, self.page_tokens))
         rho_a_eff = 0.0 if self.anchor_mode == "none" else self.rho_a
+        dir_factor = 0.55 if self.directory_int8 else 1.0
         eta = (
             (l0 / L)
             + ((L - l0) / L) * rho_a_eff
             + ((L - l0) / L) * self.rho_r
-            + (G / L) * (1.0 / P2)
+            + dir_factor * (G / L) * (1.0 / P2)
             + (min(2.0, max(0.0, L - l0)) / L) * self.rho_r
         )
         return min(1.0, eta)
@@ -127,12 +132,16 @@ class SpatialShelfConfig:
             "scorer_mode": self.scorer_mode,
             "bound_mode": self.bound_mode,
             "gqa_mode": self.gqa_mode,
+            "use_query_softmax": self.use_query_softmax,
             "use_sink_calibration": self.use_sink_calibration,
             "ellipsoid_beta": self.ellipsoid_beta,
             "query_agg_mode": self.query_agg_mode,
             "horiz_continuation_weight": self.horiz_continuation_weight,
             "archive_visibility_mode": self.archive_visibility_mode,
             "record_oracle_recall": self.record_oracle_recall,
+            "force_per_kv_oracle": self.force_per_kv_oracle,
+            "directory_int8": self.directory_int8,
+            "exact_prefill_turn_routing": self.exact_prefill_turn_routing,
         }
 
 
@@ -166,6 +175,28 @@ class ExperimentConfig:
 def load_yaml_config(path: str | Path) -> dict:
     with open(path, "r", encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+def load_frozen_ch3_config(
+    yaml_path: str | Path,
+    tier: str = "standard",
+    record_oracle_recall: bool = False,
+) -> tuple[SpatialShelfConfig, dict[str, Any]]:
+    """Instantiate a frozen `SpatialShelfConfig` from `configs/frozen_ch3.yaml` for a given budget tier."""
+    raw = load_yaml_config(yaml_path)
+    shelf_kw = dict(raw.get("spatial_shelf", {}))
+    tiers = raw.get("tiers", {})
+    if tier not in tiers:
+        raise ValueError(f"Tier '{tier}' not found in {yaml_path}; available={list(tiers.keys())}")
+    tier_cfg = dict(tiers[tier])
+    shelf_kw["rho_a"] = float(tier_cfg["rho_a"])
+    shelf_kw["rho_r"] = float(tier_cfg["rho_r"])
+    if "anchor_mode" in tier_cfg:
+        shelf_kw["anchor_mode"] = str(tier_cfg["anchor_mode"])
+    shelf_kw["record_oracle_recall"] = bool(record_oracle_recall)
+    valid_fields = set(SpatialShelfConfig.__dataclass_fields__.keys())
+    filtered = {k: v for k, v in shelf_kw.items() if k in valid_fields}
+    return SpatialShelfConfig(**filtered), raw
 
 
 def compute_matched_deep_retention_ratio(

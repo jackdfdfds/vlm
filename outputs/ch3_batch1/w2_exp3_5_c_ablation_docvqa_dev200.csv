@@ -1,0 +1,14 @@
+Group,Variant,N,Avg Acc (95% CI %),Turn 1 (%),Turn 4 (%),Recall@K (95% CI %),eta_GPU (%),Time (s)
+C-Group,C1: Post-RoPE Hyperbox,200,58.97 ± 3.49,78.37,51.94,26.12 ± 0.83,25.38,547.3
+C-Group,C2: Pre-RoPE No-Rot Hyperbox,200,59.30 ± 3.73,79.6,52.85,22.92 ± 0.86,24.56,545.0
+C-Group,C3: C2 + Centroid Inv-MRoPE Hyperbox,200,59.16 ± 3.61,78.66,53.31,26.24 ± 0.81,24.56,525.7
+Decouple C5,C5b: C3 + Hyperbox + Softmax + LSE,200,61.08 ± 3.58,80.85,56.3,27.54 ± 0.79,24.56,485.7
+Decouple C5,C5a-Raw: C3 + Ellipsoid(g=1.0) Raw,200,73.77 ± 3.16,86.49,66.1,55.76 ± 0.67,24.56,502.2
+Decouple C5,C5a: C3 + Ellipsoid(g=1.0) + Softmax (No LSE),200,75.42 ± 3.10,87.44,66.95,56.66 ± 0.64,24.56,497.6
+Decouple C5,C5: C3 + Ellipsoid(g=1.0) + Softmax + LSE,200,78.99 ± 2.90,88.47,74.66,59.66 ± 0.63,24.56,486.7
+LSE & Gamma,"C6(g=1.0, No LSE) + max_plus_last",200,79.18 ± 2.98,90.07,74.33,55.29 ± 0.64,24.56,464.7
+LSE & Gamma,"C6(g=1.0, +LSE) + max_plus_last",200,82.97 ± 2.73,90.69,78.05,58.21 ± 0.64,24.56,469.7
+LSE & Gamma,"C6(g=0.8, +LSE) + max_plus_last",200,82.47 ± 2.75,88.65,78.3,58.14 ± 0.68,24.56,469.8
+LSE & Gamma,"C6(g=0.6, +LSE) + max_plus_last",200,82.79 ± 2.67,89.3,78.83,57.34 ± 0.71,24.56,390.6
+LSE & Gamma,"C6(g=0.6, No LSE) + max_plus_last",200,79.38 ± 2.79,90.86,74.07,55.88 ± 0.68,24.56,386.4
+LSE & Gamma,"C6(g=0.4, +LSE) + max_plus_last",200,80.03 ± 2.80,86.87,75.7,56.21 ± 0.73,24.56,431.9

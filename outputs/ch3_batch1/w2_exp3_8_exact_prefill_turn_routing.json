@@ -1,0 +1,122 @@
+{
+  "table": [
+    {
+      "Variant": "Full Cache (100%)",
+      "N": 200,
+      "Turn 1 (95% CI %)": "97.10 ± 2.09",
+      "Turn 2 (%)": 96.81,
+      "Turn 3 (%)": 95.08,
+      "Turn 4 (%)": 97.12,
+      "Avg Acc (95% CI %)": "96.53 ± 1.36",
+      "Recall@K (%)": NaN,
+      "eta_GPU (%)": 100.0,
+      "TPOT (ms)": 44.5
+    },
+    {
+      "Variant": "SnapKV (Standard 18% budget ref)",
+      "N": 200,
+      "Turn 1 (95% CI %)": "97.14 ± 2.08",
+      "Turn 2 (%)": 67.33,
+      "Turn 3 (%)": 54.74,
+      "Turn 4 (%)": 52.63,
+      "Avg Acc (95% CI %)": "67.96 ± 3.49",
+      "Recall@K (%)": NaN,
+      "eta_GPU (%)": 25.47,
+      "TPOT (ms)": 44.4
+    },
+    {
+      "Variant": "Ours P=16 (Directory on T1)",
+      "N": 200,
+      "Turn 1 (95% CI %)": "89.30 ± 3.61",
+      "Turn 2 (%)": 82.24,
+      "Turn 3 (%)": 80.81,
+      "Turn 4 (%)": 78.83,
+      "Avg Acc (95% CI %)": "82.79 ± 2.67",
+      "Recall@K (%)": 57.34,
+      "eta_GPU (%)": 24.56,
+      "TPOT (ms)": 35.1
+    },
+    {
+      "Variant": "Ours P=16 + Exact Prefill-Turn Routing",
+      "N": 200,
+      "Turn 1 (95% CI %)": "94.85 ± 2.53",
+      "Turn 2 (%)": 80.05,
+      "Turn 3 (%)": 80.73,
+      "Turn 4 (%)": 78.96,
+      "Avg Acc (95% CI %)": "83.65 ± 2.72",
+      "Recall@K (%)": 64.16,
+      "eta_GPU (%)": 24.56,
+      "TPOT (ms)": 35.5
+    },
+    {
+      "Variant": "Ours P=4 Iso + INT8 Dir (Directory on T1)",
+      "N": 200,
+      "Turn 1 (95% CI %)": "94.90 ± 2.44",
+      "Turn 2 (%)": 89.49,
+      "Turn 3 (%)": 89.79,
+      "Turn 4 (%)": 91.29,
+      "Avg Acc (95% CI %)": "91.37 ± 1.73",
+      "Recall@K (%)": 65.78,
+      "eta_GPU (%)": 24.71,
+      "TPOT (ms)": 37.4
+    },
+    {
+      "Variant": "Ours P=4 Iso + INT8 Dir + Exact Prefill-Turn Routing",
+      "N": 200,
+      "Turn 1 (95% CI %)": "95.65 ± 2.37",
+      "Turn 2 (%)": 89.45,
+      "Turn 3 (%)": 90.32,
+      "Turn 4 (%)": 90.85,
+      "Avg Acc (95% CI %)": "91.57 ± 1.69",
+      "Recall@K (%)": 70.55,
+      "eta_GPU (%)": 24.71,
+      "TPOT (ms)": 37.3
+    }
+  ],
+  "details": {
+    "split_meta": {
+      "total_records": 708,
+      "unique_image_ids": 566,
+      "dev_sessions": 204,
+      "dev_unique_image_ids": 169,
+      "test_sessions": 504,
+      "test_unique_image_ids": 397,
+      "overlap_count": 0,
+      "seed": 42,
+      "returned_split": "dev",
+      "returned_sessions": 200
+    },
+    "p16_exact_vs_dir": {
+      "t1": {
+        "diff": 5.5512125,
+        "p_value": 0.0009995002498750624,
+        "ci_lo": 2.9720809499999996,
+        "ci_hi": 8.4239961625,
+        "n": 200
+      },
+      "avg": {
+        "diff": 0.8524815,
+        "p_value": 0.1774112943528236,
+        "ci_lo": -0.3648541,
+        "ci_hi": 2.086209062499999,
+        "n": 200
+      }
+    },
+    "p4_exact_vs_dir": {
+      "t1": {
+        "diff": 0.7529655,
+        "p_value": 0.3488255872063968,
+        "ci_lo": -0.8834376625,
+        "ci_hi": 2.427562999999999,
+        "n": 200
+      },
+      "avg": {
+        "diff": 0.20303850000000015,
+        "p_value": 0.5817091454272864,
+        "ci_lo": -0.49736811249999974,
+        "ci_hi": 0.9701762749999995,
+        "n": 200
+      }
+    }
+  }
+}

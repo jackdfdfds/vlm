@@ -217,9 +217,9 @@ def score_pages_with_bounds(
     Supports two bound geometries over the exact same `[m, M]` directory (zero extra memory):
     - `hyperbox`: coordinate-wise L1 box upper bound `sum_d max(q_d * m_d, q_d * M_d)`
       (exact worst-case L_inf upper bound over the entire axis-aligned box).
-    - `ellipsoid`: parameter-free inscribed L2 ellipsoidal Cauchy-Schwarz bound
-      `<q, (M+m)/2> + ||q * (M-m)/2||_2`, eliminating the O(sqrt(D)) corner-slack inflation
-      of 128-D visual boxes while remaining exact over the inscribed ellipsoid E(m, M).
+    - `ellipsoid`: L2 ellipsoidal Cauchy-Schwarz bound `<q, (M+m)/2> + beta * ||q * (M-m)/2||_2`,
+      eliminating the O(sqrt(D)) corner-slack inflation of 128-D visual boxes (parameter-free exact
+      upper bound over the inscribed ellipsoid E(m, M) when beta=1.0; tighter estimator when 0 < beta < 1).
     """
     bsz, h_q, q_len, dim = q_tilde.shape
     h_kv = m_pre.shape[1]

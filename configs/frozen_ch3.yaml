@@ -1,0 +1,57 @@
+# Frozen Chapter 3 Default Configuration (Experiment Manual Sec 2.1 & 3.0-C)
+# Strictly locked from Image-ID-isolated Dev evaluation (Batch 1, outputs/ch3_batch1/, overlap_count=0).
+# Every Test-set main table (Batch 2+) loads this YAML directly without ad-hoc overrides.
+
+version: "ch3-frozen-v1"
+frozen_date: "2026-12-08"
+frozen_from_dev_suite: "outputs/ch3_batch1"
+dev_evidence_summary:
+  r7_p4_int8_docvqa_dev200: "91.37 +- 1.73% vs P=16 82.79 +- 2.67% (+8.57 pp, p=0.0005), Recall 65.78% (+8.44 pp), iso-VRAM eta=24.71%, PCIe -14%"
+  r7_p4_int8_vqav2_dev200: "81.92 +- 2.61% (98.0% retention), Recall 61.72% (+5.04 pp, p=0.0005), PCIe -24%, iso-VRAM eta=24.78%"
+  r1_lse_docvqa_dev200: "+3.41 to +3.79 pp Acc and +1.46 to +3.00 pp Recall across all C5/C6 variants (p <= 0.001) -> KEEP"
+  r2_gamma_docvqa_dev200: "gamma=1.0 (82.97%, Recall 58.21%) beats gamma=0.6 (82.79%, Recall 57.34%, p=0.0005) -> FREEZE gamma=1.0 (zero extra hyperparam)"
+  r4_horiz_cont: "Disabled (0.0) per R4"
+  r5_gqa_mode: "Kept gqa_per_kv_head per R5"
+  exp3_8_exact_t1_docvqa_dev200: "Turn-1 95.65 +- 2.37% vs Full 97.10% (-1.45 pp <= 3 pp criterion), Avg 91.57% (94.86% retention), Recall 70.55%, TPOT 37.3ms (0 overhead) -> KEEP"
+  exp3_7_anchors_n500: "RefCOCO-HiRes N=500: 8% 2D Uniform beats 0%+18% on PiB (+4.60 pp, p=0.0038) & IoU@0.5 (+6.80 pp, p=0.00124); ScreenSpot-HiRes N=500: 4% 2D Uniform leads (59.0% vs 56.4%, p=0.203); enables zero-pad dense SDPA -> KEEP uniform_2d"
+
+model_defaults:
+  short_answer_max_new_tokens: 64
+  open_ended_max_new_tokens: 512
+  do_sample: false
+  seed: 42
+  warmup_samples: 5
+
+spatial_shelf:
+  num_layer_groups: 4
+  page_mode: "morton_2d"
+  page_h: 2
+  page_w: 2
+  use_valid_mask: true
+  align_remainder: true
+  directory_int8: true
+  scorer_mode: "ours_inv_mrope"
+  bound_mode: "ellipsoid"
+  ellipsoid_beta: 1.0
+  use_sink_calibration: true
+  query_agg_mode: "max_plus_last"
+  gqa_mode: "gqa_per_kv_head"
+  horiz_continuation_weight: 0.0
+  anchor_mode: "uniform_2d"
+  exact_prefill_turn_routing: true
+  use_async_prefetch: true
+
+# Iso-VRAM tiers strictly <= legacy P=16 tiers (Qwen2.5-VL-7B L=28, L0=2, G=4, P=4+INT8 dir=1.96%):
+#   tight:    eta_theory = 17.65% (vs legacy P=16 Tight 17.68%)
+#   standard: eta_theory = 24.84% (vs legacy P=16 Standard 25.46%; measured 24.71%)
+#   generous: eta_theory = 36.69% (vs legacy P=16 Generous 37.32%)
+tiers:
+  tight:
+    rho_a: 0.05
+    rho_r: 0.039
+  standard:
+    rho_a: 0.08
+    rho_r: 0.083
+  generous:
+    rho_a: 0.10
+    rho_r: 0.183

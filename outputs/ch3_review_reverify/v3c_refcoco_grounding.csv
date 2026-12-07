@@ -1,0 +1,8 @@
+Method,N,Point-in-Box (%),IoU@0.5 (%),Mean IoU (%),Mean Drift (px),Parse Rate (%),eta_GPU (%),PCIe (MiB),Page Recall@K (%),E2E (ms),McNemar p vs 0%+18%,McNemar p vs 8%Rand
+Full Cache,160,97.5,94.38,84.0,14.9,100.0,100.0,0.0,,682.2,,
+Shelf: 0% Anchor + 18% Routed (Iso),160,86.25,62.5,54.78,52.5,100.0,25.67,4.88,54.1,691.6,,
+Shelf: 0% Anchor + 15% Routed (Lean),160,75.0,51.88,47.0,66.8,99.4,19.87,3.25,49.2,685.7,,
+Shelf: 8% Random + 10% Routed,160,85.62,68.75,57.55,47.2,99.4,25.6,3.25,49.09,688.3,,
+Shelf: 8% 2D Uniform + 10% Routed (Ours),160,90.0,76.88,61.59,41.9,100.0,25.6,3.25,47.13,690.6,p=0.3449 (17/11),p=0.2295 (16/9)
+Shelf: 4% 2D Uniform + 14% Routed,160,90.0,76.88,61.59,41.9,100.0,25.6,3.25,47.13,690.4,,
+Shelf: 8% 2D Uniform + 10% Routed (D2 Shared-KV),160,87.5,66.25,59.64,45.5,99.4,25.6,3.25,46.34,689.6,,

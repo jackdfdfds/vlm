@@ -1,0 +1,142 @@
+{
+  "table": [
+    {
+      "Method": "Full Cache (100%)",
+      "N": 500,
+      "Point-in-Box (95% CI %)": "77.40 ± 3.70",
+      "IoU@0.5 (95% CI %)": "24.60 ± 3.90",
+      "Mean IoU (%)": 31.09,
+      "Drift (px)": 86.2,
+      "Parse (%)": 95.2,
+      "Real Anc (%)": 0.0,
+      "Real Rtd (%)": 0.0,
+      "eta_GPU (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "Recall@K (%)": NaN,
+      "McNemar PiB vs 0%+18%": "-",
+      "McNemar IoU@0.5 vs 0%+18%": "-"
+    },
+    {
+      "Method": "0% Anchor + 18% Routed (Iso)",
+      "N": 500,
+      "Point-in-Box (95% CI %)": "56.40 ± 4.40",
+      "IoU@0.5 (95% CI %)": "14.40 ± 3.10",
+      "Mean IoU (%)": 20.89,
+      "Drift (px)": 120.0,
+      "Parse (%)": 82.4,
+      "Real Anc (%)": 0.0,
+      "Real Rtd (%)": 0.0,
+      "eta_GPU (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "Recall@K (%)": 62.06,
+      "McNemar PiB vs 0%+18%": "-",
+      "McNemar IoU@0.5 vs 0%+18%": "-"
+    },
+    {
+      "Method": "8% Random + 10% Routed",
+      "N": 500,
+      "Point-in-Box (95% CI %)": "55.40 ± 4.20",
+      "IoU@0.5 (95% CI %)": "14.40 ± 2.90",
+      "Mean IoU (%)": 20.55,
+      "Drift (px)": 124.6,
+      "Parse (%)": 82.4,
+      "Real Anc (%)": 0.0,
+      "Real Rtd (%)": 0.0,
+      "eta_GPU (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "Recall@K (%)": 58.76,
+      "McNemar PiB vs 0%+18%": "-",
+      "McNemar IoU@0.5 vs 0%+18%": "-"
+    },
+    {
+      "Method": "4% 2D Uniform + 14% Routed",
+      "N": 500,
+      "Point-in-Box (95% CI %)": "59.00 ± 4.30",
+      "IoU@0.5 (95% CI %)": "15.40 ± 3.10",
+      "Mean IoU (%)": 21.87,
+      "Drift (px)": 124.7,
+      "Parse (%)": 84.0,
+      "Real Anc (%)": 0.0,
+      "Real Rtd (%)": 0.0,
+      "eta_GPU (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "Recall@K (%)": 60.89,
+      "McNemar PiB vs 0%+18%": "p=0.2031 (51/38)",
+      "McNemar IoU@0.5 vs 0%+18%": "p=0.5682 (27/22)"
+    },
+    {
+      "Method": "8% 2D Uniform + 10% Routed",
+      "N": 500,
+      "Point-in-Box (95% CI %)": "54.40 ± 4.50",
+      "IoU@0.5 (95% CI %)": "14.60 ± 3.00",
+      "Mean IoU (%)": 20.66,
+      "Drift (px)": 124.3,
+      "Parse (%)": 80.8,
+      "Real Anc (%)": 0.0,
+      "Real Rtd (%)": 0.0,
+      "eta_GPU (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "Recall@K (%)": 58.14,
+      "McNemar PiB vs 0%+18%": "p=0.3866 (49/59)",
+      "McNemar IoU@0.5 vs 0%+18%": "p=1 (25/24)"
+    }
+  ],
+  "details": {
+    "unif4_vs_noanc18": {
+      "mcnemar_pib": {
+        "p_value": 0.20311681873649556,
+        "a_only_wins": 51,
+        "b_only_wins": 38,
+        "discordant": 89
+      },
+      "mcnemar_iou50": {
+        "p_value": 0.5681724128491652,
+        "a_only_wins": 27,
+        "b_only_wins": 22,
+        "discordant": 49
+      }
+    },
+    "unif4_vs_rand8": {
+      "mcnemar_pib": {
+        "p_value": 0.09183767826908232,
+        "a_only_wins": 60,
+        "b_only_wins": 42,
+        "discordant": 102
+      },
+      "mcnemar_iou50": {
+        "p_value": 0.5514843298025198,
+        "a_only_wins": 25,
+        "b_only_wins": 20,
+        "discordant": 45
+      }
+    },
+    "unif8_vs_noanc18": {
+      "mcnemar_pib": {
+        "p_value": 0.38657260898826085,
+        "a_only_wins": 49,
+        "b_only_wins": 59,
+        "discordant": 108
+      },
+      "mcnemar_iou50": {
+        "p_value": 1.0,
+        "a_only_wins": 25,
+        "b_only_wins": 24,
+        "discordant": 49
+      }
+    },
+    "unif8_vs_rand8": {
+      "mcnemar_pib": {
+        "p_value": 0.7093227303228257,
+        "a_only_wins": 55,
+        "b_only_wins": 60,
+        "discordant": 115
+      },
+      "mcnemar_iou50": {
+        "p_value": 1.0,
+        "a_only_wins": 24,
+        "b_only_wins": 23,
+        "discordant": 47
+      }
+    }
+  }
+}

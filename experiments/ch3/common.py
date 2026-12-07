@@ -256,6 +256,7 @@ def evaluate_policy_on_samples(
     return {
         "summary": summary,
         "session_turn_accs": session_turn_accs,
+        "per_session_recalls": oracle_recalls,
         "session_retentions": session_retentions,
         "session_turn_active_masks": session_turn_active_masks,
         "oom_flags": oom_flags,

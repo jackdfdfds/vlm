@@ -1,0 +1,88 @@
+{
+  "table": [
+    {
+      "Config": "Qwen2.5-VL P=16 Std (8%+10%, bf16 dir)",
+      "Full Vis (MiB)": 54.061,
+      "Shallow (MiB)": 3.862,
+      "Anchors (MiB)": 4.05,
+      "Routed (MiB)": 4.875,
+      "Directory (MiB)": 0.555,
+      "TinyImg (MiB)": 0.0,
+      "Realized Anc (%)": 8.065,
+      "Realized Rtd (%)": 9.714,
+      "eta_Theory (%)": 25.5,
+      "eta_Measured (%)": 24.7,
+      "Delta (pp)": -0.79
+    },
+    {
+      "Config": "Qwen2.5-VL P=16 Tight (5%+5%, bf16 dir)",
+      "Full Vis (MiB)": 54.061,
+      "Shallow (MiB)": 3.862,
+      "Anchors (MiB)": 2.425,
+      "Routed (MiB)": 2.438,
+      "Directory (MiB)": 0.574,
+      "TinyImg (MiB)": 0.0,
+      "Realized Anc (%)": 4.827,
+      "Realized Rtd (%)": 4.857,
+      "eta_Theory (%)": 17.7,
+      "eta_Measured (%)": 17.2,
+      "Delta (pp)": -0.48
+    },
+    {
+      "Config": "Qwen2.5-VL P=4 Unmatched (8%+10%, bf16 dir)",
+      "Full Vis (MiB)": 54.061,
+      "Shallow (MiB)": 3.862,
+      "Anchors (MiB)": 3.969,
+      "Routed (MiB)": 5.068,
+      "Directory (MiB)": 2.223,
+      "TinyImg (MiB)": 0.0,
+      "Realized Anc (%)": 7.905,
+      "Realized Rtd (%)": 10.098,
+      "eta_Theory (%)": 28.1,
+      "eta_Measured (%)": 28.0,
+      "Delta (pp)": -0.17
+    },
+    {
+      "Config": "Qwen2.5-VL P=4 Iso (8%+6.7%, bf16 dir)",
+      "Full Vis (MiB)": 54.061,
+      "Shallow (MiB)": 3.862,
+      "Anchors (MiB)": 3.969,
+      "Routed (MiB)": 3.423,
+      "Directory (MiB)": 2.223,
+      "TinyImg (MiB)": 0.0,
+      "Realized Anc (%)": 7.905,
+      "Realized Rtd (%)": 6.819,
+      "eta_Theory (%)": 24.8,
+      "eta_Measured (%)": 24.9,
+      "Delta (pp)": 0.08
+    },
+    {
+      "Config": "Qwen2.5-VL P=4 Iso + INT8 Dir (8%+8.3%)",
+      "Full Vis (MiB)": 54.061,
+      "Shallow (MiB)": 3.862,
+      "Anchors (MiB)": 3.969,
+      "Routed (MiB)": 4.164,
+      "Directory (MiB)": 1.347,
+      "TinyImg (MiB)": 0.0,
+      "Realized Anc (%)": 7.905,
+      "Realized Rtd (%)": 8.294,
+      "eta_Theory (%)": 24.8,
+      "eta_Measured (%)": 24.7,
+      "Delta (pp)": -0.16
+    },
+    {
+      "Config": "Qwen3-VL-8B-like (L0=4, P=16, 8%+10%)",
+      "Full Vis (MiB)": 54.061,
+      "Shallow (MiB)": 7.723,
+      "Anchors (MiB)": 3.738,
+      "Routed (MiB)": 4.5,
+      "Directory (MiB)": 0.555,
+      "TinyImg (MiB)": 0.0,
+      "Realized Anc (%)": 8.065,
+      "Realized Rtd (%)": 9.714,
+      "eta_Theory (%)": 31.3,
+      "eta_Measured (%)": 30.6,
+      "Delta (pp)": -0.77
+    }
+  ]
+}

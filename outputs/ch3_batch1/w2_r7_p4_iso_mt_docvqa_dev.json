@@ -1,0 +1,166 @@
+{
+  "table": [
+    {
+      "Variant": "Full Cache (100%)",
+      "N": 200,
+      "Avg Acc (95% CI %)": "96.53 ± 1.36",
+      "Turn 1 (%)": 97.1,
+      "Turn 4 (%)": 97.12,
+      "Recall@K (95% CI %)": "nan",
+      "eta_GPU (%)": 100.0,
+      "Dir (MiB)": 0.0,
+      "PCIe (MiB)": 0.0,
+      "Delta Acc vs P=16": "-",
+      "Delta Rec vs P=16": "-",
+      "Time (s)": 420.6
+    },
+    {
+      "Variant": "P=16 Standard (A=8%, R=10%, bf16 dir)",
+      "N": 200,
+      "Avg Acc (95% CI %)": "82.79 ± 2.67",
+      "Turn 1 (%)": 89.3,
+      "Turn 4 (%)": 78.83,
+      "Recall@K (95% CI %)": "57.34 ± 0.71",
+      "eta_GPU (%)": 24.56,
+      "Dir (MiB)": 0.0,
+      "PCIe (MiB)": 19.55,
+      "Delta Acc vs P=16": "-",
+      "Delta Rec vs P=16": "-",
+      "Time (s)": 558.1
+    },
+    {
+      "Variant": "P=4 Unmatched (A=8%, R=10%, bf16 dir)",
+      "N": 200,
+      "Avg Acc (95% CI %)": "92.58 ± 1.73",
+      "Turn 1 (%)": 95.97,
+      "Turn 4 (%)": 92.79,
+      "Recall@K (95% CI %)": "67.33 ± 0.36",
+      "eta_GPU (%)": 27.91,
+      "Dir (MiB)": 0.0,
+      "PCIe (MiB)": 20.27,
+      "Delta Acc vs P=16": "+9.79 (p=0.0005)",
+      "Delta Rec vs P=16": "+9.99 (p=0.0005)",
+      "Time (s)": 520.6
+    },
+    {
+      "Variant": "P=4 Iso-Budget (A=8%, R=6.7%, bf16 dir)",
+      "N": 200,
+      "Avg Acc (95% CI %)": "88.91 ± 2.04",
+      "Turn 1 (%)": 94.18,
+      "Turn 4 (%)": 86.63,
+      "Recall@K (95% CI %)": "64.22 ± 0.42",
+      "eta_GPU (%)": 24.91,
+      "Dir (MiB)": 0.0,
+      "PCIe (MiB)": 13.74,
+      "Delta Acc vs P=16": "+6.12 (p=0.0005)",
+      "Delta Rec vs P=16": "+6.88 (p=0.0005)",
+      "Time (s)": 474.4
+    },
+    {
+      "Variant": "P=4 Iso-Budget + INT8 Dir (A=8%, R=8.3%)",
+      "N": 200,
+      "Avg Acc (95% CI %)": "91.37 ± 1.73",
+      "Turn 1 (%)": 94.9,
+      "Turn 4 (%)": 91.29,
+      "Recall@K (95% CI %)": "65.78 ± 0.38",
+      "eta_GPU (%)": 24.71,
+      "Dir (MiB)": 0.0,
+      "PCIe (MiB)": 16.84,
+      "Delta Acc vs P=16": "+8.57 (p=0.0005)",
+      "Delta Rec vs P=16": "+8.44 (p=0.0005)",
+      "Time (s)": 480.9
+    },
+    {
+      "Variant": "P=4 + INT8 Dir (A=8%, R=10%)",
+      "N": 200,
+      "Avg Acc (95% CI %)": "92.42 ± 1.67",
+      "Turn 1 (%)": 95.93,
+      "Turn 4 (%)": 92.56,
+      "Recall@K (95% CI %)": "67.32 ± 0.37",
+      "eta_GPU (%)": 26.29,
+      "Dir (MiB)": 0.0,
+      "PCIe (MiB)": 20.27,
+      "Delta Acc vs P=16": "+9.63 (p=0.0005)",
+      "Delta Rec vs P=16": "+9.98 (p=0.0005)",
+      "Time (s)": 488.9
+    }
+  ],
+  "details": {
+    "split_meta": {
+      "total_records": 708,
+      "unique_image_ids": 566,
+      "dev_sessions": 204,
+      "dev_unique_image_ids": 169,
+      "test_sessions": 504,
+      "test_unique_image_ids": 397,
+      "overlap_count": 0,
+      "seed": 42,
+      "returned_split": "dev",
+      "returned_sessions": 200
+    },
+    "p4_unmatched_vs_p16": {
+      "acc": {
+        "diff": 9.789864,
+        "p_value": 0.0004997501249375312,
+        "ci_lo": 7.6098717875,
+        "ci_hi": 12.201556999999998,
+        "n": 200
+      },
+      "recall": {
+        "diff": 9.988096500000001,
+        "p_value": 0.0004997501249375312,
+        "ci_lo": 9.437613775,
+        "ci_hi": 10.517738087499998,
+        "n": 200
+      }
+    },
+    "p4_iso_bf16_vs_p16": {
+      "acc": {
+        "diff": 6.1207155,
+        "p_value": 0.0004997501249375312,
+        "ci_lo": 3.914469025,
+        "ci_hi": 8.426405074999998,
+        "n": 200
+      },
+      "recall": {
+        "diff": 6.884262000000001,
+        "p_value": 0.0004997501249375312,
+        "ci_lo": 6.334432850000002,
+        "ci_hi": 7.431330025000001,
+        "n": 200
+      }
+    },
+    "p4_iso_int8_vs_p16": {
+      "acc": {
+        "diff": 8.5730915,
+        "p_value": 0.0004997501249375312,
+        "ci_lo": 6.2187242750000005,
+        "ci_hi": 11.04469755,
+        "n": 200
+      },
+      "recall": {
+        "diff": 8.435932000000001,
+        "p_value": 0.0004997501249375312,
+        "ci_lo": 7.896063924999998,
+        "ci_hi": 8.962035125,
+        "n": 200
+      }
+    },
+    "p4_unmatched_int8_vs_p16": {
+      "acc": {
+        "diff": 9.630316,
+        "p_value": 0.0004997501249375312,
+        "ci_lo": 7.325970925,
+        "ci_hi": 12.029173412499999,
+        "n": 200
+      },
+      "recall": {
+        "diff": 9.980075999999999,
+        "p_value": 0.0004997501249375312,
+        "ci_lo": 9.4326143375,
+        "ci_hi": 10.516048837500001,
+        "n": 200
+      }
+    }
+  }
+}

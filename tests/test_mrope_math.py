@@ -376,3 +376,147 @@ def test_rel_pos_exact_bounds_zero_residual_upper_bound_qwen25_and_qwen3() -> No
         )
         min_margin = float((rel_bound - true_max).min().item())
         assert min_margin >= -1e-4, f"{name} rel_pos_exact_bounds violated exact upper bound: {min_margin}"
+
+
+def test_decoupled_softmax_sink_and_force_per_kv_oracle() -> None:
+    """Verify decoupled hyperbox+softmax+sink scoring and apples-to-apples force_per_kv_oracle."""
+    from vlm_shelf.routing.gqa_router import compute_oracle_page_recall
+
+    torch.manual_seed(7)
+    bsz, h_kv, gqa, q_len, n_pages, page_size, dim = 1, 4, 2, 4, 8, 4, 16
+    h_q = h_kv * gqa
+    q_tilde = torch.randn((bsz, h_q, q_len, dim))
+    q_pre = torch.randn((bsz, h_q, q_len, dim))
+    k_pages = torch.randn((bsz, h_kv, n_pages, page_size, dim))
+    m_pre = k_pages.min(dim=3).values
+    M_pre = k_pages.max(dim=3).values
+    cos_bar = torch.ones((bsz, n_pages, dim))
+    sin_bar = torch.zeros((bsz, n_pages, dim))
+    sink_lse = torch.zeros((bsz, h_kv, gqa, q_len))
+
+    s_raw = score_pages_with_bounds(
+        q_tilde, q_pre, m_pre, M_pre, cos_bar, sin_bar,
+        bound_mode="hyperbox", normalize_per_query_softmax=False, sink_lse=None,
+    )
+    s_sm = score_pages_with_bounds(
+        q_tilde, q_pre, m_pre, M_pre, cos_bar, sin_bar,
+        bound_mode="hyperbox", normalize_per_query_softmax=True, sink_lse=sink_lse,
+    )
+    assert s_raw.shape == (bsz, h_q, n_pages) and s_sm.shape == (bsz, h_q, n_pages)
+    assert torch.isfinite(s_sm).all() and (s_sm >= 0.0).all()
+
+    sel_2d = torch.tensor([[0, 1, 2]])
+    sel_3d = sel_2d.unsqueeze(1).expand(-1, h_kv, -1)
+    shelf_flat = k_pages.reshape(bsz, h_kv, n_pages * page_size, dim)
+    r_forced = compute_oracle_page_recall(
+        q_tilde, shelf_flat, page_size, None, sel_2d, k_pages=3, force_per_kv_oracle=True
+    )
+    r_3d = compute_oracle_page_recall(
+        q_tilde, shelf_flat, page_size, None, sel_3d, k_pages=3, force_per_kv_oracle=False
+    )
+    assert abs(r_forced - r_3d) < 1e-6
+
+
+def test_directory_int8_exact_turn1_routing_and_isolated_splits() -> None:
+    """Verify Batch 1 additions: INT8 directory VRAM savings, Exp 3.8 exact T1 routing, 3.0-B isolated splits & stats."""
+    from vlm_shelf.config import SpatialShelfConfig
+    from vlm_shelf.datasets.splits import split_records_by_image_id
+    from vlm_shelf.metrics.stats import bootstrap_ci_95, exact_mcnemar_test, paired_bootstrap_test
+    from vlm_shelf.shelf_cache import LayerGroupDirectory, SpatialShelfMemory
+
+    torch.manual_seed(11)
+    # 1. INT8 Directory saves ~45%+ memory vs bf16 with tight dequantization accuracy
+    d_fp = LayerGroupDirectory(entry_layer=2, layers=[2, 3], directory_int8=False)
+    d_q8 = LayerGroupDirectory(entry_layer=2, layers=[2, 3], directory_int8=True)
+    m_pre = torch.randn((1, 4, 64, 128), dtype=torch.bfloat16)
+    M_pre = m_pre + torch.rand((1, 4, 64, 128), dtype=torch.bfloat16)
+    cos_b = torch.ones((1, 64, 128), dtype=torch.bfloat16)
+    sin_b = torch.zeros((1, 64, 128), dtype=torch.bfloat16)
+    d_fp.append(m_pre, M_pre, cos_b, sin_b)
+    d_q8.append(m_pre, M_pre, cos_b, sin_b)
+    assert d_q8.gpu_nbytes() < 0.65 * d_fp.gpu_nbytes()
+    assert torch.allclose(d_q8.get_m_pre(torch.bfloat16).float(), m_pre.float(), atol=0.08)
+
+    # 2. Exp 3.8 exact prefill-turn routing runs cleanly and exposes 3.0-D memory breakdown
+    cfg = SpatialShelfConfig(
+        shallow_layers=1, num_layer_groups=1, rho_a=0.08, rho_r=0.25,
+        page_h=2, page_w=2, directory_int8=True, exact_prefill_turn_routing=True,
+        horiz_continuation_weight=0.0, use_async_prefetch=False,
+    )
+    mem = SpatialShelfMemory(
+        num_layers=3, num_kv_heads=2, num_q_heads=4, head_dim=16,
+        dtype=torch.float32, device=torch.device("cpu"), config=cfg,
+    )
+    cfg25 = _tiny_qwen25_config()
+    rot_emb = Qwen2_5_VLRotaryEmbedding(config=cfg25.text_config)
+    grid_h, grid_w = 8, 8
+    n_v = grid_h * grid_w
+    pos_t = torch.full((1, n_v), 3.0)
+    pos_h = torch.tensor([[i // grid_w for i in range(n_v)]], dtype=torch.float32)
+    pos_w = torch.tensor([[i % grid_w for i in range(n_v)]], dtype=torch.float32)
+    vis_pos = torch.stack([pos_t, pos_h, pos_w], dim=0)
+    mem.prepare_new_image(grid_h=grid_h, grid_w=grid_w, vis_pos_ids_3d=vis_pos, rotary_emb=rot_emb)
+    k_pre = torch.randn((1, 2, n_v, 16))
+    v_vis = torch.randn((1, 2, n_v, 16))
+    for l in range(3):
+        mem.ingest_image_layer_kv(l, k_pre_vis=k_pre, k_post_vis=k_pre, v_vis=v_vis)
+    mem.commit_pending_image()
+    q_t = torch.randn((1, 4, 3, 16))
+    dec = mem.route_group_at_entry(1, q_tilde=q_t, q_pre=q_t)
+    assert dec is not None
+    ms = mem.measure_memory_stats()
+    assert "shallow_vis_mb" in ms and "gpu_directory_mb" in ms and "actual_anchor_pct" in ms
+
+    # 3. 3.0-B Image-ID-isolated splitting strictly disjoint
+    recs = [{"session_id": f"s{i}", "image_id": f"img_{i % 50}"} for i in range(100)]
+    dev, test, meta = split_records_by_image_id(recs, dev_size=40, seed=42)
+    assert meta["overlap_count"] == 0 and len(dev) >= 40 and len(dev) + len(test) == 100
+
+    # 4. Statistical helpers
+    ci = bootstrap_ci_95([80.0, 82.0, 78.0, 84.0, 81.0])
+    assert 78.0 <= ci["mean"] <= 84.0 and ci["half_width"] >= 0.0
+    pb = paired_bootstrap_test([90.0] * 20, [70.0] * 20)
+    assert pb["diff"] == 20.0 and pb["p_value"] < 0.05
+    mc = exact_mcnemar_test([1] * 20 + [0] * 2, [0] * 20 + [1] * 2)
+    assert mc["p_value"] < 0.001
+
+
+def test_frozen_yaml_loader_and_pareto_frontier(tmp_path) -> None:
+    """Verify Batch 2 frozen YAML loader and Pareto frontier helper."""
+    from vlm_shelf.config import load_frozen_ch3_config
+    from experiments.ch3.exp_batch2_pareto_and_vram import _mark_pareto_frontier
+
+    p = tmp_path / "frozen_test.yaml"
+    p.write_text(
+        "version: test\n"
+        "spatial_shelf:\n"
+        "  page_h: 2\n"
+        "  page_w: 2\n"
+        "  directory_int8: true\n"
+        "  ellipsoid_beta: 1.0\n"
+        "  use_sink_calibration: true\n"
+        "  horiz_continuation_weight: 0.0\n"
+        "  exact_prefill_turn_routing: true\n"
+        "tiers:\n"
+        "  standard:\n"
+        "    rho_a: 0.08\n"
+        "    rho_r: 0.083\n"
+        "  tight:\n"
+        "    rho_a: 0.05\n"
+        "    rho_r: 0.039\n",
+        encoding="utf-8",
+    )
+    cfg_std, _ = load_frozen_ch3_config(p, tier="standard")
+    cfg_tight, _ = load_frozen_ch3_config(p, tier="tight")
+    assert cfg_std.page_tokens == 4 and cfg_std.directory_int8 is True
+    assert cfg_std.ellipsoid_beta == 1.0 and cfg_std.horiz_continuation_weight == 0.0
+    assert abs(cfg_std.rho_r - 0.083) < 1e-6 and abs(cfg_tight.rho_r - 0.039) < 1e-6
+    assert 0.24 <= cfg_std.theoretical_eta_gpu(28, False) <= 0.255
+    assert 0.17 <= cfg_tight.theoretical_eta_gpu(28, False) <= 0.18
+
+    # Pareto frontier: minimize eta (x), maximize acc (y)
+    pts = [(20.0, 85.0), (25.0, 84.0), (25.0, 91.0), (30.0, 91.0)]
+    assert _mark_pareto_frontier(pts) == [True, False, True, False]
+
+
+
