@@ -1,0 +1,152 @@
+{
+  "table": [
+    {
+      "Variant": "C1: Post-RoPE Hyperbox",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "26.12 ± 0.83",
+      "Implied Session Recall SD (pp)": 5.99,
+      "If Query-Level (n=2400) Fake HW": 0.24,
+      "Avg Acc (Session 95% CI %)": "58.97 ± 3.49",
+      "Implied Session Acc SD (pp)": 25.18,
+      "Session Paired Recall Test": "-",
+      "Session Paired Acc Test": "-"
+    },
+    {
+      "Variant": "C2: Pre-RoPE No-Rot Hyperbox",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "22.92 ± 0.86",
+      "Implied Session Recall SD (pp)": 6.21,
+      "If Query-Level (n=2400) Fake HW": 0.25,
+      "Avg Acc (Session 95% CI %)": "59.30 ± 3.73",
+      "Implied Session Acc SD (pp)": 26.91,
+      "Session Paired Recall Test": "-",
+      "Session Paired Acc Test": "-"
+    },
+    {
+      "Variant": "C3: C2 + Centroid Inv-MRoPE Hyperbox",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "26.24 ± 0.81",
+      "Implied Session Recall SD (pp)": 5.84,
+      "If Query-Level (n=2400) Fake HW": 0.23,
+      "Avg Acc (Session 95% CI %)": "59.16 ± 3.61",
+      "Implied Session Acc SD (pp)": 26.05,
+      "Session Paired Recall Test": "vs C5a: -30.42 pp (p=0.0004998, n=200)",
+      "Session Paired Acc Test": "vs C5a: -16.26 pp (p=0.0004998, n=200)"
+    },
+    {
+      "Variant": "C5b: C3 + Hyperbox + Softmax + LSE",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "27.54 ± 0.79",
+      "Implied Session Recall SD (pp)": 5.7,
+      "If Query-Level (n=2400) Fake HW": 0.23,
+      "Avg Acc (Session 95% CI %)": "61.08 ± 3.58",
+      "Implied Session Acc SD (pp)": 25.83,
+      "Session Paired Recall Test": "-",
+      "Session Paired Acc Test": "-"
+    },
+    {
+      "Variant": "C5a-Raw: C3 + Ellipsoid(g=1.0) Raw",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "55.76 ± 0.67",
+      "Implied Session Recall SD (pp)": 4.83,
+      "If Query-Level (n=2400) Fake HW": 0.19,
+      "Avg Acc (Session 95% CI %)": "73.77 ± 3.16",
+      "Implied Session Acc SD (pp)": 22.8,
+      "Session Paired Recall Test": "-",
+      "Session Paired Acc Test": "-"
+    },
+    {
+      "Variant": "C5a: C3 + Ellipsoid(g=1.0) + Softmax (No LSE)",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "56.66 ± 0.64",
+      "Implied Session Recall SD (pp)": 4.62,
+      "If Query-Level (n=2400) Fake HW": 0.18,
+      "Avg Acc (Session 95% CI %)": "75.42 ± 3.10",
+      "Implied Session Acc SD (pp)": 22.37,
+      "Session Paired Recall Test": "vs C5 (+LSE): -3.00 pp (p=0.0004998, n=200)",
+      "Session Paired Acc Test": "vs C5 (+LSE): -3.57 pp (p=0.001499, n=200)"
+    },
+    {
+      "Variant": "C5: C3 + Ellipsoid(g=1.0) + Softmax + LSE",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "59.66 ± 0.63",
+      "Implied Session Recall SD (pp)": 4.55,
+      "If Query-Level (n=2400) Fake HW": 0.18,
+      "Avg Acc (Session 95% CI %)": "78.99 ± 2.90",
+      "Implied Session Acc SD (pp)": 20.92,
+      "Session Paired Recall Test": "-",
+      "Session Paired Acc Test": "-"
+    },
+    {
+      "Variant": "C6(g=1.0, No LSE) + max_plus_last",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "55.29 ± 0.64",
+      "Implied Session Recall SD (pp)": 4.62,
+      "If Query-Level (n=2400) Fake HW": 0.18,
+      "Avg Acc (Session 95% CI %)": "79.18 ± 2.98",
+      "Implied Session Acc SD (pp)": 21.5,
+      "Session Paired Recall Test": "vs C6(g=1.0,+LSE): -2.92 pp (p=0.0004998, n=200)",
+      "Session Paired Acc Test": "vs C6(g=1.0,+LSE): -3.79 pp (p=0.0004998, n=200)"
+    },
+    {
+      "Variant": "C6(g=1.0, +LSE) + max_plus_last",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "58.21 ± 0.64",
+      "Implied Session Recall SD (pp)": 4.62,
+      "If Query-Level (n=2400) Fake HW": 0.18,
+      "Avg Acc (Session 95% CI %)": "82.97 ± 2.73",
+      "Implied Session Acc SD (pp)": 19.7,
+      "Session Paired Recall Test": "-",
+      "Session Paired Acc Test": "-"
+    },
+    {
+      "Variant": "C6(g=0.8, +LSE) + max_plus_last",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "58.14 ± 0.68",
+      "Implied Session Recall SD (pp)": 4.91,
+      "If Query-Level (n=2400) Fake HW": 0.2,
+      "Avg Acc (Session 95% CI %)": "82.47 ± 2.75",
+      "Implied Session Acc SD (pp)": 19.84,
+      "Session Paired Recall Test": "vs C6(g=1.0,+LSE): -0.08 pp (p=0.4543, n=200)",
+      "Session Paired Acc Test": "vs C6(g=1.0,+LSE): -0.50 pp (p=0.4908, n=200)"
+    },
+    {
+      "Variant": "C6(g=0.6, +LSE) + max_plus_last",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "57.34 ± 0.71",
+      "Implied Session Recall SD (pp)": 5.12,
+      "If Query-Level (n=2400) Fake HW": 0.2,
+      "Avg Acc (Session 95% CI %)": "82.79 ± 2.67",
+      "Implied Session Acc SD (pp)": 19.27,
+      "Session Paired Recall Test": "vs C6(g=1.0,+LSE): -0.87 pp (p=0.0004998, n=200)",
+      "Session Paired Acc Test": "vs C6(g=1.0,+LSE): -0.17 pp (p=0.8501, n=200)"
+    },
+    {
+      "Variant": "C6(g=0.6, No LSE) + max_plus_last",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "55.88 ± 0.68",
+      "Implied Session Recall SD (pp)": 4.91,
+      "If Query-Level (n=2400) Fake HW": 0.2,
+      "Avg Acc (Session 95% CI %)": "79.38 ± 2.79",
+      "Implied Session Acc SD (pp)": 20.13,
+      "Session Paired Recall Test": "-",
+      "Session Paired Acc Test": "-"
+    },
+    {
+      "Variant": "C6(g=0.4, +LSE) + max_plus_last",
+      "Bootstrap Resample Unit": "Session (n=200)",
+      "Recall@K (Session 95% CI %)": "56.21 ± 0.73",
+      "Implied Session Recall SD (pp)": 5.27,
+      "If Query-Level (n=2400) Fake HW": 0.21,
+      "Avg Acc (Session 95% CI %)": "80.03 ± 2.80",
+      "Implied Session Acc SD (pp)": 20.2,
+      "Session Paired Recall Test": "vs C6(g=0.6,+LSE): -1.13 pp (p=0.0004998, n=200)",
+      "Session Paired Acc Test": "vs C6(g=0.6,+LSE): -2.76 pp (p=0.0009995, n=200)"
+    }
+  ],
+  "details": {
+    "verified_session_level_n": 200,
+    "code_proof": "experiments/ch3/common.py line 158 appends one mean oracle_page_recall scalar per session (`len(per_session_recalls) == 200`), and w2_exp3_5_c_ablation_docvqa_dev200.json details.*.recall.n == 200.",
+    "statistical_explanation": "Each session's Recall@K averages 3-4 turns x 4 layer groups x 4 KV heads = 48-64 continuous [0,1] page-overlap ratios, reducing within-session noise so inter-session SD is 4.5-6.2 pp -> 1.96 * SD / sqrt(200) = +-0.63 to +-0.86 pp. By contrast, 3-turn binary {0,100} accuracy has inter-session SD 19.7-26.9 pp -> +-2.67 to +-3.73 pp. (Had Recall been bootstrapped per query/group n=2400, half-width would have been +-0.18 pp, 3.5x narrower.)"
+  }
+}

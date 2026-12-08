@@ -1,0 +1,147 @@
+{
+  "table": [
+    {
+      "Method": "Full Cache (100%)",
+      "N": 500,
+      "Point-in-Box (95% CI %)": "95.20 ± 1.90",
+      "IoU@0.5 (95% CI %)": "89.40 ± 2.60",
+      "Mean IoU (%)": 81.5,
+      "Drift (px)": 30.6,
+      "Parse (%)": 100.0,
+      "Real Anc (%)": 100.0,
+      "Real Rtd (%)": 0.0,
+      "eta_GPU (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "Recall@K (%)": NaN,
+      "McNemar PiB vs 0%+18%": "-",
+      "McNemar IoU@0.5 vs 0%+18%": "-"
+    },
+    {
+      "Method": "0% Anchor + 18% Routed (Iso)",
+      "N": 500,
+      "Point-in-Box (95% CI %)": "84.60 ± 3.20",
+      "IoU@0.5 (95% CI %)": "68.80 ± 3.90",
+      "Mean IoU (%)": 58.52,
+      "Drift (px)": 77.0,
+      "Parse (%)": 99.4,
+      "Real Anc (%)": 0.0,
+      "Real Rtd (%)": 17.79,
+      "eta_GPU (%)": 24.8,
+      "PCIe (MiB)": 6.11,
+      "Recall@K (%)": 55.51,
+      "McNemar PiB vs 0%+18%": "-",
+      "McNemar IoU@0.5 vs 0%+18%": "-"
+    },
+    {
+      "Method": "8% Random + 10% Routed",
+      "N": 500,
+      "Point-in-Box (95% CI %)": "89.60 ± 2.70",
+      "IoU@0.5 (95% CI %)": "76.00 ± 3.90",
+      "Mean IoU (%)": 65.34,
+      "Drift (px)": 59.7,
+      "Parse (%)": 99.6,
+      "Real Anc (%)": 7.46,
+      "Real Rtd (%)": 10.2,
+      "eta_GPU (%)": 24.58,
+      "PCIe (MiB)": 3.64,
+      "Recall@K (%)": 51.96,
+      "McNemar PiB vs 0%+18%": "-",
+      "McNemar IoU@0.5 vs 0%+18%": "-"
+    },
+    {
+      "Method": "4% 2D Uniform + 14% Routed",
+      "N": 500,
+      "Point-in-Box (95% CI %)": "85.40 ± 3.00",
+      "IoU@0.5 (95% CI %)": "70.60 ± 4.00",
+      "Mean IoU (%)": 61.15,
+      "Drift (px)": 71.3,
+      "Parse (%)": 99.4,
+      "Real Anc (%)": 4.27,
+      "Real Rtd (%)": 13.39,
+      "eta_GPU (%)": 24.61,
+      "PCIe (MiB)": 4.62,
+      "Recall@K (%)": 52.44,
+      "McNemar PiB vs 0%+18%": "p=0.6835 (29/25)",
+      "McNemar IoU@0.5 vs 0%+18%": "p=0.4069 (51/42)"
+    },
+    {
+      "Method": "8% 2D Uniform + 10% Routed",
+      "N": 500,
+      "Point-in-Box (95% CI %)": "89.20 ± 2.70",
+      "IoU@0.5 (95% CI %)": "75.60 ± 3.40",
+      "Mean IoU (%)": 64.14,
+      "Drift (px)": 62.1,
+      "Parse (%)": 99.6,
+      "Real Anc (%)": 7.46,
+      "Real Rtd (%)": 10.2,
+      "eta_GPU (%)": 24.58,
+      "PCIe (MiB)": 3.64,
+      "Recall@K (%)": 49.77,
+      "McNemar PiB vs 0%+18%": "p=0.003794 (41/18)",
+      "McNemar IoU@0.5 vs 0%+18%": "p=0.00124 (70/36)"
+    }
+  ],
+  "details": {
+    "n_accuracy_samples": 500,
+    "n_memory_layout_samples": 25,
+    "mcnemar_tests": {
+      "unif4_vs_noanc18": {
+        "mcnemar_pib": {
+          "p_value": 0.6834892282353375,
+          "a_only_wins": 29,
+          "b_only_wins": 25,
+          "discordant": 54
+        },
+        "mcnemar_iou50": {
+          "p_value": 0.40692436804613447,
+          "a_only_wins": 51,
+          "b_only_wins": 42,
+          "discordant": 93
+        }
+      },
+      "unif4_vs_rand8": {
+        "mcnemar_pib": {
+          "p_value": 0.012502546136489849,
+          "a_only_wins": 22,
+          "b_only_wins": 43,
+          "discordant": 65
+        },
+        "mcnemar_iou50": {
+          "p_value": 0.006695018134217244,
+          "a_only_wins": 33,
+          "b_only_wins": 60,
+          "discordant": 93
+        }
+      },
+      "unif8_vs_noanc18": {
+        "mcnemar_pib": {
+          "p_value": 0.0037937056353716074,
+          "a_only_wins": 41,
+          "b_only_wins": 18,
+          "discordant": 59
+        },
+        "mcnemar_iou50": {
+          "p_value": 0.00124023971439765,
+          "a_only_wins": 70,
+          "b_only_wins": 36,
+          "discordant": 106
+        }
+      },
+      "unif8_vs_rand8": {
+        "mcnemar_pib": {
+          "p_value": 0.8829959121223965,
+          "a_only_wins": 22,
+          "b_only_wins": 24,
+          "discordant": 46
+        },
+        "mcnemar_iou50": {
+          "p_value": 0.9151865048428769,
+          "a_only_wins": 43,
+          "b_only_wins": 45,
+          "discordant": 88
+        }
+      }
+    },
+    "repair_note": "N=500 accuracy/IoU/McNemar statistics preserved verbatim from w2_exp3_7_*_500_hires.json; Real Anc (%), Real Rtd (%), eta_GPU (%), and 2-turn PCIe (MiB) populated via exact SpatialShelfMemory.measure_memory_stats() instrumentation on authentic L4."
+  }
+}

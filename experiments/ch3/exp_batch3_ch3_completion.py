@@ -456,11 +456,16 @@ def _run_open_ended_generation_for_samples(
     cache_dir: Path,
     max_new_tokens: int = 512,
     resume: bool = True,
+    session_start: int = 0,
+    session_end: int = 0,
 ) -> None:
     cache_dir.mkdir(parents=True, exist_ok=True)
     num_layers = runner.adapter.meta.num_layers
     is_qwen3 = runner.adapter.meta.is_qwen3_vl
-    warmup_runner(runner, samples[0], warmup_runs=2)
+    s_lo = max(0, int(session_start))
+    s_hi = len(samples) if int(session_end) <= 0 else min(len(samples), int(session_end))
+    is_sliced = (s_lo > 0) or (s_hi < len(samples))
+    warmup_runner(runner, samples[s_lo], warmup_runs=2)
 
     for m_key in method_keys:
         cpath = cache_dir / f"gen_{m_key}.json"
@@ -470,31 +475,37 @@ def _run_open_ended_generation_for_samples(
 
         pol, theo_eta = _build_mmdu_policy(m_key, frozen_cfg, num_layers, is_qwen3)
         t0 = time.perf_counter()
-        partial_path = cache_dir / f"partial_{m_key}.jsonl"
+        partial_path = (
+            cache_dir / f"partial_{m_key}_s{s_lo}_{s_hi}.jsonl"
+            if is_sliced
+            else cache_dir / f"partial_{m_key}.jsonl"
+        )
         done_by_id: dict[str, dict[str, Any]] = {}
-        if resume and partial_path.exists():
-            for line in partial_path.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if not line:
+        if resume:
+            cand_partials = [cache_dir / f"partial_{m_key}.jsonl"] + sorted(
+                cache_dir.glob(f"partial_{m_key}_s*.jsonl")
+            )
+            for pp in cand_partials:
+                if not pp.exists():
                     continue
-                try:
-                    obj = json.loads(line)
-                    done_by_id[str(obj["session_id"])] = obj
-                except Exception:
-                    continue
+                for line in pp.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        obj = json.loads(line)
+                        done_by_id[str(obj["session_id"])] = obj
+                    except Exception:
+                        continue
             if done_by_id:
                 print(f"  [Partial Resume {m_key}] {len(done_by_id)}/{len(samples)} sessions loaded", flush=True)
 
-        sess_records: list[dict[str, Any]] = []
-        oom_cnt = 0
+        oom_cnt = sum(1 for v in done_by_id.values() if v.get("oom"))
 
         with partial_path.open("a", encoding="utf-8") as pfp:
-            for si, s in enumerate(samples):
+            for si in range(s_lo, s_hi):
+                s = samples[si]
                 if s.session_id in done_by_id:
-                    rec_done = done_by_id[s.session_id]
-                    sess_records.append(rec_done)
-                    if rec_done.get("oom"):
-                        oom_cnt += 1
                     continue
                 gc.collect()
                 if torch.cuda.is_available():
@@ -557,12 +568,12 @@ def _run_open_ended_generation_for_samples(
                         f"    [OOM] {pol.name} OOM on {s.session_id} (num_images={s.metadata.get('num_images', 1)})",
                         flush=True,
                     )
-                sess_records.append(rec_cur)
+                done_by_id[str(s.session_id)] = rec_cur
                 pfp.write(json.dumps(rec_cur, ensure_ascii=False) + "\n")
                 pfp.flush()
-                if (si + 1) % 10 == 0 or (si + 1) == len(samples):
+                if (si + 1) % 5 == 0 or (si + 1) == s_hi:
                     print(
-                        f"    [{m_key}] {si+1}/{len(samples)} sessions (oom={oom_cnt}, {time.perf_counter()-t0:.1f}s)",
+                        f"    [{m_key}] idx {si+1}/{s_hi} (done={len(done_by_id)}/{len(samples)}, oom={oom_cnt}, {time.perf_counter()-t0:.1f}s)",
                         flush=True,
                     )
 
@@ -571,20 +582,28 @@ def _run_open_ended_generation_for_samples(
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-        payload = {
-            "method_key": m_key,
-            "method_label": pol.name,
-            "theo_eta_pct": round(theo_eta * 100.0, 2),
-            "elapsed_s": round(time.perf_counter() - t0, 1),
-            "oom_count": oom_cnt,
-            "total_sessions": len(samples),
-            "sessions": sess_records,
-        }
-        cpath.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(
-            f"  [Gen Saved {m_key}] {len(samples)} sessions, oom={oom_cnt}, elapsed={payload['elapsed_s']}s",
-            flush=True,
-        )
+        if all(str(s.session_id) in done_by_id for s in samples):
+            sess_records = [done_by_id[str(s.session_id)] for s in samples]
+            tot_oom = sum(1 for r in sess_records if r.get("oom"))
+            payload = {
+                "method_key": m_key,
+                "method_label": pol.name,
+                "theo_eta_pct": round(theo_eta * 100.0, 2),
+                "elapsed_s": round(time.perf_counter() - t0, 1),
+                "oom_count": tot_oom,
+                "total_sessions": len(samples),
+                "sessions": sess_records,
+            }
+            cpath.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(
+                f"  [Gen Saved {m_key}] {len(samples)} sessions, oom={tot_oom}, elapsed={payload['elapsed_s']}s",
+                flush=True,
+            )
+        else:
+            print(
+                f"  [Shard Saved {m_key} [{s_lo}:{s_hi}]] {len(done_by_id)}/{len(samples)} sessions ready in {partial_path.name}",
+                flush=True,
+            )
 
 
 def _parse_judge_score(text: str) -> float:
@@ -1028,6 +1047,8 @@ def main() -> None:
     parser.add_argument("--open-max-new-tokens", type=int, default=512)
     parser.add_argument("--mmdu-methods", type=str, default="", help="Optional comma-separated subset of MMDU_METHODS")
     parser.add_argument("--convbench-methods", type=str, default="", help="Optional comma-separated subset of KV_TRACK_METHODS")
+    parser.add_argument("--session-start", type=int, default=0, help="Optional inclusive session start index for sharded open-ended generation")
+    parser.add_argument("--session-end", type=int, default=0, help="Optional exclusive session end index (0 = all) for sharded open-ended generation")
     parser.add_argument("--grade-scope", choices=["both", "mmdu", "convbench"], default="both")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
@@ -1092,6 +1113,8 @@ def main() -> None:
             cache_dir=args.out_dir / "cache_mmdu_110_gen",
             max_new_tokens=args.open_max_new_tokens,
             resume=args.resume,
+            session_start=args.session_start,
+            session_end=args.session_end,
         )
 
     if "convbench_gen" in parts:
@@ -1122,6 +1145,8 @@ def main() -> None:
             cache_dir=args.out_dir / "cache_convbench_test_gen",
             max_new_tokens=args.open_max_new_tokens,
             resume=args.resume,
+            session_start=args.session_start,
+            session_end=args.session_end,
         )
 
     if runner is not None:

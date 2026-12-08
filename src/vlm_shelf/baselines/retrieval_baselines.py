@@ -121,6 +121,7 @@ class ArkValeVisualPolicy(VisualMemoryPolicy):
         self.b_min: dict[int, Optional[torch.Tensor]] = {}
         self.b_max: dict[int, Optional[torch.Tensor]] = {}
         self.resident_pages_cpu: dict[int, Optional[torch.Tensor]] = {}  # (H_kv, K_p) long on CPU
+        self.resident_pages_gpu: dict[int, Optional[torch.Tensor]] = {}  # (H_kv, K_p) long on GPU
         self.resident_k: dict[int, Optional[torch.Tensor]] = {}          # (B, H_kv, K_p*P, D) on GPU
         self.resident_v: dict[int, Optional[torch.Tensor]] = {}
         self.resident_valid_mask: dict[int, Optional[torch.Tensor]] = {} # (B, H_kv, K_p*P) bool or None
@@ -164,6 +165,7 @@ class ArkValeVisualPolicy(VisualMemoryPolicy):
         self.b_min = {l: None for l in range(self.shallow_layers, L)}
         self.b_max = {l: None for l in range(self.shallow_layers, L)}
         self.resident_pages_cpu = {l: None for l in range(self.shallow_layers, L)}
+        self.resident_pages_gpu = {l: None for l in range(self.shallow_layers, L)}
         self.resident_k = {l: None for l in range(self.shallow_layers, L)}
         self.resident_v = {l: None for l in range(self.shallow_layers, L)}
         self.resident_valid_mask = {l: None for l in range(self.shallow_layers, L)}
@@ -370,33 +372,51 @@ class ArkValeVisualPolicy(VisualMemoryPolicy):
 
         with self.event_log.record_span("routing"):
             # Cuboid-mean scoring (ArkVale NeurIPS 2024): logaddexp(s_max, s_min) - ln(2)
+            # Tile along N_p (chunk=128) so multi-image long queries never allocate multi-GiB 6-D temporaries.
             q_f = q_sel.float().view(bsz, h_kv, g_gqa, q_len, dim).unsqueeze(4)  # (B, H_kv, G, Q, 1, D)
-            bmin_f = b_min.float().unsqueeze(2).unsqueeze(3)                     # (B, H_kv, 1, 1, N_p, D)
-            bmax_f = b_max.float().unsqueeze(2).unsqueeze(3)
-            qb_min = q_f * bmin_f
-            qb_max = q_f * bmax_f
-            s_max = torch.maximum(qb_min, qb_max).sum(dim=-1) * inv_sqrt_d
-            s_min = torch.minimum(qb_min, qb_max).sum(dim=-1) * inv_sqrt_d
-            cuboid_mean = torch.logaddexp(s_max, s_min) - math.log(2.0)  # (B, H_kv, G, Q, N_p)
-            kv_scores = cuboid_mean.mean(dim=(2, 3))                     # (B, H_kv, N_p)
+            page_chunk = 128
+            if n_pages <= page_chunk:
+                bmin_f = b_min.float().unsqueeze(2).unsqueeze(3)                 # (B, H_kv, 1, 1, N_p, D)
+                bmax_f = b_max.float().unsqueeze(2).unsqueeze(3)
+                qb_min = q_f * bmin_f
+                qb_max = q_f * bmax_f
+                s_max = torch.maximum(qb_min, qb_max).sum(dim=-1) * inv_sqrt_d
+                s_min = torch.minimum(qb_min, qb_max).sum(dim=-1) * inv_sqrt_d
+                cuboid_mean = torch.logaddexp(s_max, s_min) - math.log(2.0)      # (B, H_kv, G, Q, N_p)
+                kv_scores = cuboid_mean.mean(dim=(2, 3))                         # (B, H_kv, N_p)
+            else:
+                kv_scores = torch.empty((bsz, h_kv, n_pages), dtype=torch.float32, device=q_sel.device)
+                for p0 in range(0, n_pages, page_chunk):
+                    p1 = min(n_pages, p0 + page_chunk)
+                    bmin_c = b_min[:, :, p0:p1, :].float().unsqueeze(2).unsqueeze(3)
+                    bmax_c = b_max[:, :, p0:p1, :].float().unsqueeze(2).unsqueeze(3)
+                    qb_min = q_f * bmin_c
+                    qb_max = q_f * bmax_c
+                    s_max = torch.maximum(qb_min, qb_max).sum(dim=-1) * inv_sqrt_d
+                    s_min = torch.minimum(qb_min, qb_max).sum(dim=-1) * inv_sqrt_d
+                    c_mean = torch.logaddexp(s_max, s_min) - math.log(2.0)
+                    kv_scores[:, :, p0:p1] = c_mean.mean(dim=(2, 3))
             sel_gpu = torch.topk(kv_scores, k=k_pages, dim=-1, largest=True, sorted=False).indices
             sel_gpu, _ = torch.sort(sel_gpu, dim=-1)
 
-        sel_cpu = sel_gpu[0].detach().to("cpu", dtype=torch.long)  # (H_kv, K_p)
+        prev_gpu = self.resident_pages_gpu[layer_idx]
         prev_cpu = self.resident_pages_cpu[layer_idx]
         prev_k = self.resident_k[layer_idx]
         prev_v = self.resident_v[layer_idx]
 
-        # Fast-path 100% resident hit: ZERO PCIe transfer, reuse existing GPU resident KV!
+        # Fast-path 100% resident hit on GPU: ZERO D2H index copy & ZERO PCIe transfer!
         if (
-            prev_cpu is not None
+            prev_gpu is not None
+            and prev_cpu is not None
             and prev_k is not None
             and prev_v is not None
-            and prev_cpu.shape == sel_cpu.shape
-            and torch.equal(prev_cpu, sel_cpu)
+            and prev_gpu.shape == sel_gpu[0].shape
+            and bool(torch.equal(prev_gpu, sel_gpu[0]))
         ):
             self.page_hits += h_kv * k_pages
             return
+
+        sel_cpu = sel_gpu[0].detach().to("cpu", dtype=torch.long)  # (H_kv, K_p)
 
         # Compute per-KV-head hits vs misses and transfer ONLY missing pages from CPU!
         page_sz = self.page_size
@@ -463,6 +483,7 @@ class ArkValeVisualPolicy(VisualMemoryPolicy):
             self.last_unique_pages += n_misses_layer
 
         self.resident_pages_cpu[layer_idx] = sel_cpu
+        self.resident_pages_gpu[layer_idx] = sel_gpu[0].detach()
         self.resident_k[layer_idx] = new_k
         self.resident_v[layer_idx] = new_v
 

@@ -1,0 +1,14 @@
+﻿Group,Variant,Attn Backend,Avg Acc (95% CI %),Recall@K (95% CI %),Theo eta (%),Meas eta (%),PCIe (MiB),Head Overlap (%),dW mean/p95/max,Ours vs Row
+Reference,Full Cache (100%),sdpa,95.23 ± 1.42,-,100.0,100.0,0.0,-,-,-
+Group A (Anchors),A1: 0% Anchor + 16.3% Routed (Iso-VRAM),masked_sdpa,91.45 ± 2.12,76.50 ± 0.26,25.41,25.0,30.5,69.2,0.54/1.09/1.50,Acc -3.42 (p=0.0009995) | Rec -4.72 (p=0.0004998)
+Group A (Anchors),A2: 8% Random Anchor + 8.3% Routed,sdpa,88.25 ± 2.19,71.87 ± 0.35,24.84,24.72,15.56,63.7,0.57/1.23/2.25,Acc -0.22 (p=0.8276) | Rec -0.09 (p=0.3978)
+Group A (Anchors),A3: 8% 2D Uniform + 8.3% Routed (Ours Frozen),sdpa,88.03 ± 2.35,71.78 ± 0.34,24.84,24.72,15.56,63.8,0.57/1.25/2.25,-
+Group B (Paging),"B1: 1D Sequential Paging (P=4+INT8, Iso-VRAM)",sdpa,88.55 ± 2.40,73.75 ± 0.34,24.84,24.72,15.56,65.4,1.64/7.45/36.75,Acc -0.52 (p=0.6597) | Rec -1.97 (p=0.0004998)
+Group B (Paging),"B2: Coarse Sub-Image Summary (10 blocks, Iso-VRAM)",masked_sdpa,69.70 ± 3.37,62.38 ± 1.33,28.14,23.35,17.25,67.4,7.18/13.69/26.93,Acc +18.33 (p=0.0004998) | Rec +9.40 (p=0.0004998)
+Group B (Paging),B3: 2D Ragged Grid w/ valid_mask (P=4+INT8),masked_sdpa,85.90 ± 2.66,72.36 ± 0.33,24.84,24.57,14.58,63.2,0.48/0.67/0.67,Acc +2.13 (p=0.05847) | Rec -0.58 (p=0.0004998)
+Group B (Paging),"B4: 2D KD-Morton Zero-Pad (P=4+INT8, Ours Frozen)",sdpa,88.03 ± 2.35,71.78 ± 0.34,24.84,24.72,15.56,63.8,0.57/1.25/2.25,-
+Group B (Paging),"B5: 2D KD-Morton Zero-Pad (P=16 bf16, Iso-VRAM 8%+10%)",sdpa,81.87 ± 2.87,65.10 ± 0.57,25.46,24.56,18.02,63.7,1.12/2.44/3.38,Acc +6.16 (p=0.0004998) | Rec +6.68 (p=0.0004998)
+Group B (Paging),"B6: 2D KD-Morton Zero-Pad (P=64 bf16, Iso-VRAM 8%+10.6%)",sdpa,79.04 ± 3.04,62.95 ± 0.81,25.39,28.7,23.97,64.5,2.33/5.06/6.77,Acc +8.99 (p=0.0004998) | Rec +8.82 (p=0.0004998)
+Group D (GQA),D1: Query-Head Union (Unfair ~2x Routed KV Ref),sdpa,94.23 ± 1.54,33.89 ± 0.71,24.84,42.09,50.69,74.3,0.57/1.25/2.25,Acc -6.20 (p=0.0004998) | Rec +37.89 (p=0.0004998)
+Group D (GQA),D2: Cross-KV-Head Shared (force_per_kv_oracle),sdpa,89.80 ± 2.16,61.16 ± 0.43,24.84,24.72,15.56,100.0,0.57/1.25/2.25,Acc -1.76 (p=0.04448) | Rec +10.62 (p=0.0004998)
+Group D (GQA),D3: Per-KV-Head Independent (Ours Frozen),sdpa,88.03 ± 2.35,71.78 ± 0.34,24.84,24.72,15.56,63.8,0.57/1.25/2.25,-

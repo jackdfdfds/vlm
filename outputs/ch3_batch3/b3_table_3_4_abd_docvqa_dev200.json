@@ -1,0 +1,333 @@
+{
+  "table": [
+    {
+      "Group": "Reference",
+      "Variant": "Full Cache (100%)",
+      "Attn Backend": "sdpa",
+      "Avg Acc (95% CI %)": "95.23 ± 1.42",
+      "Recall@K (95% CI %)": "-",
+      "Theo eta (%)": 100.0,
+      "Meas eta (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "Head Overlap (%)": "-",
+      "dW mean/p95/max": "-",
+      "Ours vs Row": "-"
+    },
+    {
+      "Group": "Group A (Anchors)",
+      "Variant": "A1: 0% Anchor + 16.3% Routed (Iso-VRAM)",
+      "Attn Backend": "masked_sdpa",
+      "Avg Acc (95% CI %)": "91.45 ± 2.12",
+      "Recall@K (95% CI %)": "76.50 ± 0.26",
+      "Theo eta (%)": 25.41,
+      "Meas eta (%)": 25.0,
+      "PCIe (MiB)": 30.5,
+      "Head Overlap (%)": 69.2,
+      "dW mean/p95/max": "0.54/1.09/1.50",
+      "Ours vs Row": "Acc -3.42 (p=0.0009995) | Rec -4.72 (p=0.0004998)"
+    },
+    {
+      "Group": "Group A (Anchors)",
+      "Variant": "A2: 8% Random Anchor + 8.3% Routed",
+      "Attn Backend": "sdpa",
+      "Avg Acc (95% CI %)": "88.25 ± 2.19",
+      "Recall@K (95% CI %)": "71.87 ± 0.35",
+      "Theo eta (%)": 24.84,
+      "Meas eta (%)": 24.72,
+      "PCIe (MiB)": 15.56,
+      "Head Overlap (%)": 63.7,
+      "dW mean/p95/max": "0.57/1.23/2.25",
+      "Ours vs Row": "Acc -0.22 (p=0.8276) | Rec -0.09 (p=0.3978)"
+    },
+    {
+      "Group": "Group A (Anchors)",
+      "Variant": "A3: 8% 2D Uniform + 8.3% Routed (Ours Frozen)",
+      "Attn Backend": "sdpa",
+      "Avg Acc (95% CI %)": "88.03 ± 2.35",
+      "Recall@K (95% CI %)": "71.78 ± 0.34",
+      "Theo eta (%)": 24.84,
+      "Meas eta (%)": 24.72,
+      "PCIe (MiB)": 15.56,
+      "Head Overlap (%)": 63.8,
+      "dW mean/p95/max": "0.57/1.25/2.25",
+      "Ours vs Row": "-"
+    },
+    {
+      "Group": "Group B (Paging)",
+      "Variant": "B1: 1D Sequential Paging (P=4+INT8, Iso-VRAM)",
+      "Attn Backend": "sdpa",
+      "Avg Acc (95% CI %)": "88.55 ± 2.40",
+      "Recall@K (95% CI %)": "73.75 ± 0.34",
+      "Theo eta (%)": 24.84,
+      "Meas eta (%)": 24.72,
+      "PCIe (MiB)": 15.56,
+      "Head Overlap (%)": 65.4,
+      "dW mean/p95/max": "1.64/7.45/36.75",
+      "Ours vs Row": "Acc -0.52 (p=0.6597) | Rec -1.97 (p=0.0004998)"
+    },
+    {
+      "Group": "Group B (Paging)",
+      "Variant": "B2: Coarse Sub-Image Summary (10 blocks, Iso-VRAM)",
+      "Attn Backend": "masked_sdpa",
+      "Avg Acc (95% CI %)": "69.70 ± 3.37",
+      "Recall@K (95% CI %)": "62.38 ± 1.33",
+      "Theo eta (%)": 28.14,
+      "Meas eta (%)": 23.35,
+      "PCIe (MiB)": 17.25,
+      "Head Overlap (%)": 67.4,
+      "dW mean/p95/max": "7.18/13.69/26.93",
+      "Ours vs Row": "Acc +18.33 (p=0.0004998) | Rec +9.40 (p=0.0004998)"
+    },
+    {
+      "Group": "Group B (Paging)",
+      "Variant": "B3: 2D Ragged Grid w/ valid_mask (P=4+INT8)",
+      "Attn Backend": "masked_sdpa",
+      "Avg Acc (95% CI %)": "85.90 ± 2.66",
+      "Recall@K (95% CI %)": "72.36 ± 0.33",
+      "Theo eta (%)": 24.84,
+      "Meas eta (%)": 24.57,
+      "PCIe (MiB)": 14.58,
+      "Head Overlap (%)": 63.2,
+      "dW mean/p95/max": "0.48/0.67/0.67",
+      "Ours vs Row": "Acc +2.13 (p=0.05847) | Rec -0.58 (p=0.0004998)"
+    },
+    {
+      "Group": "Group B (Paging)",
+      "Variant": "B4: 2D KD-Morton Zero-Pad (P=4+INT8, Ours Frozen)",
+      "Attn Backend": "sdpa",
+      "Avg Acc (95% CI %)": "88.03 ± 2.35",
+      "Recall@K (95% CI %)": "71.78 ± 0.34",
+      "Theo eta (%)": 24.84,
+      "Meas eta (%)": 24.72,
+      "PCIe (MiB)": 15.56,
+      "Head Overlap (%)": 63.8,
+      "dW mean/p95/max": "0.57/1.25/2.25",
+      "Ours vs Row": "-"
+    },
+    {
+      "Group": "Group B (Paging)",
+      "Variant": "B5: 2D KD-Morton Zero-Pad (P=16 bf16, Iso-VRAM 8%+10%)",
+      "Attn Backend": "sdpa",
+      "Avg Acc (95% CI %)": "81.87 ± 2.87",
+      "Recall@K (95% CI %)": "65.10 ± 0.57",
+      "Theo eta (%)": 25.46,
+      "Meas eta (%)": 24.56,
+      "PCIe (MiB)": 18.02,
+      "Head Overlap (%)": 63.7,
+      "dW mean/p95/max": "1.12/2.44/3.38",
+      "Ours vs Row": "Acc +6.16 (p=0.0004998) | Rec +6.68 (p=0.0004998)"
+    },
+    {
+      "Group": "Group B (Paging)",
+      "Variant": "B6: 2D KD-Morton Zero-Pad (P=64 bf16, Iso-VRAM 8%+10.6%)",
+      "Attn Backend": "sdpa",
+      "Avg Acc (95% CI %)": "79.04 ± 3.04",
+      "Recall@K (95% CI %)": "62.95 ± 0.81",
+      "Theo eta (%)": 25.39,
+      "Meas eta (%)": 28.7,
+      "PCIe (MiB)": 23.97,
+      "Head Overlap (%)": 64.5,
+      "dW mean/p95/max": "2.33/5.06/6.77",
+      "Ours vs Row": "Acc +8.99 (p=0.0004998) | Rec +8.82 (p=0.0004998)"
+    },
+    {
+      "Group": "Group D (GQA)",
+      "Variant": "D1: Query-Head Union (Unfair ~2x Routed KV Ref)",
+      "Attn Backend": "sdpa",
+      "Avg Acc (95% CI %)": "94.23 ± 1.54",
+      "Recall@K (95% CI %)": "33.89 ± 0.71",
+      "Theo eta (%)": 24.84,
+      "Meas eta (%)": 42.09,
+      "PCIe (MiB)": 50.69,
+      "Head Overlap (%)": 74.3,
+      "dW mean/p95/max": "0.57/1.25/2.25",
+      "Ours vs Row": "Acc -6.20 (p=0.0004998) | Rec +37.89 (p=0.0004998)"
+    },
+    {
+      "Group": "Group D (GQA)",
+      "Variant": "D2: Cross-KV-Head Shared (force_per_kv_oracle)",
+      "Attn Backend": "sdpa",
+      "Avg Acc (95% CI %)": "89.80 ± 2.16",
+      "Recall@K (95% CI %)": "61.16 ± 0.43",
+      "Theo eta (%)": 24.84,
+      "Meas eta (%)": 24.72,
+      "PCIe (MiB)": 15.56,
+      "Head Overlap (%)": 100.0,
+      "dW mean/p95/max": "0.57/1.25/2.25",
+      "Ours vs Row": "Acc -1.76 (p=0.04448) | Rec +10.62 (p=0.0004998)"
+    },
+    {
+      "Group": "Group D (GQA)",
+      "Variant": "D3: Per-KV-Head Independent (Ours Frozen)",
+      "Attn Backend": "sdpa",
+      "Avg Acc (95% CI %)": "88.03 ± 2.35",
+      "Recall@K (95% CI %)": "71.78 ± 0.34",
+      "Theo eta (%)": 24.84,
+      "Meas eta (%)": 24.72,
+      "PCIe (MiB)": 15.56,
+      "Head Overlap (%)": 63.8,
+      "dW mean/p95/max": "0.57/1.25/2.25",
+      "Ours vs Row": "-"
+    }
+  ],
+  "details": {
+    "split_meta": {
+      "total_records": 800,
+      "unique_image_ids": 800,
+      "dev_sessions": 200,
+      "dev_unique_image_ids": 200,
+      "test_sessions": 600,
+      "test_unique_image_ids": 600,
+      "overlap_count": 0,
+      "seed": 42,
+      "returned_split": "dev",
+      "returned_sessions": 200
+    },
+    "vs_ours_frozen": {
+      "a1_no_anchor_iso": {
+        "acc": {
+          "diff": -3.423294412448472,
+          "p_value": 0.0009995002498750624,
+          "ci_lo": -5.27535953351112,
+          "ci_hi": -1.4333680192637008,
+          "n": 200
+        },
+        "recall": {
+          "diff": -4.71574731874255,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": -4.922648131053302,
+          "ci_hi": -4.515174842029479,
+          "n": 200
+        }
+      },
+      "a2_random_anchor": {
+        "acc": {
+          "diff": -0.22400678708256067,
+          "p_value": 0.8275862068965517,
+          "ci_lo": -2.198963463826519,
+          "ci_hi": 1.860833517345238,
+          "n": 200
+        },
+        "recall": {
+          "diff": -0.0893663194444446,
+          "p_value": 0.39780109945027486,
+          "ci_lo": -0.2971261160714297,
+          "ci_hi": 0.1178411768353166,
+          "n": 200
+        }
+      },
+      "b1_raster_1d_p4": {
+        "acc": {
+          "diff": -0.5183484704301707,
+          "p_value": 0.6596701649175413,
+          "ci_lo": -2.7124249437869157,
+          "ci_hi": 1.783336959064363,
+          "n": 200
+        },
+        "recall": {
+          "diff": -1.9674169146825398,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": -2.2151412140376987,
+          "ci_hi": -1.7282711743551598,
+          "n": 200
+        }
+      },
+      "b2_coarse_summary": {
+        "acc": {
+          "diff": 18.326486692452185,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": 15.657571669814574,
+          "ci_hi": 21.26613048588174,
+          "n": 200
+        },
+        "recall": {
+          "diff": 9.401717509920633,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": 8.188615296378968,
+          "ci_hi": 10.719622085813489,
+          "n": 200
+        }
+      },
+      "b3_ragged_grid_p4": {
+        "acc": {
+          "diff": 2.130828445090084,
+          "p_value": 0.05847076461769116,
+          "ci_lo": -0.02890048192193168,
+          "ci_hi": 4.372140830627896,
+          "n": 200
+        },
+        "recall": {
+          "diff": -0.5761036706349199,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": -0.8330980282738091,
+          "ci_hi": -0.3279558841765861,
+          "n": 200
+        }
+      },
+      "b5_morton_p16_iso": {
+        "acc": {
+          "diff": 6.161548282060489,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": 3.9040069331758795,
+          "ci_hi": 8.480642199305858,
+          "n": 200
+        },
+        "recall": {
+          "diff": 6.683922371031745,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": 6.208110274057539,
+          "ci_hi": 7.132088603670634,
+          "n": 200
+        }
+      },
+      "b6_morton_p64_iso": {
+        "acc": {
+          "diff": 8.993582240139727,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": 6.379202000917037,
+          "ci_hi": 11.491960449609959,
+          "n": 200
+        },
+        "recall": {
+          "diff": 8.824894593253966,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": 8.042107669890871,
+          "ci_hi": 9.588660404265871,
+          "n": 200
+        }
+      },
+      "d1_query_head_union": {
+        "acc": {
+          "diff": -6.197751247023194,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": -8.115805612180576,
+          "ci_hi": -4.399380655736399,
+          "n": 200
+        },
+        "recall": {
+          "diff": 37.89201388888889,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": 37.114212549603174,
+          "ci_hi": 38.63783497643849,
+          "n": 200
+        }
+      },
+      "d2_cross_kv_shared": {
+        "acc": {
+          "diff": -1.7646047794149646,
+          "p_value": 0.04447776111944028,
+          "ci_lo": -3.477089269426757,
+          "ci_hi": -0.052356386641751865,
+          "n": 200
+        },
+        "recall": {
+          "diff": 10.617683531746033,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": 10.359465990823413,
+          "ci_hi": 10.896158389136904,
+          "n": 200
+        }
+      }
+    }
+  }
+}

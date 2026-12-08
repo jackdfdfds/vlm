@@ -1,0 +1,189 @@
+{
+  "table": [
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen2.5-VL-7B",
+      "Target Payload (MiB)": 0.22,
+      "Actual Payload (MiB)": 0.219,
+      "Pages (P=4)": 28,
+      "CPU Gather (ms)": 0.0078,
+      "Pinned H2D (ms)": 0.0213,
+      "H2D BW (GB/s)": 10.77,
+      "Gather+H2D (ms)": 0.0291,
+      "1-Layer Fwd kv=1k (ms)": 1.9045,
+      "1-Layer Fwd kv=4k (ms)": 1.9195,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen2.5-VL-7B",
+      "Target Payload (MiB)": 0.5,
+      "Actual Payload (MiB)": 0.5,
+      "Pages (P=4)": 64,
+      "CPU Gather (ms)": 0.0105,
+      "Pinned H2D (ms)": 0.045,
+      "H2D BW (GB/s)": 11.66,
+      "Gather+H2D (ms)": 0.0554,
+      "1-Layer Fwd kv=1k (ms)": 1.9045,
+      "1-Layer Fwd kv=4k (ms)": 1.9195,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen2.5-VL-7B",
+      "Target Payload (MiB)": 1.0,
+      "Actual Payload (MiB)": 1.0,
+      "Pages (P=4)": 128,
+      "CPU Gather (ms)": 0.0154,
+      "Pinned H2D (ms)": 0.0877,
+      "H2D BW (GB/s)": 11.96,
+      "Gather+H2D (ms)": 0.1031,
+      "1-Layer Fwd kv=1k (ms)": 1.9045,
+      "1-Layer Fwd kv=4k (ms)": 1.9195,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen2.5-VL-7B",
+      "Target Payload (MiB)": 2.0,
+      "Actual Payload (MiB)": 2.0,
+      "Pages (P=4)": 256,
+      "CPU Gather (ms)": 0.0567,
+      "Pinned H2D (ms)": 0.1725,
+      "H2D BW (GB/s)": 12.15,
+      "Gather+H2D (ms)": 0.2292,
+      "1-Layer Fwd kv=1k (ms)": 1.9045,
+      "1-Layer Fwd kv=4k (ms)": 1.9195,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen2.5-VL-7B",
+      "Target Payload (MiB)": 4.0,
+      "Actual Payload (MiB)": 4.0,
+      "Pages (P=4)": 512,
+      "CPU Gather (ms)": 0.1252,
+      "Pinned H2D (ms)": 0.3427,
+      "H2D BW (GB/s)": 12.24,
+      "Gather+H2D (ms)": 0.4679,
+      "1-Layer Fwd kv=1k (ms)": 1.9045,
+      "1-Layer Fwd kv=4k (ms)": 1.9195,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen2.5-VL-7B",
+      "Target Payload (MiB)": 7.0,
+      "Actual Payload (MiB)": 7.0,
+      "Pages (P=4)": 896,
+      "CPU Gather (ms)": 0.2159,
+      "Pinned H2D (ms)": 0.5971,
+      "H2D BW (GB/s)": 12.29,
+      "Gather+H2D (ms)": 0.813,
+      "1-Layer Fwd kv=1k (ms)": 1.9045,
+      "1-Layer Fwd kv=4k (ms)": 1.9195,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen3-VL-4B-Thinking",
+      "Target Payload (MiB)": 0.22,
+      "Actual Payload (MiB)": 0.219,
+      "Pages (P=4)": 14,
+      "CPU Gather (ms)": 0.0099,
+      "Pinned H2D (ms)": 0.0212,
+      "H2D BW (GB/s)": 10.81,
+      "Gather+H2D (ms)": 0.0311,
+      "1-Layer Fwd kv=1k (ms)": 1.0984,
+      "1-Layer Fwd kv=4k (ms)": 1.1043,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen3-VL-4B-Thinking",
+      "Target Payload (MiB)": 0.5,
+      "Actual Payload (MiB)": 0.5,
+      "Pages (P=4)": 32,
+      "CPU Gather (ms)": 0.015,
+      "Pinned H2D (ms)": 0.0449,
+      "H2D BW (GB/s)": 11.67,
+      "Gather+H2D (ms)": 0.0599,
+      "1-Layer Fwd kv=1k (ms)": 1.0984,
+      "1-Layer Fwd kv=4k (ms)": 1.1043,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen3-VL-4B-Thinking",
+      "Target Payload (MiB)": 1.0,
+      "Actual Payload (MiB)": 1.0,
+      "Pages (P=4)": 64,
+      "CPU Gather (ms)": 0.021,
+      "Pinned H2D (ms)": 0.0876,
+      "H2D BW (GB/s)": 11.97,
+      "Gather+H2D (ms)": 0.1086,
+      "1-Layer Fwd kv=1k (ms)": 1.0984,
+      "1-Layer Fwd kv=4k (ms)": 1.1043,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen3-VL-4B-Thinking",
+      "Target Payload (MiB)": 2.0,
+      "Actual Payload (MiB)": 2.0,
+      "Pages (P=4)": 128,
+      "CPU Gather (ms)": 0.0384,
+      "Pinned H2D (ms)": 0.1725,
+      "H2D BW (GB/s)": 12.16,
+      "Gather+H2D (ms)": 0.211,
+      "1-Layer Fwd kv=1k (ms)": 1.0984,
+      "1-Layer Fwd kv=4k (ms)": 1.1043,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen3-VL-4B-Thinking",
+      "Target Payload (MiB)": 4.0,
+      "Actual Payload (MiB)": 4.0,
+      "Pages (P=4)": 256,
+      "CPU Gather (ms)": 0.1119,
+      "Pinned H2D (ms)": 0.3424,
+      "H2D BW (GB/s)": 12.25,
+      "Gather+H2D (ms)": 0.4543,
+      "1-Layer Fwd kv=1k (ms)": 1.0984,
+      "1-Layer Fwd kv=4k (ms)": 1.1043,
+      "Masking Regime": "YES (1-layer hidden)"
+    },
+    {
+      "GPU": "NVIDIA L4",
+      "Backbone": "Qwen3-VL-4B-Thinking",
+      "Target Payload (MiB)": 7.0,
+      "Actual Payload (MiB)": 7.0,
+      "Pages (P=4)": 448,
+      "CPU Gather (ms)": 0.2117,
+      "Pinned H2D (ms)": 0.5973,
+      "H2D BW (GB/s)": 12.29,
+      "Gather+H2D (ms)": 0.809,
+      "1-Layer Fwd kv=1k (ms)": 1.0984,
+      "1-Layer Fwd kv=4k (ms)": 1.1043,
+      "Masking Regime": "YES (1-layer hidden)"
+    }
+  ],
+  "details": {
+    "gpu": "NVIDIA L4",
+    "backbones": [
+      {
+        "gpu": "NVIDIA L4",
+        "backbone": "Qwen2.5-VL-7B",
+        "layer_fwd_kv1024_ms": 1.9045,
+        "layer_fwd_kv4096_ms": 1.9195
+      },
+      {
+        "gpu": "NVIDIA L4",
+        "backbone": "Qwen3-VL-4B-Thinking",
+        "layer_fwd_kv1024_ms": 1.0984,
+        "layer_fwd_kv4096_ms": 1.1043
+      }
+    ]
+  }
+}

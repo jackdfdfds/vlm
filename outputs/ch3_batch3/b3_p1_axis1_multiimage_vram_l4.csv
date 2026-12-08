@@ -1,0 +1,13 @@
+﻿GPU,Point,Method,Total Vis Tokens,OOM (Actual 24GiB),Peak GPU (GiB),End GPU (GiB),Live Vis KV (GiB),CPU Shelf (GiB),Formula CPU Shelf (GiB),Host RSS (GiB)
+NVIDIA L4,"M=1, T=3, BS=1",Full Cache,1008,False,15.686,15.579,0.054,0.0,0.0,5.05
+NVIDIA L4,"M=1, T=3, BS=1",Ours Frozen (Page-Tiled),1008,False,15.691,15.546,0.013,0.046,0.046,5.05
+NVIDIA L4,"M=4, T=3, BS=1",Full Cache,3951,False,15.904,15.894,0.211,0.0,0.0,5.05
+NVIDIA L4,"M=4, T=3, BS=1",Ours Frozen (Page-Tiled),3951,False,15.743,15.621,0.052,0.18,0.18,5.05
+NVIDIA L4,"M=8, T=3, BS=1",Full Cache,7963,False,16.342,16.324,0.425,0.0,0.0,5.05
+NVIDIA L4,"M=8, T=3, BS=1",Ours Frozen (Page-Tiled),7963,False,15.854,15.723,0.105,0.364,0.363,5.05
+NVIDIA L4,"M=12, T=3, BS=1",Full Cache,11977,False,16.78,16.753,0.64,0.0,0.0,5.05
+NVIDIA L4,"M=12, T=3, BS=1",Ours Frozen (Page-Tiled),11977,False,15.965,15.825,0.158,0.547,0.546,5.05
+NVIDIA L4,"M=16, T=3, BS=1",Full Cache,15951,False,17.214,17.179,0.852,0.0,0.0,5.05
+NVIDIA L4,"M=16, T=3, BS=1",Ours Frozen (Page-Tiled),15951,False,16.074,15.926,0.211,0.728,0.728,5.05
+NVIDIA L4,"M=20, T=3, BS=1",Full Cache,19983,False,17.654,17.61,1.067,0.0,0.0,5.05
+NVIDIA L4,"M=20, T=3, BS=1",Ours Frozen (Page-Tiled),19983,False,16.185,16.028,0.264,0.912,0.912,6.03

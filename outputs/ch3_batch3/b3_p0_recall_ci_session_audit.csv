@@ -1,0 +1,14 @@
+﻿Variant,Bootstrap Resample Unit,Recall@K (Session 95% CI %),Implied Session Recall SD (pp),If Query-Level (n=2400) Fake HW,Avg Acc (Session 95% CI %),Implied Session Acc SD (pp),Session Paired Recall Test,Session Paired Acc Test
+C1: Post-RoPE Hyperbox,Session (n=200),26.12 ± 0.83,5.99,0.24,58.97 ± 3.49,25.18,-,-
+C2: Pre-RoPE No-Rot Hyperbox,Session (n=200),22.92 ± 0.86,6.21,0.25,59.30 ± 3.73,26.91,-,-
+C3: C2 + Centroid Inv-MRoPE Hyperbox,Session (n=200),26.24 ± 0.81,5.84,0.23,59.16 ± 3.61,26.05,"vs C5a: -30.42 pp (p=0.0004998, n=200)","vs C5a: -16.26 pp (p=0.0004998, n=200)"
+C5b: C3 + Hyperbox + Softmax + LSE,Session (n=200),27.54 ± 0.79,5.7,0.23,61.08 ± 3.58,25.83,-,-
+C5a-Raw: C3 + Ellipsoid(g=1.0) Raw,Session (n=200),55.76 ± 0.67,4.83,0.19,73.77 ± 3.16,22.8,-,-
+C5a: C3 + Ellipsoid(g=1.0) + Softmax (No LSE),Session (n=200),56.66 ± 0.64,4.62,0.18,75.42 ± 3.10,22.37,"vs C5 (+LSE): -3.00 pp (p=0.0004998, n=200)","vs C5 (+LSE): -3.57 pp (p=0.001499, n=200)"
+C5: C3 + Ellipsoid(g=1.0) + Softmax + LSE,Session (n=200),59.66 ± 0.63,4.55,0.18,78.99 ± 2.90,20.92,-,-
+"C6(g=1.0, No LSE) + max_plus_last",Session (n=200),55.29 ± 0.64,4.62,0.18,79.18 ± 2.98,21.5,"vs C6(g=1.0,+LSE): -2.92 pp (p=0.0004998, n=200)","vs C6(g=1.0,+LSE): -3.79 pp (p=0.0004998, n=200)"
+"C6(g=1.0, +LSE) + max_plus_last",Session (n=200),58.21 ± 0.64,4.62,0.18,82.97 ± 2.73,19.7,-,-
+"C6(g=0.8, +LSE) + max_plus_last",Session (n=200),58.14 ± 0.68,4.91,0.2,82.47 ± 2.75,19.84,"vs C6(g=1.0,+LSE): -0.08 pp (p=0.4543, n=200)","vs C6(g=1.0,+LSE): -0.50 pp (p=0.4908, n=200)"
+"C6(g=0.6, +LSE) + max_plus_last",Session (n=200),57.34 ± 0.71,5.12,0.2,82.79 ± 2.67,19.27,"vs C6(g=1.0,+LSE): -0.87 pp (p=0.0004998, n=200)","vs C6(g=1.0,+LSE): -0.17 pp (p=0.8501, n=200)"
+"C6(g=0.6, No LSE) + max_plus_last",Session (n=200),55.88 ± 0.68,4.91,0.2,79.38 ± 2.79,20.13,-,-
+"C6(g=0.4, +LSE) + max_plus_last",Session (n=200),56.21 ± 0.73,5.27,0.21,80.03 ± 2.80,20.2,"vs C6(g=0.6,+LSE): -1.13 pp (p=0.0004998, n=200)","vs C6(g=0.6,+LSE): -2.76 pp (p=0.0009995, n=200)"
