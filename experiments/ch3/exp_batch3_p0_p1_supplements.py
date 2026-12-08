@@ -28,7 +28,7 @@ from typing import Any
 
 import torch
 
-from experiments.ch3.common import fmt_ci, save_table_outputs
+from experiments.ch3.common import save_table_outputs
 from experiments.ch3.exp_3_7_grounding_v2 import set_processor_pixels
 from experiments.ch3.exp_batch2_frozen_main import (
     KV_TRACK_METHODS,
@@ -46,7 +46,7 @@ from vlm_shelf.datasets.mt_vqa_gqa_convbench import MultiTurnSessionSample
 from vlm_shelf.engine.backbone_adapter import load_qwen_vl_backbone, sdpa_or_flash_attention
 from vlm_shelf.engine.session_runner import MultiTurnSessionRunner, TurnInput, warmup_runner
 from vlm_shelf.env_utils import get_gpu_device_name
-from vlm_shelf.metrics.stats import bootstrap_ci_95, paired_bootstrap_test
+from vlm_shelf.metrics.stats import bootstrap_ci_95, fmt_ci, paired_bootstrap_test
 
 
 def _ts() -> str:
