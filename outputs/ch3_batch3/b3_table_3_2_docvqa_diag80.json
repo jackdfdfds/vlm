@@ -1,0 +1,244 @@
+{
+  "table": [
+    {
+      "Method": "Full Cache",
+      "Diag-80 Acc (95% CI %)": "94.37 ± 2.39",
+      "Retention (%)": 100.1,
+      "WTR (%)": 100.0,
+      "Archive Comp (%)": 100.0,
+      "Active Evid Rec (%)": 100.0,
+      "Utility (%)": 98.23,
+      "CSR (%)": 100.0,
+      "NCRP (%)": 100.0,
+      "RAUC (pp)": 0.0,
+      "FD (pp)": 0.0,
+      "Page Recall@K (%)": "-",
+      "eta_GPU (%)": 100.0,
+      "PCIe (MiB)": 0.0
+    },
+    {
+      "Method": "SnapKV (NeurIPS'24)",
+      "Diag-80 Acc (95% CI %)": "60.81 ± 5.23",
+      "Retention (%)": 64.5,
+      "WTR (%)": 49.11,
+      "Archive Comp (%)": 19.04,
+      "Active Evid Rec (%)": 31.54,
+      "Utility (%)": 24.27,
+      "CSR (%)": 31.54,
+      "NCRP (%)": 98.74,
+      "RAUC (pp)": 20.526,
+      "FD (pp)": 45.85,
+      "Page Recall@K (%)": "-",
+      "eta_GPU (%)": 24.83,
+      "PCIe (MiB)": 0.0
+    },
+    {
+      "Method": "VL-Cache (ICLR'25)",
+      "Diag-80 Acc (95% CI %)": "66.49 ± 4.87",
+      "Retention (%)": 70.53,
+      "WTR (%)": 56.55,
+      "Archive Comp (%)": 19.05,
+      "Active Evid Rec (%)": 37.65,
+      "Utility (%)": 26.91,
+      "CSR (%)": 37.65,
+      "NCRP (%)": 98.78,
+      "RAUC (pp)": 13.749,
+      "FD (pp)": 37.98,
+      "Page Recall@K (%)": "-",
+      "eta_GPU (%)": 24.84,
+      "PCIe (MiB)": 0.0
+    },
+    {
+      "Method": "SnapKV + MixKV (ICLR'26)",
+      "Diag-80 Acc (95% CI %)": "60.81 ± 4.88",
+      "Retention (%)": 64.51,
+      "WTR (%)": 47.35,
+      "Archive Comp (%)": 19.04,
+      "Active Evid Rec (%)": 22.5,
+      "Utility (%)": 20.13,
+      "CSR (%)": 22.5,
+      "NCRP (%)": 98.63,
+      "RAUC (pp)": 21.423,
+      "FD (pp)": 45.74,
+      "Page Recall@K (%)": "-",
+      "eta_GPU (%)": 24.83,
+      "PCIe (MiB)": 0.0
+    },
+    {
+      "Method": "Quest-Visual (ICML'24, Offload; Native=106.25%)",
+      "Diag-80 Acc (95% CI %)": "65.84 ± 4.41",
+      "Retention (%)": 69.84,
+      "WTR (%)": 60.71,
+      "Archive Comp (%)": 100.0,
+      "Active Evid Rec (%)": 23.68,
+      "Utility (%)": 98.23,
+      "CSR (%)": 100.0,
+      "NCRP (%)": 100.0,
+      "RAUC (pp)": 0.0,
+      "FD (pp)": 32.69,
+      "Page Recall@K (%)": 34.3,
+      "eta_GPU (%)": 25.07,
+      "PCIe (MiB)": 31.9
+    },
+    {
+      "Method": "ArkVale-Visual (NeurIPS'24)",
+      "Diag-80 Acc (95% CI %)": "67.19 ± 5.76",
+      "Retention (%)": 71.28,
+      "WTR (%)": 68.02,
+      "Archive Comp (%)": 100.0,
+      "Active Evid Rec (%)": 15.88,
+      "Utility (%)": 98.23,
+      "CSR (%)": 100.0,
+      "NCRP (%)": 100.0,
+      "RAUC (pp)": 0.0,
+      "FD (pp)": 27.44,
+      "Page Recall@K (%)": "-",
+      "eta_GPU (%)": 24.86,
+      "PCIe (MiB)": 35.16
+    },
+    {
+      "Method": "ReKV (ICLR'25, Mean-Key)",
+      "Diag-80 Acc (95% CI %)": "70.02 ± 5.84",
+      "Retention (%)": 74.28,
+      "WTR (%)": 65.4,
+      "Archive Comp (%)": 100.0,
+      "Active Evid Rec (%)": 40.41,
+      "Utility (%)": 98.23,
+      "CSR (%)": 100.0,
+      "NCRP (%)": 100.0,
+      "RAUC (pp)": 0.0,
+      "FD (pp)": 25.02,
+      "Page Recall@K (%)": "-",
+      "eta_GPU (%)": 25.24,
+      "PCIe (MiB)": 49.78
+    },
+    {
+      "Method": "Ours Frozen (P=4+INT8, standard)",
+      "Diag-80 Acc (95% CI %)": "88.66 ± 3.57",
+      "Retention (%)": 94.05,
+      "WTR (%)": 88.78,
+      "Archive Comp (%)": 100.0,
+      "Active Evid Rec (%)": 38.24,
+      "Utility (%)": 98.23,
+      "CSR (%)": 100.0,
+      "NCRP (%)": 100.0,
+      "RAUC (pp)": 0.0,
+      "FD (pp)": 7.37,
+      "Page Recall@K (%)": 71.62,
+      "eta_GPU (%)": 24.73,
+      "PCIe (MiB)": 15.49
+    }
+  ],
+  "details": {
+    "split_meta": {
+      "total_records": 800,
+      "unique_image_ids": 800,
+      "dev_sessions": 200,
+      "dev_unique_image_ids": 200,
+      "test_sessions": 600,
+      "test_unique_image_ids": 600,
+      "overlap_count": 0,
+      "seed": 42,
+      "returned_split": "test",
+      "returned_sessions": 300
+    },
+    "diag_sessions": 80,
+    "rauc_exact_sessions": 24,
+    "full_cache": {
+      "rauc_curve_pp": {
+        "0": 0.0,
+        "10": 0.0,
+        "20": 0.0,
+        "40": 0.0,
+        "60": 0.0,
+        "80": 0.0,
+        "100": 0.0
+      },
+      "elapsed_s": 0.0
+    },
+    "snapkv": {
+      "rauc_curve_pp": {
+        "0": 0.0,
+        "10": 9.114658647518405,
+        "20": 13.059657443194544,
+        "40": 17.660612044149143,
+        "60": 25.530346476383574,
+        "80": 29.11417584146294,
+        "100": 31.94313419421043
+      },
+      "elapsed_s": 436.6
+    },
+    "vl_cache": {
+      "rauc_curve_pp": {
+        "0": 0.0,
+        "10": 6.617971333294991,
+        "20": 8.981490714477415,
+        "40": 9.886479847983471,
+        "60": 18.347056107472774,
+        "80": 18.607472774139442,
+        "100": 23.718177158632965
+      },
+      "elapsed_s": 432.9
+    },
+    "snapkv_mixkv": {
+      "rauc_curve_pp": {
+        "0": 0.0,
+        "10": 6.995851370851372,
+        "20": 13.604929296893582,
+        "40": 20.358452431465107,
+        "60": 28.773821784334455,
+        "80": 28.46194255721331,
+        "100": 31.637502359304168
+      },
+      "elapsed_s": 456.2
+    },
+    "quest_visual": {
+      "rauc_curve_pp": {
+        "0": 0.0,
+        "10": 0.0,
+        "20": 0.0,
+        "40": 0.0,
+        "60": 0.0,
+        "80": 0.0,
+        "100": 0.0
+      },
+      "elapsed_s": 174.2
+    },
+    "arkvale_visual": {
+      "rauc_curve_pp": {
+        "0": 0.0,
+        "10": 0.0,
+        "20": 0.0,
+        "40": 0.0,
+        "60": 0.0,
+        "80": 0.0,
+        "100": 0.0
+      },
+      "elapsed_s": 317.0
+    },
+    "rekv": {
+      "rauc_curve_pp": {
+        "0": 0.0,
+        "10": 0.0,
+        "20": 0.0,
+        "40": 0.0,
+        "60": 0.0,
+        "80": 0.0,
+        "100": 0.0
+      },
+      "elapsed_s": 185.8
+    },
+    "ours_frozen": {
+      "rauc_curve_pp": {
+        "0": 0.0,
+        "10": 0.0,
+        "20": 0.0,
+        "40": 0.0,
+        "60": 0.0,
+        "80": 0.0,
+        "100": 0.0
+      },
+      "elapsed_s": 184.8
+    }
+  }
+}
