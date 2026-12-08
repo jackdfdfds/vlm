@@ -1,0 +1,30 @@
+{
+  "row": {
+    "Method": "ArkVale-Visual (NeurIPS'24)",
+    "Diag-80 Acc (95% CI %)": "67.19 ± 5.76",
+    "Retention (%)": 71.28,
+    "WTR (%)": 68.02,
+    "Archive Comp (%)": 100.0,
+    "Active Evid Rec (%)": 15.88,
+    "Utility (%)": 98.23,
+    "CSR (%)": 100.0,
+    "NCRP (%)": 100.0,
+    "RAUC (pp)": 0.0,
+    "FD (pp)": 27.44,
+    "Page Recall@K (%)": "-",
+    "eta_GPU (%)": 24.86,
+    "PCIe (MiB)": 35.16
+  },
+  "detail": {
+    "rauc_curve_pp": {
+      "0": 0.0,
+      "10": 0.0,
+      "20": 0.0,
+      "40": 0.0,
+      "60": 0.0,
+      "80": 0.0,
+      "100": 0.0
+    },
+    "elapsed_s": 317.0
+  }
+}

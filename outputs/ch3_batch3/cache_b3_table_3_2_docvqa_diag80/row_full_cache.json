@@ -1,0 +1,30 @@
+{
+  "row": {
+    "Method": "Full Cache",
+    "Diag-80 Acc (95% CI %)": "94.37 ± 2.39",
+    "Retention (%)": 100.1,
+    "WTR (%)": 100.0,
+    "Archive Comp (%)": 100.0,
+    "Active Evid Rec (%)": 100.0,
+    "Utility (%)": 98.23,
+    "CSR (%)": 100.0,
+    "NCRP (%)": 100.0,
+    "RAUC (pp)": 0.0,
+    "FD (pp)": 0.0,
+    "Page Recall@K (%)": "-",
+    "eta_GPU (%)": 100.0,
+    "PCIe (MiB)": 0.0
+  },
+  "detail": {
+    "rauc_curve_pp": {
+      "0": 0.0,
+      "10": 0.0,
+      "20": 0.0,
+      "40": 0.0,
+      "60": 0.0,
+      "80": 0.0,
+      "100": 0.0
+    },
+    "elapsed_s": 0.0
+  }
+}

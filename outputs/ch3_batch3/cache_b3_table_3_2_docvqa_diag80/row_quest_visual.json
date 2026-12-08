@@ -1,0 +1,30 @@
+{
+  "row": {
+    "Method": "Quest-Visual (ICML'24, Offload; Native=106.25%)",
+    "Diag-80 Acc (95% CI %)": "65.84 ± 4.41",
+    "Retention (%)": 69.84,
+    "WTR (%)": 60.71,
+    "Archive Comp (%)": 100.0,
+    "Active Evid Rec (%)": 23.68,
+    "Utility (%)": 98.23,
+    "CSR (%)": 100.0,
+    "NCRP (%)": 100.0,
+    "RAUC (pp)": 0.0,
+    "FD (pp)": 32.69,
+    "Page Recall@K (%)": 34.3,
+    "eta_GPU (%)": 25.07,
+    "PCIe (MiB)": 31.9
+  },
+  "detail": {
+    "rauc_curve_pp": {
+      "0": 0.0,
+      "10": 0.0,
+      "20": 0.0,
+      "40": 0.0,
+      "60": 0.0,
+      "80": 0.0,
+      "100": 0.0
+    },
+    "elapsed_s": 174.2
+  }
+}

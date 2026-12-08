@@ -1,0 +1,30 @@
+{
+  "row": {
+    "Method": "Ours Frozen (P=4+INT8, standard)",
+    "Diag-80 Acc (95% CI %)": "88.66 ± 3.57",
+    "Retention (%)": 94.05,
+    "WTR (%)": 88.78,
+    "Archive Comp (%)": 100.0,
+    "Active Evid Rec (%)": 38.24,
+    "Utility (%)": 98.23,
+    "CSR (%)": 100.0,
+    "NCRP (%)": 100.0,
+    "RAUC (pp)": 0.0,
+    "FD (pp)": 7.37,
+    "Page Recall@K (%)": 71.62,
+    "eta_GPU (%)": 24.73,
+    "PCIe (MiB)": 15.49
+  },
+  "detail": {
+    "rauc_curve_pp": {
+      "0": 0.0,
+      "10": 0.0,
+      "20": 0.0,
+      "40": 0.0,
+      "60": 0.0,
+      "80": 0.0,
+      "100": 0.0
+    },
+    "elapsed_s": 184.8
+  }
+}

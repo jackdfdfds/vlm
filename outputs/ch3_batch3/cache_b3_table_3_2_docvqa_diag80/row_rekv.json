@@ -1,0 +1,30 @@
+{
+  "row": {
+    "Method": "ReKV (ICLR'25, Mean-Key)",
+    "Diag-80 Acc (95% CI %)": "70.02 ± 5.84",
+    "Retention (%)": 74.28,
+    "WTR (%)": 65.4,
+    "Archive Comp (%)": 100.0,
+    "Active Evid Rec (%)": 40.41,
+    "Utility (%)": 98.23,
+    "CSR (%)": 100.0,
+    "NCRP (%)": 100.0,
+    "RAUC (pp)": 0.0,
+    "FD (pp)": 25.02,
+    "Page Recall@K (%)": "-",
+    "eta_GPU (%)": 25.24,
+    "PCIe (MiB)": 49.78
+  },
+  "detail": {
+    "rauc_curve_pp": {
+      "0": 0.0,
+      "10": 0.0,
+      "20": 0.0,
+      "40": 0.0,
+      "60": 0.0,
+      "80": 0.0,
+      "100": 0.0
+    },
+    "elapsed_s": 185.8
+  }
+}
