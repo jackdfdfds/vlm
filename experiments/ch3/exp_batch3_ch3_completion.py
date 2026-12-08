@@ -448,6 +448,53 @@ def _build_mmdu_policy(
     return build_matched_policy(m_key, frozen_cfg, num_layers, is_qwen3, "standard")
 
 
+def _build_mmdu_wave_order(samples: list[Any]) -> tuple[list[int], list[int]]:
+    """Order MMDU sessions into two balanced waves:
+    Wave 1 (55 sessions): ALL >=9-image heavy sessions + stratified 2-5 image sessions.
+    Wave 2 (remaining 55 sessions): remaining 2-5 image sessions.
+    """
+    n = len(samples)
+    if n < 20:
+        return list(range(n)), []
+    heavy_idx = [i for i, s in enumerate(samples) if int(s.metadata.get("num_images", 1)) >= 9]
+    heavy_set = set(heavy_idx)
+    normal_idx = [i for i in range(n) if i not in heavy_set]
+    target_w1 = max(len(heavy_idx), n // 2)
+    need_norm = max(0, min(len(normal_idx), target_w1 - len(heavy_idx)))
+    picked_norm = [normal_idx[p] for p in _select_stratified_indices(len(normal_idx), need_norm)] if need_norm > 0 else []
+    wave1 = sorted(picked_norm + heavy_idx)
+    w1_set = set(wave1)
+    wave2 = [i for i in range(n) if i not in w1_set]
+    return wave1, wave2
+
+
+def _load_method_sessions_from_cache(cache_dir: Path, m_key: str) -> dict[str, dict[str, Any]]:
+    """Load completed session records for `m_key` from `gen_{m_key}.json` and/or `partial_{m_key}*.jsonl`."""
+    by_id: dict[str, dict[str, Any]] = {}
+    gpath = cache_dir / f"gen_{m_key}.json"
+    if gpath.exists():
+        try:
+            raw = json.loads(gpath.read_text(encoding="utf-8"))
+            for s in raw.get("sessions", []):
+                by_id[str(s["session_id"])] = s
+        except Exception:
+            pass
+    cand_partials = [cache_dir / f"partial_{m_key}.jsonl"] + sorted(cache_dir.glob(f"partial_{m_key}_s*.jsonl"))
+    for pp in cand_partials:
+        if not pp.exists():
+            continue
+        for line in pp.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+                by_id[str(obj["session_id"])] = obj
+            except Exception:
+                continue
+    return by_id
+
+
 def _run_open_ended_generation_for_samples(
     runner: MultiTurnSessionRunner,
     samples: list[Any],
@@ -458,6 +505,7 @@ def _run_open_ended_generation_for_samples(
     resume: bool = True,
     session_start: int = 0,
     session_end: int = 0,
+    two_wave_stratified: bool = False,
 ) -> None:
     cache_dir.mkdir(parents=True, exist_ok=True)
     num_layers = runner.adapter.meta.num_layers
@@ -465,145 +513,147 @@ def _run_open_ended_generation_for_samples(
     s_lo = max(0, int(session_start))
     s_hi = len(samples) if int(session_end) <= 0 else min(len(samples), int(session_end))
     is_sliced = (s_lo > 0) or (s_hi < len(samples))
-    warmup_runner(runner, samples[s_lo], warmup_runs=2)
 
-    for m_key in method_keys:
-        cpath = cache_dir / f"gen_{m_key}.json"
-        if resume and cpath.exists():
-            print(f"  [Gen Cache Hit] {cpath.name}", flush=True)
-            continue
-
-        pol, theo_eta = _build_mmdu_policy(m_key, frozen_cfg, num_layers, is_qwen3)
-        t0 = time.perf_counter()
-        partial_path = (
-            cache_dir / f"partial_{m_key}_s{s_lo}_{s_hi}.jsonl"
+    if two_wave_stratified:
+        w1, w2 = _build_mmdu_wave_order(samples)
+        ordered = w1 + w2
+        waves = (
+            [(f"Slice[{s_lo}:{s_hi}]", ordered[s_lo:s_hi])]
             if is_sliced
-            else cache_dir / f"partial_{m_key}.jsonl"
+            else [("Wave1", w1), ("Wave2", w2)]
         )
-        done_by_id: dict[str, dict[str, Any]] = {}
-        if resume:
-            cand_partials = [cache_dir / f"partial_{m_key}.jsonl"] + sorted(
-                cache_dir.glob(f"partial_{m_key}_s*.jsonl")
-            )
-            for pp in cand_partials:
-                if not pp.exists():
-                    continue
-                for line in pp.read_text(encoding="utf-8").splitlines():
-                    line = line.strip()
-                    if not line:
-                        continue
-                    try:
-                        obj = json.loads(line)
-                        done_by_id[str(obj["session_id"])] = obj
-                    except Exception:
-                        continue
-            if done_by_id:
-                print(f"  [Partial Resume {m_key}] {len(done_by_id)}/{len(samples)} sessions loaded", flush=True)
+    else:
+        waves = [("Full" if not is_sliced else f"Slice[{s_lo}:{s_hi}]", list(range(s_lo, s_hi)))]
 
-        oom_cnt = sum(1 for v in done_by_id.values() if v.get("oom"))
+    first_valid_idx = waves[0][1][0] if waves and waves[0][1] else 0
+    warmup_runner(runner, samples[first_valid_idx], warmup_runs=2)
 
-        with partial_path.open("a", encoding="utf-8") as pfp:
-            for si in range(s_lo, s_hi):
-                s = samples[si]
-                if s.session_id in done_by_id:
-                    continue
+    for wave_name, idx_list in waves:
+        if not idx_list:
+            continue
+        for m_key in method_keys:
+            cpath = cache_dir / f"gen_{m_key}.json"
+            if resume and cpath.exists():
+                print(f"  [Gen Cache Hit] {cpath.name}", flush=True)
+                continue
+
+            done_by_id = _load_method_sessions_from_cache(cache_dir, m_key) if resume else {}
+            todo_indices = [si for si in idx_list if str(samples[si].session_id) not in done_by_id]
+            if not todo_indices:
+                print(f"  [{wave_name} Skip {m_key}] all {len(idx_list)} wave sessions already cached ({len(done_by_id)}/{len(samples)} total)", flush=True)
+            else:
+                if done_by_id:
+                    print(f"  [{wave_name} Resume {m_key}] {len(done_by_id)}/{len(samples)} loaded, {len(todo_indices)} to run in {wave_name}", flush=True)
+                pol, theo_eta = _build_mmdu_policy(m_key, frozen_cfg, num_layers, is_qwen3)
+                t0 = time.perf_counter()
+                partial_path = (
+                    cache_dir / f"partial_{m_key}_s{s_lo}_{s_hi}.jsonl"
+                    if is_sliced
+                    else cache_dir / f"partial_{m_key}.jsonl"
+                )
+                oom_cnt = sum(1 for v in done_by_id.values() if v.get("oom"))
+
+                with partial_path.open("a", encoding="utf-8") as pfp:
+                    for step_k, si in enumerate(todo_indices, start=1):
+                        s = samples[si]
+                        gc.collect()
+                        if torch.cuda.is_available():
+                            torch.cuda.empty_cache()
+                        try:
+                            out = runner.run_session(
+                                policy=pol,
+                                turns=s.turns,
+                                session_id=s.session_id,
+                                max_new_tokens=max_new_tokens,
+                            )
+                            fp = out.profile.to_flat_dict()
+                            turns_out = []
+                            for t_in, t_out in zip(s.turns, out.turns):
+                                ref = (
+                                    t_in.ground_truth[0]
+                                    if isinstance(t_in.ground_truth, list) and t_in.ground_truth
+                                    else str(t_in.ground_truth or "")
+                                )
+                                turns_out.append(
+                                    {
+                                        "turn": t_out.turn_idx + 1,
+                                        "question": str(t_in.metadata.get("raw_question", t_in.question)),
+                                        "reference": ref,
+                                        "response": t_out.prediction,
+                                        "words": len(t_out.prediction.split()),
+                                    }
+                                )
+                            rec_cur = {
+                                "session_id": s.session_id,
+                                "oom": False,
+                                "num_images": int(s.metadata.get("num_images", 1)),
+                                "has_dynamic_append": bool(s.metadata.get("has_dynamic_append", False)),
+                                "profile": {
+                                    "eta_gpu_pct": round(float(fp.get("eta_gpu_measured", 1.0)) * 100.0, 2),
+                                    "peak_gpu_gib": round(float(fp.get("peak_gpu_mem_gb", 0.0)), 3),
+                                    "live_vis_kv_mib": round(float(fp.get("live_visual_kv_mb", 0.0)), 2),
+                                    "cpu_shelf_mib": round(float(fp.get("cpu_shelf_mb", 0.0)), 2),
+                                    "pcie_mib": round(float(fp.get("pcie_total_mb", 0.0)), 2),
+                                    "ttft_ms": round(float(fp.get("ttft_ms", 0.0)), 1),
+                                    "tpot_ms": round(float(fp.get("tpot_ms", 0.0)), 1),
+                                    "attn_backend": str(fp.get("attn_backend", "sdpa")),
+                                },
+                                "turns": turns_out,
+                            }
+                        except torch.cuda.OutOfMemoryError:
+                            oom_cnt += 1
+                            pol.reset(runner.adapter, batch_size=1)
+                            gc.collect()
+                            torch.cuda.empty_cache()
+                            rec_cur = {
+                                "session_id": s.session_id,
+                                "oom": True,
+                                "num_images": int(s.metadata.get("num_images", 1)),
+                                "has_dynamic_append": bool(s.metadata.get("has_dynamic_append", False)),
+                                "profile": None,
+                                "turns": [],
+                            }
+                            print(
+                                f"    [OOM] {pol.name} OOM on {s.session_id} (num_images={s.metadata.get('num_images', 1)})",
+                                flush=True,
+                            )
+                        done_by_id[str(s.session_id)] = rec_cur
+                        pfp.write(json.dumps(rec_cur, ensure_ascii=False) + "\n")
+                        pfp.flush()
+                        if step_k % 5 == 0 or step_k == len(todo_indices):
+                            print(
+                                f"    [{wave_name} {m_key}] {step_k}/{len(todo_indices)} (total_done={len(done_by_id)}/{len(samples)}, oom={oom_cnt}, {time.perf_counter()-t0:.1f}s)",
+                                flush=True,
+                            )
+
+                pol.reset(runner.adapter, batch_size=1)
                 gc.collect()
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
-                try:
-                    out = runner.run_session(
-                        policy=pol,
-                        turns=s.turns,
-                        session_id=s.session_id,
-                        max_new_tokens=max_new_tokens,
-                    )
-                    fp = out.profile.to_flat_dict()
-                    turns_out = []
-                    for t_in, t_out in zip(s.turns, out.turns):
-                        ref = (
-                            t_in.ground_truth[0]
-                            if isinstance(t_in.ground_truth, list) and t_in.ground_truth
-                            else str(t_in.ground_truth or "")
-                        )
-                        turns_out.append(
-                            {
-                                "turn": t_out.turn_idx + 1,
-                                "question": str(t_in.metadata.get("raw_question", t_in.question)),
-                                "reference": ref,
-                                "response": t_out.prediction,
-                                "words": len(t_out.prediction.split()),
-                            }
-                        )
-                    rec_cur = {
-                        "session_id": s.session_id,
-                        "oom": False,
-                        "num_images": int(s.metadata.get("num_images", 1)),
-                        "has_dynamic_append": bool(s.metadata.get("has_dynamic_append", False)),
-                        "profile": {
-                            "eta_gpu_pct": round(float(fp.get("eta_gpu_measured", 1.0)) * 100.0, 2),
-                            "peak_gpu_gib": round(float(fp.get("peak_gpu_mem_gb", 0.0)), 3),
-                            "live_vis_kv_mib": round(float(fp.get("live_visual_kv_mb", 0.0)), 2),
-                            "cpu_shelf_mib": round(float(fp.get("cpu_shelf_mb", 0.0)), 2),
-                            "pcie_mib": round(float(fp.get("pcie_total_mb", 0.0)), 2),
-                            "ttft_ms": round(float(fp.get("ttft_ms", 0.0)), 1),
-                            "tpot_ms": round(float(fp.get("tpot_ms", 0.0)), 1),
-                            "attn_backend": str(fp.get("attn_backend", "sdpa")),
-                        },
-                        "turns": turns_out,
-                    }
-                except torch.cuda.OutOfMemoryError:
-                    oom_cnt += 1
-                    pol.reset(runner.adapter, batch_size=1)
-                    gc.collect()
-                    torch.cuda.empty_cache()
-                    rec_cur = {
-                        "session_id": s.session_id,
-                        "oom": True,
-                        "num_images": int(s.metadata.get("num_images", 1)),
-                        "has_dynamic_append": bool(s.metadata.get("has_dynamic_append", False)),
-                        "profile": None,
-                        "turns": [],
-                    }
-                    print(
-                        f"    [OOM] {pol.name} OOM on {s.session_id} (num_images={s.metadata.get('num_images', 1)})",
-                        flush=True,
-                    )
-                done_by_id[str(s.session_id)] = rec_cur
-                pfp.write(json.dumps(rec_cur, ensure_ascii=False) + "\n")
-                pfp.flush()
-                if (si + 1) % 5 == 0 or (si + 1) == s_hi:
-                    print(
-                        f"    [{m_key}] idx {si+1}/{s_hi} (done={len(done_by_id)}/{len(samples)}, oom={oom_cnt}, {time.perf_counter()-t0:.1f}s)",
-                        flush=True,
-                    )
 
-        pol.reset(runner.adapter, batch_size=1)
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-
-        if all(str(s.session_id) in done_by_id for s in samples):
-            sess_records = [done_by_id[str(s.session_id)] for s in samples]
-            tot_oom = sum(1 for r in sess_records if r.get("oom"))
-            payload = {
-                "method_key": m_key,
-                "method_label": pol.name,
-                "theo_eta_pct": round(theo_eta * 100.0, 2),
-                "elapsed_s": round(time.perf_counter() - t0, 1),
-                "oom_count": tot_oom,
-                "total_sessions": len(samples),
-                "sessions": sess_records,
-            }
-            cpath.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-            print(
-                f"  [Gen Saved {m_key}] {len(samples)} sessions, oom={tot_oom}, elapsed={payload['elapsed_s']}s",
-                flush=True,
-            )
-        else:
-            print(
-                f"  [Shard Saved {m_key} [{s_lo}:{s_hi}]] {len(done_by_id)}/{len(samples)} sessions ready in {partial_path.name}",
-                flush=True,
-            )
+            if all(str(s.session_id) in done_by_id for s in samples) and not cpath.exists():
+                pol_tmp, theo_eta_tmp = _build_mmdu_policy(m_key, frozen_cfg, num_layers, is_qwen3)
+                sess_records = [done_by_id[str(s.session_id)] for s in samples]
+                tot_oom = sum(1 for r in sess_records if r.get("oom"))
+                payload = {
+                    "method_key": m_key,
+                    "method_label": pol_tmp.name,
+                    "theo_eta_pct": round(theo_eta_tmp * 100.0, 2),
+                    "elapsed_s": 0.0,
+                    "oom_count": tot_oom,
+                    "total_sessions": len(samples),
+                    "sessions": sess_records,
+                }
+                cpath.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+                print(
+                    f"  [Gen Saved {m_key}] {len(samples)} sessions, oom={tot_oom}",
+                    flush=True,
+                )
+            else:
+                print(
+                    f"  [{wave_name} Checkpoint {m_key}] {len(done_by_id)}/{len(samples)} sessions ready",
+                    flush=True,
+                )
 
 
 def _parse_judge_score(text: str) -> float:
@@ -800,22 +850,59 @@ def run_open_ended_judge(
         gen = tok.decode(out_ids[0][enc["input_ids"].shape[1] :], skip_special_tokens=True)
         return _parse_judge_score(gen), _parse_judge_reason(gen)
 
-    # A. Grade MMDU (Table 3.3)
+    # A. Grade MMDU (Table 3.3) — supports full 110 OR common paired Wave-1+ checkpoint sessions!
     mmdu_cache = out_dir / "cache_mmdu_110_gen"
     if grade_mmdu and mmdu_cache.exists():
-        print(f"\n[{_ts()}] === Grading Table 3.3 MMDU (110 Multi-Image Dynamic Sessions) ===", flush=True)
+        frozen_cfg_m, _ = load_frozen_ch3_config(Path("configs/frozen_ch3.yaml"), tier="standard", record_oracle_recall=False)
+        by_method: dict[str, dict[str, dict[str, Any]]] = {}
+        for m_key in MMDU_METHODS:
+            m_map = _load_method_sessions_from_cache(mmdu_cache, m_key)
+            if m_map:
+                by_method[m_key] = m_map
+
+        if by_method:
+            common_set = set.intersection(*(set(v.keys()) for v in by_method.values()))
+            def _sid_sort_key(sid: str) -> tuple[int, str]:
+                m_num = re.search(r"(\d+)$", sid)
+                return (int(m_num.group(1)) if m_num else 999999, sid)
+            common_sids = sorted(common_set, key=_sid_sort_key)
+            print(
+                f"\n[{_ts()}] === Grading Table 3.3 MMDU ({len(common_sids)} Common Paired Multi-Image Sessions across {len(by_method)} methods) ===",
+                flush=True,
+            )
+        else:
+            common_sids = []
+
         graded_mmdu: dict[str, Any] = {}
         for m_key in MMDU_METHODS:
-            gpath = mmdu_cache / f"gen_{m_key}.json"
-            if not gpath.exists():
+            if m_key not in by_method or not common_sids:
                 continue
+            pol_lbl_obj, theo_eta_val = _build_mmdu_policy(m_key, frozen_cfg_m, 28, False)
+            method_label_str = pol_lbl_obj.name
+            theo_eta_pct = round(theo_eta_val * 100.0, 2)
+
+            # Incremental per-session judgment cache so newly completed sessions never re-judge old sessions
+            jsess_path = mmdu_cache / f"judged_sess_{m_key}.jsonl"
+            judged_turn_cache: dict[str, list[float]] = {}
+            if resume and jsess_path.exists():
+                for line in jsess_path.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        obj = json.loads(line)
+                        judged_turn_cache[str(obj["session_id"])] = [float(x) for x in obj["turn_scores"]]
+                    except Exception:
+                        continue
+
             jpath = mmdu_cache / f"judged_{m_key}.json"
             if resume and jpath.exists():
-                graded_mmdu[m_key] = json.loads(jpath.read_text(encoding="utf-8"))
-                print(f"  [MMDU Judge Cache Hit] {m_key}", flush=True)
-                continue
+                prev_j = json.loads(jpath.read_text(encoding="utf-8"))
+                if prev_j.get("evaluated_session_ids") == common_sids:
+                    graded_mmdu[m_key] = prev_j
+                    print(f"  [MMDU Judge Cache Hit] {m_key} (N={len(common_sids)})", flush=True)
+                    continue
 
-            raw = json.loads(gpath.read_text(encoding="utf-8"))
             t0 = time.perf_counter()
             e2e_sess_scores: list[float] = []
             non_oom_sess_scores: list[float] = []
@@ -826,44 +913,57 @@ def run_open_ended_judge(
             runnable_imgs: list[int] = []
             profs: list[dict[str, Any]] = []
             words_all: list[int] = []
+            oom_cnt = 0
 
-            for sess in raw["sessions"]:
-                if sess["oom"]:
-                    e2e_sess_scores.append(0.0)
-                    if sess["has_dynamic_append"]:
-                        dyn_e2e_scores.append(0.0)
-                    continue
-                runnable_imgs.append(int(sess["num_images"]))
-                if sess["profile"]:
-                    profs.append(sess["profile"])
-                t_scs = []
-                for t in sess["turns"]:
-                    sc, _rsn = _grade_turn(t["question"], t["reference"], t["response"])
-                    t_scs.append(sc)
-                    words_all.append(int(t["words"]))
-                    ti = int(t["turn"])
-                    if ti <= 3:
-                        seg_1_3.append(sc)
-                    elif ti <= 8:
-                        seg_4_8.append(sc)
+            with jsess_path.open("a", encoding="utf-8") as jfp:
+                for sid in common_sids:
+                    sess = by_method[m_key][sid]
+                    if sess["oom"]:
+                        oom_cnt += 1
+                        e2e_sess_scores.append(0.0)
+                        if sess["has_dynamic_append"]:
+                            dyn_e2e_scores.append(0.0)
+                        continue
+                    runnable_imgs.append(int(sess["num_images"]))
+                    if sess["profile"]:
+                        profs.append(sess["profile"])
+                    if sid in judged_turn_cache and len(judged_turn_cache[sid]) == len(sess["turns"]):
+                        t_scs = judged_turn_cache[sid]
                     else:
-                        seg_9p.append(sc)
-                s_mean = sum(t_scs) / max(1, len(t_scs))
-                e2e_sess_scores.append(s_mean)
-                non_oom_sess_scores.append(s_mean)
-                if sess["has_dynamic_append"]:
-                    dyn_e2e_scores.append(s_mean)
+                        t_scs = []
+                        for t in sess["turns"]:
+                            sc, _rsn = _grade_turn(t["question"], t["reference"], t["response"])
+                            t_scs.append(sc)
+                        judged_turn_cache[sid] = t_scs
+                        jfp.write(json.dumps({"session_id": sid, "turn_scores": t_scs}, ensure_ascii=False) + "\n")
+                        jfp.flush()
+
+                    for t, sc in zip(sess["turns"], t_scs):
+                        words_all.append(int(t["words"]))
+                        ti = int(t["turn"])
+                        if ti <= 3:
+                            seg_1_3.append(sc)
+                        elif ti <= 8:
+                            seg_4_8.append(sc)
+                        else:
+                            seg_9p.append(sc)
+                    s_mean = sum(t_scs) / max(1, len(t_scs))
+                    e2e_sess_scores.append(s_mean)
+                    non_oom_sess_scores.append(s_mean)
+                    if sess["has_dynamic_append"]:
+                        dyn_e2e_scores.append(s_mean)
 
             def _pmean(k: str) -> float:
                 return round(sum(float(p[k]) for p in profs) / max(1, len(profs)), 3) if profs else float("nan")
 
             rec = {
                 "method_key": m_key,
-                "method_label": raw["method_label"],
-                "theo_eta_pct": raw["theo_eta_pct"],
-                "oom_count": raw["oom_count"],
-                "total_sessions": raw["total_sessions"],
-                "oom_rate_pct": round(100.0 * raw["oom_count"] / max(1, raw["total_sessions"]), 2),
+                "method_label": method_label_str,
+                "theo_eta_pct": theo_eta_pct,
+                "oom_count": oom_cnt,
+                "total_sessions": len(common_sids),
+                "evaluated_session_ids": common_sids,
+                "oom_rate_pct": round(100.0 * oom_cnt / max(1, len(common_sids)), 2),
                 "runnable_imgs": f"{min(runnable_imgs)}-{max(runnable_imgs)}" if runnable_imgs else "0",
                 "e2e_ci": bootstrap_ci_95(e2e_sess_scores, n_resamples=1000, seed=42),
                 "non_oom_ci": bootstrap_ci_95(non_oom_sess_scores, n_resamples=1000, seed=42),
@@ -882,7 +982,7 @@ def run_open_ended_judge(
             jpath.write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
             graded_mmdu[m_key] = rec
             print(
-                f"  [MMDU {m_key}] E2E={fmt_ci(rec['e2e_ci']['mean'], rec['e2e_ci']['half_width'])}/10 | "
+                f"  [MMDU {m_key} N={len(common_sids)}] E2E={fmt_ci(rec['e2e_ci']['mean'], rec['e2e_ci']['half_width'])}/10 | "
                 f"NonOOM={rec['non_oom_ci']['mean']:.2f}/10 | OOM={rec['oom_rate_pct']}% | "
                 f"Imgs={rec['runnable_imgs']} | Peak={rec['peak_gpu_gib']} GiB | {rec['judge_s']}s",
                 flush=True,
@@ -891,7 +991,12 @@ def run_open_ended_judge(
         if "ours_frozen" in graded_mmdu:
             ours_sc = graded_mmdu["ours_frozen"]["e2e_sess_scores"]
             rows_m = []
-            p_details: dict[str, Any] = {"judge_model": judge_model_path, "paired_vs_ours": {}}
+            p_details: dict[str, Any] = {
+                "judge_model": judge_model_path,
+                "evaluated_sessions": len(common_sids),
+                "evaluated_session_ids": common_sids,
+                "paired_vs_ours": {},
+            }
             for m_key in MMDU_METHODS:
                 if m_key not in graded_mmdu:
                     continue
@@ -904,10 +1009,11 @@ def run_open_ended_judge(
                 rows_m.append(
                     {
                         "Method": g["method_label"],
+                        "N": g["total_sessions"],
                         "Turns 1-3 (/10)": g["turns_1_3"],
                         "Turns 4-8 (/10)": g["turns_4_8"],
                         "Turns 9+ (/10)": g["turns_9p"],
-                        "Dynamic-85 (/10)": fmt_ci(g["dyn_ci"]["mean"], g["dyn_ci"]["half_width"]),
+                        "Dynamic (/10)": fmt_ci(g["dyn_ci"]["mean"], g["dyn_ci"]["half_width"]),
                         "E2E Score (95% CI /10)": fmt_ci(g["e2e_ci"]["mean"], g["e2e_ci"]["half_width"]),
                         "Non-OOM (/10)": round(g["non_oom_ci"]["mean"], 2),
                         "OOM Rate (%)": g["oom_rate_pct"],
@@ -1115,6 +1221,7 @@ def main() -> None:
             resume=args.resume,
             session_start=args.session_start,
             session_end=args.session_end,
+            two_wave_stratified=True,
         )
 
     if "convbench_gen" in parts:
