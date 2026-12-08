@@ -29,12 +29,7 @@ from typing import Any
 import torch
 
 from experiments.ch3.common import fmt_ci, save_table_outputs
-from experiments.ch3.exp_3_7_grounding_v2 import (
-    build_anchor_policies,
-    load_refcoco_500,
-    load_screenspot_500,
-    set_processor_pixels,
-)
+from experiments.ch3.exp_3_7_grounding_v2 import set_processor_pixels
 from experiments.ch3.exp_batch2_frozen_main import (
     KV_TRACK_METHODS,
     build_matched_policy,
@@ -45,9 +40,11 @@ from experiments.ch3.exp_batch2_pareto_and_vram import (
     _measure_single_session_stress,
 )
 from vlm_shelf.baselines import FullCachePolicy, SpatialShelfCh3Policy
+from vlm_shelf.config import SpatialShelfConfig
 from vlm_shelf.datasets import load_isolated_multiturn_split, score_turn
+from vlm_shelf.datasets.mt_vqa_gqa_convbench import MultiTurnSessionSample
 from vlm_shelf.engine.backbone_adapter import load_qwen_vl_backbone, sdpa_or_flash_attention
-from vlm_shelf.engine.session_runner import MultiTurnSessionRunner, warmup_runner
+from vlm_shelf.engine.session_runner import MultiTurnSessionRunner, TurnInput, warmup_runner
 from vlm_shelf.env_utils import get_gpu_device_name
 from vlm_shelf.metrics.stats import bootstrap_ci_95, paired_bootstrap_test
 
@@ -347,7 +344,7 @@ def run_l4_solo_timing(
                 fp = out.profile.to_flat_dict()
                 ttfts.append(float(fp.get("ttft_ms", 0.0)))
                 tpots.append(float(fp.get("tpot_ms", 0.0)))
-                e2es.append(float(fp.get("total_session_ms", 0.0)))
+                e2es.append(float(fp.get("session_e2e_ms", 0.0)))
                 pcies.append(float(fp.get("pcie_total_mb", 0.0)))
                 etas.append(float(fp.get("eta_gpu_measured", 1.0)) * 100.0)
                 peaks.append(float(fp.get("peak_gpu_mem_gb", 0.0)))
@@ -399,6 +396,81 @@ def run_l4_solo_timing(
 # ---------------------------------------------------------------------------
 # 4. P0-3: Exp 3.7 RefCOCO & ScreenSpot Logging Column Repair
 # ---------------------------------------------------------------------------
+def _stream_native_refcoco(n_samples: int = 30) -> list[MultiTurnSessionSample]:
+    from datasets import load_dataset
+
+    ds = load_dataset("lmms-lab/RefCOCO", split="val", streaming=True)
+    out: list[MultiTurnSessionSample] = []
+    seen_qids: set[str] = set()
+    for row in ds:
+        img_obj = row.get("image")
+        bbox = row.get("bbox")
+        ans_list = row.get("answer")
+        qid = str(row.get("question_id", len(out)))
+        if img_obj is None or not bbox or len(bbox) < 4 or not ans_list or qid in seen_qids:
+            continue
+        expr = str(ans_list[0] if isinstance(ans_list, list) else ans_list).strip()
+        if not expr:
+            continue
+        ow, oh = img_obj.size
+        if ow < 64 or oh < 64:
+            continue
+        seen_qids.add(qid)
+        img = img_obj.convert("RGB")
+        q1 = "Briefly describe the main scene in three words."
+        q2 = f"Locate '{expr}' in this image and output its 2D bounding box in JSON format."
+        out.append(
+            MultiTurnSessionSample(
+                session_id=f"refcoco_{len(out):04d}",
+                benchmark="RefCOCO-HiRes-2Turn",
+                task_type="spatial",
+                turns=[
+                    TurnInput(question=q1, new_images=[img], ground_truth=""),
+                    TurnInput(question=q2, ground_truth=""),
+                ],
+                metadata={"img_w": ow, "img_h": oh, "eval_turn_idx": 1},
+            )
+        )
+        if len(out) >= n_samples:
+            break
+    return out
+
+
+def _stream_native_screenspot(n_samples: int = 30) -> list[MultiTurnSessionSample]:
+    from datasets import load_dataset
+
+    ds = load_dataset("rootsautomation/ScreenSpot", split="test", streaming=True)
+    out: list[MultiTurnSessionSample] = []
+    for row in ds:
+        img_obj = row.get("image")
+        bbox = row.get("bbox")
+        inst = str(row.get("instruction", "")).strip()
+        if img_obj is None or not bbox or len(bbox) < 4 or not inst:
+            continue
+        img = img_obj.convert("RGB")
+        ow, oh = img.size
+        q1 = "Briefly state the type of interface shown in three words."
+        q2 = (
+            f"Locate the UI element '{inst}' in this screenshot. "
+            f"Output its 2D bounding box in JSON format as {{\"bbox_2d\": [x1, y1, x2, y2]}}."
+        )
+        out.append(
+            MultiTurnSessionSample(
+                session_id=f"screenspot_{len(out):04d}",
+                benchmark="ScreenSpot-HiRes-2Turn",
+                task_type="spatial",
+                turns=[
+                    TurnInput(question=q1, new_images=[img], ground_truth=""),
+                    TurnInput(question=q2, ground_truth=""),
+                ],
+                metadata={"img_w": ow, "img_h": oh, "eval_turn_idx": 1},
+            )
+        )
+        if len(out) >= n_samples:
+            break
+    return out
+
+
 def run_fix_exp3_7_logs(
     runner: MultiTurnSessionRunner,
     repo_root: Path,
@@ -406,30 +478,54 @@ def run_fix_exp3_7_logs(
     out_dir: Path,
     calib_n: int = 30,
 ) -> None:
+    _ = data_dir
     print(f"\n[{_ts()}] === [P0-3] Repairing Exp 3.7 RefCOCO & ScreenSpot Memory/PCIe Columns ===", flush=True)
-    specs = [
+
+    def _pol(name: str, rho_a: float, rho_r: float, anchor_mode: str = "uniform_2d", align_rem: bool = True) -> SpatialShelfCh3Policy:
+        return SpatialShelfCh3Policy(
+            SpatialShelfConfig(
+                rho_a=rho_a,
+                rho_r=rho_r,
+                anchor_mode=anchor_mode,
+                align_remainder=align_rem,
+                page_h=4,
+                page_w=4,
+                ellipsoid_beta=0.6,
+                horiz_continuation_weight=0.0,
+                gqa_mode="gqa_per_kv_head",
+                record_oracle_recall=True,
+            ),
+            name=name,
+        )
+
+    policy_specs = [
+        ("full", "Full Cache (100%)", FullCachePolicy()),
+        ("noanc18", "0% Anchor + 18% Routed (Iso)", _pol("0%+18%", 0.0, 0.18, "none", False)),
+        ("rand8", "8% Random + 10% Routed", _pol("8%Rand+10%", 0.08, 0.10, "random", True)),
+        ("unif4", "4% 2D Uniform + 14% Routed", _pol("4%Unif+14%", 0.04, 0.14, "uniform_2d", True)),
+        ("unif8", "8% 2D Uniform + 10% Routed", _pol("8%Unif+10%", 0.08, 0.10, "uniform_2d", True)),
+    ]
+
+    bm_specs = [
         (
             "RefCOCO-TestA (HiRes)",
             repo_root / "outputs" / "ch3_batch1" / "w2_exp3_7_refcoco_500_hires.json",
             "b3_exp3_7_refcoco_500_hires_fixed_logs",
-            lambda: load_refcoco_500(data_dir, n_samples=calib_n, seed=42),
-            256 * 28 * 28,
-            1280 * 28 * 28,
+            lambda: _stream_native_refcoco(n_samples=calib_n),
+            512 * 28 * 28,
+            1024 * 28 * 28,
         ),
         (
             "ScreenSpot-GUI (HiRes)",
             repo_root / "outputs" / "ch3_batch1" / "w2_exp3_7_screenspot_500_hires.json",
             "b3_exp3_7_screenspot_500_hires_fixed_logs",
-            lambda: load_screenspot_500(data_dir, n_samples=calib_n, seed=42),
+            lambda: _stream_native_screenspot(n_samples=calib_n),
             512 * 28 * 28,
             2560 * 28 * 28,
         ),
     ]
 
-    policies = build_anchor_policies(record_oracle=True)
-    pol_by_name = {pol.name: (key, pol) for key, pol in policies}
-
-    for bm_label, orig_json, out_stem, loader_fn, min_px, max_px in specs:
+    for bm_label, orig_json, out_stem, loader_fn, min_px, max_px in bm_specs:
         if not orig_json.exists():
             print(f"  [Skip P0-3] {orig_json} not found.", flush=True)
             continue
@@ -437,8 +533,8 @@ def run_fix_exp3_7_logs(
         samples = loader_fn()
         set_processor_pixels(runner.processor, min_px, max_px)
 
-        measured_by_name: dict[str, dict[str, float]] = {}
-        for key, pol in policies:
+        measured_by_label: dict[str, dict[str, float]] = {}
+        for key, label, pol in policy_specs:
             eta_l: list[float] = []
             pcie_l: list[float] = []
             anc_l: list[float] = []
@@ -465,30 +561,27 @@ def run_fix_exp3_7_logs(
             gc.collect()
             torch.cuda.empty_cache()
 
-            measured_by_name[pol.name] = {
+            measured_by_label[label] = {
                 "Real Anc (%)": round(sum(anc_l) / max(1, len(anc_l)), 2),
                 "Real Rtd (%)": round(sum(rtd_l) / max(1, len(rtd_l)), 2),
                 "eta_GPU (%)": round(sum(eta_l) / max(1, len(eta_l)), 2),
                 "PCIe (MiB)": round(sum(pcie_l) / max(1, len(pcie_l)), 2),
                 "Recall@K (%)": round(sum(rec_l) / len(rec_l), 2) if rec_l else float("nan"),
             }
-            print(f"  [{bm_label} | {pol.name}] {measured_by_name[pol.name]}", flush=True)
+            print(f"  [{bm_label} | {label}] {measured_by_label[label]}", flush=True)
 
         fixed_rows: list[dict[str, Any]] = []
         for row in orig.get("rows", []):
             r_new = dict(row)
             mname = str(r_new["Method"])
-            if mname in measured_by_name:
-                mm = measured_by_name[mname]
+            if mname in measured_by_label:
+                mm = measured_by_label[mname]
                 r_new["Real Anc (%)"] = mm["Real Anc (%)"]
                 r_new["Real Rtd (%)"] = mm["Real Rtd (%)"]
                 r_new["eta_GPU (%)"] = mm["eta_GPU (%)"]
                 r_new["PCIe (MiB)"] = mm["PCIe (MiB)"]
-                if math.isnan(float(r_new.get("Recall@K (%)", float("nan")))) and not math.isnan(mm["Recall@K (%)"]):
-                    r_new["Recall@K (%)"] = mm["Recall@K (%)"]
             fixed_rows.append(r_new)
 
-        _ = pol_by_name
         extra = {
             "n_accuracy_samples": orig.get("n_samples", 500),
             "n_memory_layout_samples": len(samples),
