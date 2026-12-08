@@ -363,7 +363,7 @@ def run_frozen_main_table(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Batch 2 Frozen Test Main Tables (3.1 & 3.2).")
     parser.add_argument("--model-path", type=str, default="/root/vlm/Qwen2.5-VL-7B-Instruct")
-    parser.add_argument("--benchmark", type=str, required=True, choices=["mt-docvqa", "mt-vqav2"])
+    parser.add_argument("--benchmark", type=str, required=True, choices=["mt-docvqa", "mt-vqav2", "mt-gqa", "mt-textvqa"])
     parser.add_argument("--json-path", type=Path, required=True)
     parser.add_argument("--frozen-config", type=Path, default=Path("configs/frozen_ch3.yaml"))
     parser.add_argument("--out-dir", type=Path, default=Path("/content/ch3_batch2"))
@@ -388,7 +388,13 @@ def main() -> None:
     )
     runner = MultiTurnSessionRunner(model, proc, max_new_tokens=args.max_new_tokens)
 
-    bm_label = "MT-DocVQA" if args.benchmark == "mt-docvqa" else "MT-VQA-v2"
+    bm_map = {
+        "mt-docvqa": "MT-DocVQA",
+        "mt-textvqa": "MT-TextVQA",
+        "mt-vqav2": "MT-VQA-v2",
+        "mt-gqa": "MT-GQA",
+    }
+    bm_label = bm_map[args.benchmark]
     run_frozen_main_table(
         runner=runner,
         benchmark=bm_label,

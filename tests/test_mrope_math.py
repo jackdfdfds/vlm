@@ -519,4 +519,16 @@ def test_frozen_yaml_loader_and_pareto_frontier(tmp_path) -> None:
     assert _mark_pareto_frontier(pts) == [True, False, True, False]
 
 
+def test_ch4_g1_auroc_and_ema_helpers() -> None:
+    """Verify exact Mann-Whitney AUROC (with ties) and causal EMA z-score helpers for Ch4 Gate G1."""
+    from experiments.ch4.exp_ch4_gates_g1_g2 import _causal_ema_zscores, compute_binary_auroc
+
+    assert abs(compute_binary_auroc([0.1, 0.2, 0.8, 0.9], [0, 0, 1, 1]) - 1.0) < 1e-9
+    assert abs(compute_binary_auroc([0.9, 0.8, 0.2, 0.1], [0, 0, 1, 1]) - 0.0) < 1e-9
+    assert abs(compute_binary_auroc([0.5, 0.5, 0.5, 0.5], [0, 1, 0, 1]) - 0.5) < 1e-9
+    zs = _causal_ema_zscores([0.2, 0.2, 0.2, 2.5, 0.2])
+    assert len(zs) == 5 and zs[3] > 2.0 and zs[0] == 0.0
+
+
+
 

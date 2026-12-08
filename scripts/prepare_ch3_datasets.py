@@ -771,7 +771,7 @@ def main() -> None:
             img_dir_name="mt-textvqa_images",
             min_turns=2,  # Official TextVQA val has max 2 Qs/image (1,834 2-turn images)
             max_turns=4,
-            target_sessions=400,
+            target_sessions=600,
             is_ocr=True,
             save_as_png=False,  # Natural-scene photos: crisp quality=93 JPEG (fast & compact)
             require_distinct_answers=True,
@@ -787,7 +787,7 @@ def main() -> None:
             img_dir_name="mt-docvqa_images",
             min_turns=3,
             max_turns=4,
-            target_sessions=400,
+            target_sessions=800,
             is_ocr=True,
             force=args.force,
         ),
