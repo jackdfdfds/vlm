@@ -152,15 +152,25 @@ def run_real_qwen3_eta_audit(
     tiny_img = normal_imgs[0].resize((84, 84), Image.Resampling.LANCZOS)
 
     configs = [
-        ("Qwen3-VL P=16 Std (8%+10%, bf16 dir, Normal Charts)", normal_imgs, SpatialShelfConfig(rho_a=0.08, rho_r=0.10, page_h=4, page_w=4, directory_int8=False, horiz_continuation_weight=0.0)),
-        ("Qwen3-VL P=16 Tight (5%+5%, bf16 dir, Normal Charts)", normal_imgs, SpatialShelfConfig(rho_a=0.05, rho_r=0.05, page_h=4, page_w=4, directory_int8=False, horiz_continuation_weight=0.0)),
-        ("Qwen3-VL P=4 Frozen Std (8%+8.3%, INT8 dir, Normal Charts)", normal_imgs, SpatialShelfConfig(rho_a=0.08, rho_r=0.083, page_h=2, page_w=2, directory_int8=True, ellipsoid_beta=1.0, exact_prefill_turn_routing=True, horiz_continuation_weight=0.0)),
-        ("Qwen3-VL P=4 Frozen Tight (5%+3.9%, INT8 dir, Normal Charts)", normal_imgs, SpatialShelfConfig(rho_a=0.05, rho_r=0.039, page_h=2, page_w=2, directory_int8=True, ellipsoid_beta=1.0, exact_prefill_turn_routing=True, horiz_continuation_weight=0.0)),
-        ("Qwen3-VL P=16 Std on Tiny Image (<16 tok -> 100% Anchor)", [tiny_img], SpatialShelfConfig(rho_a=0.08, rho_r=0.10, page_h=4, page_w=4, directory_int8=False, horiz_continuation_weight=0.0)),
+        ("Qwen3-VL P=16 Std (8%+10%, bf16 dir, Normal Charts)", normal_imgs, False, SpatialShelfConfig(rho_a=0.08, rho_r=0.10, page_h=4, page_w=4, directory_int8=False, horiz_continuation_weight=0.0)),
+        ("Qwen3-VL P=16 Tight (5%+5%, bf16 dir, Normal Charts)", normal_imgs, False, SpatialShelfConfig(rho_a=0.05, rho_r=0.05, page_h=4, page_w=4, directory_int8=False, horiz_continuation_weight=0.0)),
+        ("Qwen3-VL P=4 Frozen Std (8%+8.3%, INT8 dir, Normal Charts)", normal_imgs, False, SpatialShelfConfig(rho_a=0.08, rho_r=0.083, page_h=2, page_w=2, directory_int8=True, ellipsoid_beta=1.0, exact_prefill_turn_routing=True, horiz_continuation_weight=0.0)),
+        ("Qwen3-VL P=4 Frozen Tight (5%+3.9%, INT8 dir, Normal Charts)", normal_imgs, False, SpatialShelfConfig(rho_a=0.05, rho_r=0.039, page_h=2, page_w=2, directory_int8=True, ellipsoid_beta=1.0, exact_prefill_turn_routing=True, horiz_continuation_weight=0.0)),
+        ("Qwen3-VL P=16 Std on Tiny Image (<16 tok -> 100% Anchor)", [tiny_img], True, SpatialShelfConfig(rho_a=0.08, rho_r=0.10, page_h=4, page_w=4, directory_int8=False, horiz_continuation_weight=0.0)),
     ]
 
+    ip = getattr(runner.processor, "image_processor", None)
+    orig_min_px = getattr(ip, "min_pixels", None) if ip is not None else None
+    orig_short = (ip.size.get("shortest_edge") if (ip is not None and isinstance(getattr(ip, "size", None), dict)) else None)
+
     rows = []
-    for label, imgs, cfg in configs:
+    for label, imgs, is_tiny_probe, cfg in configs:
+        if ip is not None:
+            target_min = 4 * 28 * 28 if is_tiny_probe else (orig_min_px or 256 * 28 * 28)
+            if hasattr(ip, "min_pixels"):
+                ip.min_pixels = target_min
+            if isinstance(getattr(ip, "size", None), dict) and "shortest_edge" in ip.size:
+                ip.size["shortest_edge"] = target_min
         pol = SpatialShelfCh3Policy(config=cfg, name=label)
         ms_list = []
         for im in imgs:
@@ -175,7 +185,7 @@ def run_real_qwen3_eta_audit(
             return sum(float(m.get(k, 0.0)) for m in ms_list) / max(1, len(ms_list))
 
         theo = round(cfg.theoretical_eta_gpu(num_layers=num_layers, is_qwen3_vl=True) * 100.0, 2)
-        meas = round(_avg("eta_gpu") * 100.0, 2)
+        meas = round(_avg("eta_gpu_measured") * 100.0, 2)
         rows.append(
             {
                 "Config": label,
@@ -193,6 +203,11 @@ def run_real_qwen3_eta_audit(
                 "Delta (pp)": round(meas - theo, 2),
             }
         )
+    if ip is not None:
+        if orig_min_px is not None and hasattr(ip, "min_pixels"):
+            ip.min_pixels = orig_min_px
+        if orig_short is not None and isinstance(getattr(ip, "size", None), dict) and "shortest_edge" in ip.size:
+            ip.size["shortest_edge"] = orig_short
     save_table_outputs(rows, out_dir, "b3_exp3_0d_real_qwen3_vl_eta_audit")
 
 
