@@ -1,0 +1,6 @@
+| Scenario                                               |   Vis Tokens |   Text+CoT Tokens |   Total KV (MiB/sess) |   Visual KV Share (%) |   Ours Total KV Saved (%) | Note                                      |
+|--------------------------------------------------------|--------------|-------------------|-----------------------|-----------------------|---------------------------|-------------------------------------------|
+| CharXiv Empirical 1-Chart + Thinking CoT (Dev-50 Mean) |        655.7 |             651.7 |                183.86 |                 50.15 |                     36.32 | Measured mean gen=589 tok                 |
+| CharXiv Empirical 1-Chart + Long-Tail CoT (Dev-50 P90) |        768   |             715   |                208.55 |                 51.79 |                     37.5  | Measured 90th-pct CoT                     |
+| Projected 4-Chart + Measured P90 CoT                   |       2622.9 |             715   |                469.39 |                 78.58 |                     56.9  | 4x measured chart visual tokens           |
+| Projected 8-Chart + 2k Medium Answer                   |       5245.8 |            2048   |               1025.68 |                 71.92 |                     52.08 | 8x measured chart visual tokens + 2k text |

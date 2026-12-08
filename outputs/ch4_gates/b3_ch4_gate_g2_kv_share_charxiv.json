@@ -1,0 +1,53 @@
+{
+  "table": [
+    {
+      "Scenario": "CharXiv Empirical 1-Chart + Thinking CoT (Dev-50 Mean)",
+      "Vis Tokens": 655.7,
+      "Text+CoT Tokens": 651.7,
+      "Total KV (MiB/sess)": 183.86,
+      "Visual KV Share (%)": 50.15,
+      "Ours Total KV Saved (%)": 36.32,
+      "Note": "Measured mean gen=589 tok"
+    },
+    {
+      "Scenario": "CharXiv Empirical 1-Chart + Long-Tail CoT (Dev-50 P90)",
+      "Vis Tokens": 768.0,
+      "Text+CoT Tokens": 715.0,
+      "Total KV (MiB/sess)": 208.55,
+      "Visual KV Share (%)": 51.79,
+      "Ours Total KV Saved (%)": 37.5,
+      "Note": "Measured 90th-pct CoT"
+    },
+    {
+      "Scenario": "Projected 4-Chart + Measured P90 CoT",
+      "Vis Tokens": 2622.9,
+      "Text+CoT Tokens": 715.0,
+      "Total KV (MiB/sess)": 469.39,
+      "Visual KV Share (%)": 78.58,
+      "Ours Total KV Saved (%)": 56.9,
+      "Note": "4x measured chart visual tokens"
+    },
+    {
+      "Scenario": "Projected 8-Chart + 2k Medium Answer",
+      "Vis Tokens": 5245.8,
+      "Text+CoT Tokens": 2048.0,
+      "Total KV (MiB/sess)": 1025.68,
+      "Visual KV Share (%)": 71.92,
+      "Ours Total KV Saved (%)": 52.08,
+      "Note": "8x measured chart visual tokens + 2k text"
+    }
+  ],
+  "details": {
+    "split_meta": {
+      "total_charts": 1000,
+      "unique_arxiv_ids": 979,
+      "dev_charts": 200,
+      "test_charts": 800,
+      "overlap_count": 0,
+      "returned_split": "dev",
+      "returned_sessions": 50
+    },
+    "kv_kib_per_token": 144.0,
+    "frozen_eta": 0.2758888888888889
+  }
+}

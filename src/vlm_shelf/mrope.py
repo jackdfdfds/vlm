@@ -211,6 +211,7 @@ def score_pages_with_bounds(
     sink_lse: Optional[torch.Tensor] = None,
     query_agg_mode: str = "mean",
     ellipsoid_beta: float = 1.0,
+    page_chunk_size: int = 128,
 ) -> torch.Tensor:
     """Compute per-query-head page scores of shape `(B, H_q, N_p)`.
 
@@ -266,74 +267,100 @@ def score_pages_with_bounds(
         else:
             acc += vals.sum(dim=3)
 
+    p_step = max(16, int(page_chunk_size))
+
     if scorer_mode in ("ours_inv_mrope", "rel_pos_exact_bounds"):
         # Q_hat^(p) = R_{-p_bar_p} Q_tilde (exact inverse M-RoPE on query!)
-        # For `rel_pos_exact_bounds`, m_pre/M_pre hold exact intra-page relative-rotated bounds
-        # min/max_j R_{p_j - p_bar_p} K_pre_j, making hyperbox an exact zero-residual upper bound!
-        cos_exp = cos_f[:, None, None, None, :, :]  # (B, 1, 1, 1, N_p, D)
-        sin_exp = sin_f[:, None, None, None, :, :]
-        if bound_mode == "ellipsoid":
-            mid_exp = (0.5 * (M_pre_f + m_pre_f)).unsqueeze(2).unsqueeze(3)
-            rad_exp = (0.5 * (M_pre_f - m_pre_f)).unsqueeze(2).unsqueeze(3)
-            for start in range(0, q_len, query_chunk_size):
-                end = min(q_len, start + query_chunk_size)
-                qc = q_tilde_f[:, :, :, start:end, :].unsqueeze(4)
-                q_hat = (qc * cos_exp) - (rotate_half(qc) * sin_exp)
-                dot_mid = (q_hat * mid_exp).sum(dim=-1)
-                l2_rad = ((q_hat * rad_exp).pow(2).sum(dim=-1) + 1e-12).sqrt()
-                _agg_chunk((dot_mid + float(ellipsoid_beta) * l2_rad) * inv_sqrt_d, start, end)
-        else:
-            m_exp = m_pre_f.unsqueeze(2).unsqueeze(3)
-            M_exp = M_pre_f.unsqueeze(2).unsqueeze(3)
-            for start in range(0, q_len, query_chunk_size):
-                end = min(q_len, start + query_chunk_size)
-                qc = q_tilde_f[:, :, :, start:end, :].unsqueeze(4)
-                q_hat = (qc * cos_exp) - (rotate_half(qc) * sin_exp)
-                chunk_scores = torch.maximum(q_hat * m_exp, q_hat * M_exp).sum(dim=-1) * inv_sqrt_d
-                _agg_chunk(chunk_scores, start, end)
+        # Page-tiled along N_p (p_step=128) to avoid multi-GiB 6-D (B, H_kv, G, Qc, N_p, D)
+        # transient allocations on M=20 multi-image sessions while preserving bitwise-exact scores.
+        for start in range(0, q_len, query_chunk_size):
+            end = min(q_len, start + query_chunk_size)
+            qc = q_tilde_f[:, :, :, start:end, :].unsqueeze(4)
+            qc_rot = rotate_half(qc)
+            chunk_logits = torch.empty(
+                (bsz, h_kv, gqa_group, end - start, n_pages),
+                dtype=torch.float32,
+                device=q_tilde.device,
+            )
+            for p0 in range(0, n_pages, p_step):
+                p1 = min(n_pages, p0 + p_step)
+                cos_c = cos_f[:, None, None, None, p0:p1, :]
+                sin_c = sin_f[:, None, None, None, p0:p1, :]
+                q_hat = (qc * cos_c) - (qc_rot * sin_c)
+                m_c = m_pre_f[:, :, p0:p1, :]
+                M_c = M_pre_f[:, :, p0:p1, :]
+                if bound_mode == "ellipsoid":
+                    mid_c = (0.5 * (M_c + m_c)).unsqueeze(2).unsqueeze(3)
+                    rad_c = (0.5 * (M_c - m_c)).unsqueeze(2).unsqueeze(3)
+                    dot_mid = (q_hat * mid_c).sum(dim=-1)
+                    l2_rad = ((q_hat * rad_c).pow(2).sum(dim=-1) + 1e-12).sqrt()
+                    chunk_logits[:, :, :, :, p0:p1] = (dot_mid + float(ellipsoid_beta) * l2_rad) * inv_sqrt_d
+                else:
+                    m_exp = m_c.unsqueeze(2).unsqueeze(3)
+                    M_exp = M_c.unsqueeze(2).unsqueeze(3)
+                    chunk_logits[:, :, :, :, p0:p1] = (
+                        torch.maximum(q_hat * m_exp, q_hat * M_exp).sum(dim=-1) * inv_sqrt_d
+                    )
+            _agg_chunk(chunk_logits, start, end)
 
     elif scorer_mode == "pre_rope_no_rot":
         # Pure Pre-RoPE scoring (drops spatial relative M-RoPE position!)
-        if bound_mode == "ellipsoid":
-            mid_exp = (0.5 * (M_pre_f + m_pre_f)).unsqueeze(2).unsqueeze(3)
-            rad_exp = (0.5 * (M_pre_f - m_pre_f)).unsqueeze(2).unsqueeze(3)
-            for start in range(0, q_len, query_chunk_size):
-                end = min(q_len, start + query_chunk_size)
-                qc = q_pre_f[:, :, :, start:end, :].unsqueeze(4)
-                dot_mid = (qc * mid_exp).sum(dim=-1)
-                l2_rad = ((qc * rad_exp).pow(2).sum(dim=-1) + 1e-12).sqrt()
-                _agg_chunk((dot_mid + float(ellipsoid_beta) * l2_rad) * inv_sqrt_d, start, end)
-        else:
-            m_exp = m_pre_f.unsqueeze(2).unsqueeze(3)
-            M_exp = M_pre_f.unsqueeze(2).unsqueeze(3)
-            for start in range(0, q_len, query_chunk_size):
-                end = min(q_len, start + query_chunk_size)
-                qc = q_pre_f[:, :, :, start:end, :].unsqueeze(4)
-                chunk_scores = torch.maximum(qc * m_exp, qc * M_exp).sum(dim=-1) * inv_sqrt_d
-                _agg_chunk(chunk_scores, start, end)
+        for start in range(0, q_len, query_chunk_size):
+            end = min(q_len, start + query_chunk_size)
+            qc = q_pre_f[:, :, :, start:end, :].unsqueeze(4)
+            chunk_logits = torch.empty(
+                (bsz, h_kv, gqa_group, end - start, n_pages),
+                dtype=torch.float32,
+                device=q_tilde.device,
+            )
+            for p0 in range(0, n_pages, p_step):
+                p1 = min(n_pages, p0 + p_step)
+                m_c = m_pre_f[:, :, p0:p1, :]
+                M_c = M_pre_f[:, :, p0:p1, :]
+                if bound_mode == "ellipsoid":
+                    mid_c = (0.5 * (M_c + m_c)).unsqueeze(2).unsqueeze(3)
+                    rad_c = (0.5 * (M_c - m_c)).unsqueeze(2).unsqueeze(3)
+                    dot_mid = (qc * mid_c).sum(dim=-1)
+                    l2_rad = ((qc * rad_c).pow(2).sum(dim=-1) + 1e-12).sqrt()
+                    chunk_logits[:, :, :, :, p0:p1] = (dot_mid + float(ellipsoid_beta) * l2_rad) * inv_sqrt_d
+                else:
+                    m_exp = m_c.unsqueeze(2).unsqueeze(3)
+                    M_exp = M_c.unsqueeze(2).unsqueeze(3)
+                    chunk_logits[:, :, :, :, p0:p1] = (
+                        torch.maximum(qc * m_exp, qc * M_exp).sum(dim=-1) * inv_sqrt_d
+                    )
+            _agg_chunk(chunk_logits, start, end)
 
     elif scorer_mode == "post_rope_bbox":
         if m_post is None or M_post is None:
             raise ValueError("post_rope_bbox requires m_post and M_post.")
         mp_f = m_post.float()
         Mp_f = M_post.float()
-        if bound_mode == "ellipsoid":
-            mid_exp = (0.5 * (Mp_f + mp_f)).unsqueeze(2).unsqueeze(3)
-            rad_exp = (0.5 * (Mp_f - mp_f)).unsqueeze(2).unsqueeze(3)
-            for start in range(0, q_len, query_chunk_size):
-                end = min(q_len, start + query_chunk_size)
-                qc = q_tilde_f[:, :, :, start:end, :].unsqueeze(4)
-                dot_mid = (qc * mid_exp).sum(dim=-1)
-                l2_rad = ((qc * rad_exp).pow(2).sum(dim=-1) + 1e-12).sqrt()
-                _agg_chunk((dot_mid + float(ellipsoid_beta) * l2_rad) * inv_sqrt_d, start, end)
-        else:
-            m_exp = mp_f.unsqueeze(2).unsqueeze(3)
-            M_exp = Mp_f.unsqueeze(2).unsqueeze(3)
-            for start in range(0, q_len, query_chunk_size):
-                end = min(q_len, start + query_chunk_size)
-                qc = q_tilde_f[:, :, :, start:end, :].unsqueeze(4)
-                chunk_scores = torch.maximum(qc * m_exp, qc * M_exp).sum(dim=-1) * inv_sqrt_d
-                _agg_chunk(chunk_scores, start, end)
+        for start in range(0, q_len, query_chunk_size):
+            end = min(q_len, start + query_chunk_size)
+            qc = q_tilde_f[:, :, :, start:end, :].unsqueeze(4)
+            chunk_logits = torch.empty(
+                (bsz, h_kv, gqa_group, end - start, n_pages),
+                dtype=torch.float32,
+                device=q_tilde.device,
+            )
+            for p0 in range(0, n_pages, p_step):
+                p1 = min(n_pages, p0 + p_step)
+                m_c = mp_f[:, :, p0:p1, :]
+                M_c = Mp_f[:, :, p0:p1, :]
+                if bound_mode == "ellipsoid":
+                    mid_c = (0.5 * (M_c + m_c)).unsqueeze(2).unsqueeze(3)
+                    rad_c = (0.5 * (M_c - m_c)).unsqueeze(2).unsqueeze(3)
+                    dot_mid = (qc * mid_c).sum(dim=-1)
+                    l2_rad = ((qc * rad_c).pow(2).sum(dim=-1) + 1e-12).sqrt()
+                    chunk_logits[:, :, :, :, p0:p1] = (dot_mid + float(ellipsoid_beta) * l2_rad) * inv_sqrt_d
+                else:
+                    m_exp = m_c.unsqueeze(2).unsqueeze(3)
+                    M_exp = M_c.unsqueeze(2).unsqueeze(3)
+                    chunk_logits[:, :, :, :, p0:p1] = (
+                        torch.maximum(qc * m_exp, qc * M_exp).sum(dim=-1) * inv_sqrt_d
+                    )
+            _agg_chunk(chunk_logits, start, end)
 
     elif scorer_mode == "naive_rot_bounds":
         # Intentionally broken linear-algebra control (Ablation C):
@@ -341,13 +368,24 @@ def score_pages_with_bounds(
         # which breaks the element-wise upper bound when cos/sin flips signs!
         cos_k = cos_f.unsqueeze(1)  # (B, 1, N_p, D)
         sin_k = sin_f.unsqueeze(1)
-        m_rot = apply_forward_mrope(m_pre_f, cos_k, sin_k).unsqueeze(2).unsqueeze(3)
-        M_rot = apply_forward_mrope(M_pre_f, cos_k, sin_k).unsqueeze(2).unsqueeze(3)
+        m_rot_all = apply_forward_mrope(m_pre_f, cos_k, sin_k)
+        M_rot_all = apply_forward_mrope(M_pre_f, cos_k, sin_k)
         for start in range(0, q_len, query_chunk_size):
             end = min(q_len, start + query_chunk_size)
             qc = q_tilde_f[:, :, :, start:end, :].unsqueeze(4)
-            chunk_scores = torch.maximum(qc * m_rot, qc * M_rot).sum(dim=-1) * inv_sqrt_d
-            _agg_chunk(chunk_scores, start, end)
+            chunk_logits = torch.empty(
+                (bsz, h_kv, gqa_group, end - start, n_pages),
+                dtype=torch.float32,
+                device=q_tilde.device,
+            )
+            for p0 in range(0, n_pages, p_step):
+                p1 = min(n_pages, p0 + p_step)
+                m_rot = m_rot_all[:, :, p0:p1, :].unsqueeze(2).unsqueeze(3)
+                M_rot = M_rot_all[:, :, p0:p1, :].unsqueeze(2).unsqueeze(3)
+                chunk_logits[:, :, :, :, p0:p1] = (
+                    torch.maximum(qc * m_rot, qc * M_rot).sum(dim=-1) * inv_sqrt_d
+                )
+            _agg_chunk(chunk_logits, start, end)
 
     else:
         raise ValueError(f"Unknown scorer_mode: {scorer_mode}")

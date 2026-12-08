@@ -1,0 +1,79 @@
+{
+  "table": [
+    {
+      "Config": "Qwen3-VL P=16 Std (8%+10%, bf16 dir, Normal Charts)",
+      "L / L0": "36 / 4",
+      "Full Vis (MiB)": 93.938,
+      "Shallow (MiB)": 10.438,
+      "Anchors (MiB)": 6.7,
+      "Routed (MiB)": 8.8,
+      "Directory (MiB)": 0.675,
+      "TinyImg (MiB)": 0.0,
+      "Real Anc (%)": 8.04,
+      "Real Rtd (%)": 10.36,
+      "Theo eta (%)": 28.36,
+      "Meas eta (%)": 28.18,
+      "Delta (pp)": -0.18
+    },
+    {
+      "Config": "Qwen3-VL P=16 Tight (5%+5%, bf16 dir, Normal Charts)",
+      "L / L0": "36 / 4",
+      "Full Vis (MiB)": 93.938,
+      "Shallow (MiB)": 10.438,
+      "Anchors (MiB)": 3.9,
+      "Routed (MiB)": 4.4,
+      "Directory (MiB)": 0.7,
+      "TinyImg (MiB)": 0.0,
+      "Real Anc (%)": 4.62,
+      "Real Rtd (%)": 5.16,
+      "Theo eta (%)": 20.97,
+      "Meas eta (%)": 20.55,
+      "Delta (pp)": -0.42
+    },
+    {
+      "Config": "Qwen3-VL P=4 Frozen Std (8%+8.3%, INT8 dir, Normal Charts)",
+      "L / L0": "36 / 4",
+      "Full Vis (MiB)": 93.938,
+      "Shallow (MiB)": 10.438,
+      "Anchors (MiB)": 6.6,
+      "Routed (MiB)": 7.0,
+      "Directory (MiB)": 1.521,
+      "TinyImg (MiB)": 0.0,
+      "Real Anc (%)": 7.95,
+      "Real Rtd (%)": 8.37,
+      "Theo eta (%)": 27.59,
+      "Meas eta (%)": 27.24,
+      "Delta (pp)": -0.35
+    },
+    {
+      "Config": "Qwen3-VL P=4 Frozen Tight (5%+3.9%, INT8 dir, Normal Charts)",
+      "L / L0": "36 / 4",
+      "Full Vis (MiB)": 93.938,
+      "Shallow (MiB)": 10.438,
+      "Anchors (MiB)": 4.1,
+      "Routed (MiB)": 3.5,
+      "Directory (MiB)": 1.57,
+      "TinyImg (MiB)": 0.0,
+      "Real Anc (%)": 4.94,
+      "Real Rtd (%)": 4.19,
+      "Theo eta (%)": 20.77,
+      "Meas eta (%)": 20.89,
+      "Delta (pp)": 0.12
+    },
+    {
+      "Config": "Qwen3-VL P=16 Std on Tiny Image (<16 tok -> 100% Anchor)",
+      "L / L0": "36 / 4",
+      "Full Vis (MiB)": 27.562,
+      "Shallow (MiB)": 3.062,
+      "Anchors (MiB)": 2.5,
+      "Routed (MiB)": 2.0,
+      "Directory (MiB)": 0.193,
+      "TinyImg (MiB)": 0.0,
+      "Real Anc (%)": 10.2,
+      "Real Rtd (%)": 8.16,
+      "Theo eta (%)": 28.36,
+      "Meas eta (%)": 28.14,
+      "Delta (pp)": -0.22
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "table": [
+    {
+      "Trigger Budget": "5% (~29.4 steps)",
+      "Refresh Policy": "Turn-Prefill Only (0 refreshes)",
+      "Dir-Routed Recall@K (95% CI %)": "31.59 ± 0.97",
+      "Oracle-Refresh Recall@K (95% CI %)": "31.59 ± 0.97",
+      "vs Fixed-Interval": "-"
+    },
+    {
+      "Trigger Budget": "5% (~29.4 steps)",
+      "Refresh Policy": "Random Step Trigger (5%)",
+      "Dir-Routed Recall@K (95% CI %)": "36.86 ± 0.85",
+      "Oracle-Refresh Recall@K (95% CI %)": "40.29 ± 0.79",
+      "vs Fixed-Interval": "-"
+    },
+    {
+      "Trigger Budget": "5% (~29.4 steps)",
+      "Refresh Policy": "Fixed-Interval Trigger (5%)",
+      "Dir-Routed Recall@K (95% CI %)": "37.51 ± 0.84",
+      "Oracle-Refresh Recall@K (95% CI %)": "40.89 ± 0.74",
+      "vs Fixed-Interval": "Baseline"
+    },
+    {
+      "Trigger Budget": "5% (~29.4 steps)",
+      "Refresh Policy": "Raw Entropy H_t Trigger (5%, t->t+1)",
+      "Dir-Routed Recall@K (95% CI %)": "38.09 ± 0.85",
+      "Oracle-Refresh Recall@K (95% CI %)": "41.99 ± 0.78",
+      "vs Fixed-Interval": "Dir +0.58 pp (p=0.0009995)"
+    },
+    {
+      "Trigger Budget": "5% (~29.4 steps)",
+      "Refresh Policy": "EMA Excess Entropy Trigger (5%, t->t+1)",
+      "Dir-Routed Recall@K (95% CI %)": "38.07 ± 0.86",
+      "Oracle-Refresh Recall@K (95% CI %)": "41.86 ± 0.79",
+      "vs Fixed-Interval": "Dir +0.55 pp (p=0.0004998) | Ora +0.98 pp"
+    },
+    {
+      "Trigger Budget": "5% (~29.4 steps)",
+      "Refresh Policy": "Every-Step Refresh (100% Upper Bound)",
+      "Dir-Routed Recall@K (95% CI %)": "69.30 ± 0.80",
+      "Oracle-Refresh Recall@K (95% CI %)": "100.00 ± 0.00",
+      "vs Fixed-Interval": "-"
+    },
+    {
+      "Trigger Budget": "10% (~58.8 steps)",
+      "Refresh Policy": "Turn-Prefill Only (0 refreshes)",
+      "Dir-Routed Recall@K (95% CI %)": "31.59 ± 0.97",
+      "Oracle-Refresh Recall@K (95% CI %)": "31.59 ± 0.97",
+      "vs Fixed-Interval": "-"
+    },
+    {
+      "Trigger Budget": "10% (~58.8 steps)",
+      "Refresh Policy": "Random Step Trigger (10%)",
+      "Dir-Routed Recall@K (95% CI %)": "40.86 ± 0.84",
+      "Oracle-Refresh Recall@K (95% CI %)": "46.15 ± 0.75",
+      "vs Fixed-Interval": "-"
+    },
+    {
+      "Trigger Budget": "10% (~58.8 steps)",
+      "Refresh Policy": "Fixed-Interval Trigger (10%)",
+      "Dir-Routed Recall@K (95% CI %)": "42.19 ± 0.84",
+      "Oracle-Refresh Recall@K (95% CI %)": "47.64 ± 0.73",
+      "vs Fixed-Interval": "Baseline"
+    },
+    {
+      "Trigger Budget": "10% (~58.8 steps)",
+      "Refresh Policy": "Raw Entropy H_t Trigger (10%, t->t+1)",
+      "Dir-Routed Recall@K (95% CI %)": "42.36 ± 0.84",
+      "Oracle-Refresh Recall@K (95% CI %)": "48.12 ± 0.74",
+      "vs Fixed-Interval": "Dir +0.17 pp (p=0.1899)"
+    },
+    {
+      "Trigger Budget": "10% (~58.8 steps)",
+      "Refresh Policy": "EMA Excess Entropy Trigger (10%, t->t+1)",
+      "Dir-Routed Recall@K (95% CI %)": "42.32 ± 0.84",
+      "Oracle-Refresh Recall@K (95% CI %)": "48.10 ± 0.76",
+      "vs Fixed-Interval": "Dir +0.13 pp (p=0.3508) | Ora +0.46 pp"
+    },
+    {
+      "Trigger Budget": "10% (~58.8 steps)",
+      "Refresh Policy": "Every-Step Refresh (100% Upper Bound)",
+      "Dir-Routed Recall@K (95% CI %)": "69.30 ± 0.80",
+      "Oracle-Refresh Recall@K (95% CI %)": "100.00 ± 0.00",
+      "vs Fixed-Interval": "-"
+    }
+  ],
+  "details": {
+    "auroc": {
+      "total_traced_steps": 29326,
+      "step_drift_tau03_pos_rate_pct": 99.96,
+      "step_drift_tau05_pos_rate_pct": 81.66,
+      "pooled_auroc_rawH_step_tau03": 0.834,
+      "pooled_auroc_emaZ_step_tau03": 0.631,
+      "pooled_auroc_rawH_step_tau05": 0.5138,
+      "pooled_auroc_emaZ_step_tau05": 0.5478,
+      "pooled_auroc_rawH_stale_tau05": NaN,
+      "sess_ci_rawH_tau03": {
+        "mean": 0.7913529725140642,
+        "ci_lo": 0.6789874163691199,
+        "ci_hi": 0.9037185286590084,
+        "half_width": 0.11236555614494426,
+        "n": 4
+      },
+      "sess_ci_emaZ_tau03": {
+        "mean": 0.6873206060408991,
+        "ci_lo": 0.5935336190306133,
+        "ci_hi": 0.8077805193904788,
+        "half_width": 0.10712345017993274,
+        "n": 4
+      },
+      "sess_ci_rawH_tau05": {
+        "mean": 0.5191385752447109,
+        "ci_lo": 0.4995262447032203,
+        "ci_hi": 0.5381743643616445,
+        "half_width": 0.019324059829212065,
+        "n": 50
+      },
+      "sess_ci_emaZ_tau05": {
+        "mean": 0.5497928918343621,
+        "ci_lo": 0.5384879269319044,
+        "ci_hi": 0.5624932461513935,
+        "half_width": 0.01200265960974456,
+        "n": 50
+      }
+    },
+    "paired_tests": {
+      "budget_5pct": {
+        "rawH_vs_fixed_dir": {
+          "diff": 0.5751556636687574,
+          "p_value": 0.0009995002498750624,
+          "ci_lo": 0.24804292526489938,
+          "ci_hi": 0.898332619581617,
+          "n": 50
+        },
+        "emaZ_vs_fixed_dir": {
+          "diff": 0.5510122316760774,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": 0.27576352838210144,
+          "ci_hi": 0.8362481383503935,
+          "n": 50
+        },
+        "emaZ_vs_fixed_ora": {
+          "diff": 0.9769523792706464,
+          "p_value": 0.0004997501249375312,
+          "ci_lo": 0.6445444409604032,
+          "ci_hi": 1.3090613024641236,
+          "n": 50
+        }
+      },
+      "budget_10pct": {
+        "rawH_vs_fixed_dir": {
+          "diff": 0.16784651017839408,
+          "p_value": 0.18990504747626186,
+          "ci_lo": -0.08824449128091381,
+          "ci_hi": 0.41430109864638454,
+          "n": 50
+        },
+        "emaZ_vs_fixed_dir": {
+          "diff": 0.13045635585480753,
+          "p_value": 0.35082458770614694,
+          "ci_lo": -0.1452909923945332,
+          "ci_hi": 0.39210056820916345,
+          "n": 50
+        },
+        "emaZ_vs_fixed_ora": {
+          "diff": 0.45504406645682194,
+          "p_value": 0.005997001499250375,
+          "ci_lo": 0.13930038999425737,
+          "ci_hi": 0.7492921390546632,
+          "n": 50
+        }
+      }
+    },
+    "gate_g1_verdict": {
+      "best_auroc": 0.834,
+      "best_recall_gain_vs_fixed_pp": 0.98,
+      "criterion_auroc_min": 0.65,
+      "criterion_recall_gain_min_pp": 3.0,
+      "passed": false,
+      "recommended_ch4_plan": "DOWNGRADE -> Use Turn-Wise Recall + Lightweight Fixed-Interval Refresh as Ch4 Main Scheme; present Entropy Trigger as exploratory analysis (Manual Sec 4.0 G1)"
+    }
+  }
+}

@@ -13,10 +13,10 @@ dev_evidence_summary:
   r2_gamma_docvqa_dev200: "gamma=1.0 (82.97%, Recall 58.21%) beats gamma=0.6 (82.79%, Recall 57.34%, p=0.0005) -> FREEZE gamma=1.0 (zero extra hyperparam)"
   r4_horiz_cont: "Disabled (0.0) per R4"
   r5_gqa_mode: "Kept gqa_per_kv_head per R5"
-  exp3_8_exact_t1_docvqa_dev200: "Turn-1 95.65 +- 2.37% vs Full 97.10% (-1.45 pp <= 3 pp criterion), Avg 91.57% (94.86% retention), Recall 70.55%, TPOT 37.3ms (0 overhead) -> KEEP"
-  exp3_9_inv_mrope_dev200: "Beats No-Rot by +14.28 to +16.04 pp Recall (p=0.0005); statistically edges Post-RoPE at P=64 (+0.22 pp Recall, p=0.025) and matches Exact Delta-Pos (<0.15 pp) with unified Pre-RoPE directory"
-  exp3_0a_convbench_32b_judge: "Qwen2.5-32B-Instruct bf16 judge (N=50, 512 tok): Full 5.95 +- 0.56, Ours 5.33 +- 0.60 vs SnapKV 5.34 +- 0.60 (p=0.9655 tied, Turn 3 5.04 > 4.80)"
-  exp3_7_anchors_n500: "RefCOCO-HiRes N=500: 8% 2D Uniform beats 0%+18% on PiB (+4.60 pp, p=0.0038) & IoU@0.5 (+6.80 pp, p=0.00124); ScreenSpot-HiRes N=500: 4% 2D Uniform leads (59.0% vs 56.4%, p=0.203); enables zero-pad dense SDPA -> KEEP uniform_2d"
+  exp3_8_exact_t1_docvqa_dev200: "Primarily effective at larger page size P=16 (+5.6 pp Turn-1, p=0.001); neutral/zero-decode-overhead at P=4 (+0.2 pp, p=0.58; Turn-1 95.65 +- 2.37% vs Full 97.10%, TPOT 37.3ms) -> KEEP"
+  exp3_9_inv_mrope_dev200: "Equivalent to Post-RoPE directory on P=16 and multi-image (+0.22 pp Recall at P=64), providing a unified Pre-RoPE directory; beats No-Rot by +14.28 to +16.04 pp Recall (p=0.0005)"
+  exp3_0a_convbench_32b_judge: "Qwen2.5-32B-Instruct bf16 judge (N=50, 512 tok, legacy P=16): Full 5.95 +- 0.56, Ours 5.33 +- 0.60 vs SnapKV 5.34 +- 0.60 (p=0.9655 tied); superseded on Test by frozen P=4+INT8 config"
+  exp3_7_anchors_n500: "RefCOCO-HiRes N=500: 8% global anchors beat 0%+18% on PiB (+4.60 pp, p=0.0038) & IoU@0.5 (+6.80 pp, p=0.00124), tied with 8% random (p=0.88); uniform_2d kept because random hurts DocVQA and uniform_2d enables zero-pad dense SDPA. Limitation: ScreenSpot-HiRes N=500 anchor configs tied (~73% retention vs Full 77.4%)"
 
 model_defaults:
   short_answer_max_new_tokens: 64

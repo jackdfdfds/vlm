@@ -147,6 +147,7 @@ class MultiTurnSessionRunner:
                 visual_pos_masks=visual_pos_masks,
                 deepstack_visual_embeds=deepstack_embeds,
             )
+            del residual, normed, q_pre, q_post, k_pre, k_post, v, attn_out
         return hidden
 
     @torch.inference_mode()

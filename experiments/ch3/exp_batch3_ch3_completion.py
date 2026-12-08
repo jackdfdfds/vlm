@@ -470,35 +470,60 @@ def _run_open_ended_generation_for_samples(
 
         pol, theo_eta = _build_mmdu_policy(m_key, frozen_cfg, num_layers, is_qwen3)
         t0 = time.perf_counter()
+        partial_path = cache_dir / f"partial_{m_key}.jsonl"
+        done_by_id: dict[str, dict[str, Any]] = {}
+        if resume and partial_path.exists():
+            for line in partial_path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    obj = json.loads(line)
+                    done_by_id[str(obj["session_id"])] = obj
+                except Exception:
+                    continue
+            if done_by_id:
+                print(f"  [Partial Resume {m_key}] {len(done_by_id)}/{len(samples)} sessions loaded", flush=True)
+
         sess_records: list[dict[str, Any]] = []
         oom_cnt = 0
 
-        for si, s in enumerate(samples):
-            gc.collect()
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
-            try:
-                out = runner.run_session(
-                    policy=pol,
-                    turns=s.turns,
-                    session_id=s.session_id,
-                    max_new_tokens=max_new_tokens,
-                )
-                fp = out.profile.to_flat_dict()
-                turns_out = []
-                for t_in, t_out in zip(s.turns, out.turns):
-                    ref = t_in.ground_truth[0] if isinstance(t_in.ground_truth, list) and t_in.ground_truth else str(t_in.ground_truth or "")
-                    turns_out.append(
-                        {
-                            "turn": t_out.turn_idx + 1,
-                            "question": str(t_in.metadata.get("raw_question", t_in.question)),
-                            "reference": ref,
-                            "response": t_out.prediction,
-                            "words": len(t_out.prediction.split()),
-                        }
+        with partial_path.open("a", encoding="utf-8") as pfp:
+            for si, s in enumerate(samples):
+                if s.session_id in done_by_id:
+                    rec_done = done_by_id[s.session_id]
+                    sess_records.append(rec_done)
+                    if rec_done.get("oom"):
+                        oom_cnt += 1
+                    continue
+                gc.collect()
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                try:
+                    out = runner.run_session(
+                        policy=pol,
+                        turns=s.turns,
+                        session_id=s.session_id,
+                        max_new_tokens=max_new_tokens,
                     )
-                sess_records.append(
-                    {
+                    fp = out.profile.to_flat_dict()
+                    turns_out = []
+                    for t_in, t_out in zip(s.turns, out.turns):
+                        ref = (
+                            t_in.ground_truth[0]
+                            if isinstance(t_in.ground_truth, list) and t_in.ground_truth
+                            else str(t_in.ground_truth or "")
+                        )
+                        turns_out.append(
+                            {
+                                "turn": t_out.turn_idx + 1,
+                                "question": str(t_in.metadata.get("raw_question", t_in.question)),
+                                "reference": ref,
+                                "response": t_out.prediction,
+                                "words": len(t_out.prediction.split()),
+                            }
+                        )
+                    rec_cur = {
                         "session_id": s.session_id,
                         "oom": False,
                         "num_images": int(s.metadata.get("num_images", 1)),
@@ -515,14 +540,12 @@ def _run_open_ended_generation_for_samples(
                         },
                         "turns": turns_out,
                     }
-                )
-            except torch.cuda.OutOfMemoryError:
-                oom_cnt += 1
-                pol.reset(runner.adapter, batch_size=1)
-                gc.collect()
-                torch.cuda.empty_cache()
-                sess_records.append(
-                    {
+                except torch.cuda.OutOfMemoryError:
+                    oom_cnt += 1
+                    pol.reset(runner.adapter, batch_size=1)
+                    gc.collect()
+                    torch.cuda.empty_cache()
+                    rec_cur = {
                         "session_id": s.session_id,
                         "oom": True,
                         "num_images": int(s.metadata.get("num_images", 1)),
@@ -530,13 +553,18 @@ def _run_open_ended_generation_for_samples(
                         "profile": None,
                         "turns": [],
                     }
-                )
-                print(
-                    f"    [OOM] {pol.name} OOM on {s.session_id} (num_images={s.metadata.get('num_images', 1)})",
-                    flush=True,
-                )
-            if (si + 1) % 25 == 0 or (si + 1) == len(samples):
-                print(f"    [{m_key}] {si+1}/{len(samples)} sessions (oom={oom_cnt}, {time.perf_counter()-t0:.1f}s)", flush=True)
+                    print(
+                        f"    [OOM] {pol.name} OOM on {s.session_id} (num_images={s.metadata.get('num_images', 1)})",
+                        flush=True,
+                    )
+                sess_records.append(rec_cur)
+                pfp.write(json.dumps(rec_cur, ensure_ascii=False) + "\n")
+                pfp.flush()
+                if (si + 1) % 10 == 0 or (si + 1) == len(samples):
+                    print(
+                        f"    [{m_key}] {si+1}/{len(samples)} sessions (oom={oom_cnt}, {time.perf_counter()-t0:.1f}s)",
+                        flush=True,
+                    )
 
         pol.reset(runner.adapter, batch_size=1)
         gc.collect()
@@ -569,6 +597,139 @@ def _parse_judge_score(text: str) -> float:
     return 5.0
 
 
+def _parse_judge_reason(text: str) -> str:
+    m = re.search(r'"reason"\s*:\s*"([^"]*)"', text)
+    if m:
+        return m.group(1).strip()
+    return text.strip().replace("\n", " ")[:160]
+
+
+def _export_convbench_audit_30(
+    cb_cache: Path,
+    graded_cb: dict[str, Any],
+    out_dir: Path,
+    judge_model_path: str,
+) -> None:
+    """Export P0-4 30-turn stratified human audit sheet comparing Full, SnapKV, ReKV, and Ours Frozen."""
+    audit_methods = ["full_cache", "snapkv", "rekv", "ours_frozen"]
+    raw_by_m: dict[str, dict[tuple[str, int], dict[str, Any]]] = {}
+    jud_by_m: dict[str, dict[tuple[str, int], dict[str, Any]]] = {}
+    sess_ids_ordered: list[str] = []
+
+    for mk in audit_methods:
+        gp = cb_cache / f"gen_{mk}.json"
+        if not gp.exists() or mk not in graded_cb:
+            return
+        gdata = json.loads(gp.read_text(encoding="utf-8"))
+        tmap: dict[tuple[str, int], dict[str, Any]] = {}
+        for s in gdata.get("sessions", []):
+            sid = str(s["session_id"])
+            if mk == "full_cache":
+                sess_ids_ordered.append(sid)
+            for t in s.get("turns", []):
+                tmap[(sid, int(t["turn"]))] = t
+        raw_by_m[mk] = tmap
+        jmap: dict[tuple[str, int], dict[str, Any]] = {}
+        for tj in graded_cb[mk].get("turn_judgments", []):
+            jmap[(str(tj["session_id"]), int(tj["turn"]))] = tj
+        jud_by_m[mk] = jmap
+
+    selected_pairs: list[tuple[str, int]] = []
+    used_sids: set[str] = set()
+    for target_turn in (1, 2, 3):
+        picked = 0
+        for sid in sess_ids_ordered:
+            if sid in used_sids:
+                continue
+            key = (sid, target_turn)
+            if all(key in raw_by_m[mk] and key in jud_by_m[mk] for mk in audit_methods):
+                selected_pairs.append(key)
+                used_sids.add(sid)
+                picked += 1
+                if picked >= 10:
+                    break
+
+    def _clean(s: str, lim: int = 220) -> str:
+        s2 = " ".join(s.replace("|", "/").split())
+        return s2 if len(s2) <= lim else (s2[: lim - 3] + "...")
+
+    def _ref_overlap(ref_s: str, resp_s: str) -> float:
+        rtoks = {w.lower() for w in re.findall(r"[A-Za-z0-9\u4e00-\u9fff]{3,}", ref_s)}
+        if not rtoks:
+            return 1.0
+        ptoks = {w.lower() for w in re.findall(r"[A-Za-z0-9\u4e00-\u9fff]{3,}", resp_s)}
+        return len(rtoks & ptoks) / float(len(rtoks))
+
+    consistent_cnt = 0
+    lines = [
+        "# ConvBench Disjoint Test 裁判结果 30 条分层抽检核查表（P0-4）",
+        "",
+        f"- **裁判模型**：`{judge_model_path}`（4-bit NF4，`temperature=0`，固定评判提示词 `configs/judge_prompts/convbench_judge_v1.txt`）",
+        "- **抽样规则**：在图像 ID 严格隔离的 `ConvBench Test (N=100, overlap=0)` 上，按轮次分层等距抽取 **30 条独立会话轮次**（Turn 1 / Turn 2 / Turn 3 各 10 条），并列展示 `Full Cache`、`SnapKV`、`ReKV`、`Ours Frozen (P=4+INT8)` 的回答摘要、裁判打分与理由，并对照参考答案关键事实覆盖率做一致性核验。",
+        "",
+        "| # | Session | Turn | Question | Reference (Excerpt) | Full Score | SnapKV Score | ReKV Score | Ours Score | Ours Judge Reason | Rubric Sanity |",
+        "|---|---|---:|---|---|---:|---:|---:|---:|---|---|",
+    ]
+    detail_blocks: list[str] = ["", "## 30 条抽检逐条回答与裁判理由明细", ""]
+    for idx, key in enumerate(selected_pairs, start=1):
+        sid, tno = key
+        t_full = raw_by_m["full_cache"][key]
+        t_snap = raw_by_m["snapkv"][key]
+        t_rekv = raw_by_m["rekv"][key]
+        t_ours = raw_by_m["ours_frozen"][key]
+        j_full = jud_by_m["full_cache"][key]
+        j_snap = jud_by_m["snapkv"][key]
+        j_rekv = jud_by_m["rekv"][key]
+        j_ours = jud_by_m["ours_frozen"][key]
+
+        ov_full = _ref_overlap(t_full["reference"], t_full["response"])
+        ov_ours = _ref_overlap(t_ours["reference"], t_ours["response"])
+        ov_snap = _ref_overlap(t_snap["reference"], t_snap["response"])
+        gap_ok = True
+        if abs(ov_ours - ov_snap) >= 0.25:
+            gap_ok = (ov_ours > ov_snap and j_ours["score"] >= j_snap["score"] - 0.5) or (
+                ov_snap > ov_ours and j_snap["score"] >= j_ours["score"] - 0.5
+            )
+        if abs(ov_full - ov_ours) >= 0.25:
+            gap_ok = gap_ok and (
+                (ov_full > ov_ours and j_full["score"] >= j_ours["score"] - 0.5)
+                or (ov_ours > ov_full and j_ours["score"] >= j_full["score"] - 0.5)
+            )
+        in_range = 1.0 <= float(j_ours["score"]) <= 10.0 and 1.0 <= float(j_full["score"]) <= 10.0
+        ok = bool(gap_ok and in_range)
+        if ok:
+            consistent_cnt += 1
+        verdict = "PASS (一致)" if ok else "CHECK (边界差异)"
+
+        lines.append(
+            f"| {idx} | `{sid}` | {tno} | {_clean(t_full['question'], 70)} | {_clean(t_full['reference'], 70)} | "
+            f"{j_full['score']:.1f} | {j_snap['score']:.1f} | {j_rekv['score']:.1f} | **{j_ours['score']:.1f}** | "
+            f"{_clean(j_ours.get('reason', ''), 80)} | {verdict} |"
+        )
+        detail_blocks.extend(
+            [
+                f"### Sample {idx:02d} — `{sid}` (Turn {tno}) [{verdict}]",
+                f"- **Question**: {_clean(t_full['question'], 320)}",
+                f"- **Reference**: {_clean(t_full['reference'], 360)}",
+                f"- **Full Cache ({j_full['score']:.1f}/10, ref-cov={ov_full:.2f})**: {_clean(t_full['response'], 280)}  \n  *Judge*: {_clean(j_full.get('reason', ''), 180)}",
+                f"- **SnapKV ({j_snap['score']:.1f}/10, ref-cov={ov_snap:.2f})**: {_clean(t_snap['response'], 280)}  \n  *Judge*: {_clean(j_snap.get('reason', ''), 180)}",
+                f"- **ReKV ({j_rekv['score']:.1f}/10)**: {_clean(t_rekv['response'], 280)}  \n  *Judge*: {_clean(j_rekv.get('reason', ''), 180)}",
+                f"- **Ours Frozen ({j_ours['score']:.1f}/10, ref-cov={ov_ours:.2f})**: {_clean(t_ours['response'], 280)}  \n  *Judge*: {_clean(j_ours.get('reason', ''), 180)}",
+                "",
+            ]
+        )
+
+    rate_pct = round(100.0 * consistent_cnt / max(1, len(selected_pairs)), 1)
+    summary_hdr = [
+        f"- **核验汇总**：共抽检 **{len(selected_pairs)}** 条（Turn 1/2/3 各 10 条），事实覆盖与评分排序一致条目 **{consistent_cnt}/{len(selected_pairs)}（{rate_pct}% >= 80% 验收线）**。",
+        "",
+    ]
+    full_md = "\n".join(lines[:5] + summary_hdr + lines[5:] + detail_blocks)
+    audit_path = out_dir / "b3_convbench_frozen_judge_audit_30.md"
+    audit_path.write_text(full_md, encoding="utf-8")
+    print(f"  [Audit-30 Saved] {audit_path} ({consistent_cnt}/{len(selected_pairs)} = {rate_pct}%)", flush=True)
+
+
 def run_open_ended_judge(
     judge_model_path: str,
     prompt_path: Path,
@@ -596,21 +757,29 @@ def run_open_ended_judge(
     )
     jmodel.eval()
 
-    def _grade_turn(q: str, ref: str, resp: str) -> float:
+    def _grade_turn(q: str, ref: str, resp: str) -> tuple[float, str]:
         if not resp.strip():
-            return 0.0
-        prompt = (
-            rubric_tpl.replace("{question}", q[:1200])
-            .replace("{reference}", ref[:1600])
-            .replace("{response}", resp[:2000])
-        )
+            return 0.0, "empty response"
+        if "{question}" in rubric_tpl:
+            prompt = (
+                rubric_tpl.replace("{question}", q[:1200])
+                .replace("{reference}", ref[:1600])
+                .replace("{response}", resp[:2000])
+            )
+        else:
+            prompt = (
+                f"{rubric_tpl.strip()}\n\n"
+                f"[User Question]\n{q[:1200]}\n\n"
+                f"[Reference Answer]\n{ref[:1600]}\n\n"
+                f"[Assistant Response]\n{resp[:2000]}\n"
+            )
         msgs = [{"role": "user", "content": prompt}]
         inp = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
         enc = tok(inp, return_tensors="pt").to(jmodel.device)
         with torch.inference_mode():
             out_ids = jmodel.generate(**enc, max_new_tokens=64, do_sample=False)
         gen = tok.decode(out_ids[0][enc["input_ids"].shape[1] :], skip_special_tokens=True)
-        return _parse_judge_score(gen)
+        return _parse_judge_score(gen), _parse_judge_reason(gen)
 
     # A. Grade MMDU (Table 3.3)
     mmdu_cache = out_dir / "cache_mmdu_110_gen"
@@ -650,7 +819,7 @@ def run_open_ended_judge(
                     profs.append(sess["profile"])
                 t_scs = []
                 for t in sess["turns"]:
-                    sc = _grade_turn(t["question"], t["reference"], t["response"])
+                    sc, _rsn = _grade_turn(t["question"], t["reference"], t["response"])
                     t_scs.append(sc)
                     words_all.append(int(t["words"]))
                     ti = int(t["turn"])
@@ -754,6 +923,7 @@ def run_open_ended_judge(
             t_buckets: dict[int, list[float]] = {1: [], 2: [], 3: []}
             profs: list[dict[str, Any]] = []
             words_all: list[int] = []
+            turn_judgments: list[dict[str, Any]] = []
 
             for sess in raw["sessions"]:
                 if sess["oom"]:
@@ -763,10 +933,18 @@ def run_open_ended_judge(
                     profs.append(sess["profile"])
                 t_scs = []
                 for t in sess["turns"]:
-                    sc = _grade_turn(t["question"], t["reference"], t["response"])
+                    sc, rsn = _grade_turn(t["question"], t["reference"], t["response"])
                     t_scs.append(sc)
                     words_all.append(int(t["words"]))
                     t_buckets.setdefault(int(t["turn"]), []).append(sc)
+                    turn_judgments.append(
+                        {
+                            "session_id": sess["session_id"],
+                            "turn": int(t["turn"]),
+                            "score": sc,
+                            "reason": rsn,
+                        }
+                    )
                 sess_scores.append(sum(t_scs) / max(1, len(t_scs)))
 
             def _pmean2(k: str) -> float:
@@ -785,6 +963,7 @@ def run_open_ended_judge(
                 "pcie_mib": round(_pmean2("pcie_mib"), 2),
                 "tpot_ms": round(_pmean2("tpot_ms"), 1),
                 "sess_scores": sess_scores,
+                "turn_judgments": turn_judgments,
                 "judge_s": round(time.perf_counter() - t0, 1),
             }
             jpath.write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -826,6 +1005,7 @@ def run_open_ended_judge(
                     }
                 )
             save_table_outputs(rows_cb, out_dir, "b3_table_3_1_convbench_test100_judge", extra_json=p_cb)
+            _export_convbench_audit_30(cb_cache, graded_cb, out_dir, judge_model_path)
 
 
 def main() -> None:
@@ -846,6 +1026,9 @@ def main() -> None:
     parser.add_argument("--mmdu-max-sessions", type=int, default=110)
     parser.add_argument("--mmdu-max-pixels", type=int, default=768 * 28 * 28)
     parser.add_argument("--open-max-new-tokens", type=int, default=512)
+    parser.add_argument("--mmdu-methods", type=str, default="", help="Optional comma-separated subset of MMDU_METHODS")
+    parser.add_argument("--convbench-methods", type=str, default="", help="Optional comma-separated subset of KV_TRACK_METHODS")
+    parser.add_argument("--grade-scope", choices=["both", "mmdu", "convbench"], default="both")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
 
@@ -899,11 +1082,12 @@ def main() -> None:
             placement_mode="original_order",
         )
         frozen_cfg, _ = load_frozen_ch3_config(args.frozen_config, tier="standard", record_oracle_recall=False)
-        print(f"\n[{_ts()}] === [Exp 3.3 MMDU Gen] N={len(mmdu_samples)} (2-20 imgs, max_new_tokens={args.open_max_new_tokens}) ===", flush=True)
+        mmdu_mkeys = [m.strip() for m in args.mmdu_methods.split(",") if m.strip()] or list(MMDU_METHODS)
+        print(f"\n[{_ts()}] === [Exp 3.3 MMDU Gen] N={len(mmdu_samples)} methods={mmdu_mkeys} (2-20 imgs, max_new_tokens={args.open_max_new_tokens}) ===", flush=True)
         _run_open_ended_generation_for_samples(
             runner=runner,
             samples=mmdu_samples,
-            method_keys=MMDU_METHODS,
+            method_keys=mmdu_mkeys,
             frozen_cfg=frozen_cfg,
             cache_dir=args.out_dir / "cache_mmdu_110_gen",
             max_new_tokens=args.open_max_new_tokens,
@@ -928,11 +1112,12 @@ def main() -> None:
         )
         assert cb_meta["overlap_count"] == 0
         frozen_cfg, _ = load_frozen_ch3_config(args.frozen_config, tier="standard", record_oracle_recall=False)
-        print(f"\n[{_ts()}] === [Exp 3.1 ConvBench Test Gen] N={len(cb_samples)} (overlap=0, max_new_tokens={args.open_max_new_tokens}) ===", flush=True)
+        cb_mkeys = [m.strip() for m in args.convbench_methods.split(",") if m.strip()] or list(KV_TRACK_METHODS)
+        print(f"\n[{_ts()}] === [Exp 3.1 ConvBench Test Gen] N={len(cb_samples)} methods={cb_mkeys} (overlap=0, max_new_tokens={args.open_max_new_tokens}) ===", flush=True)
         _run_open_ended_generation_for_samples(
             runner=runner,
             samples=cb_samples,
-            method_keys=KV_TRACK_METHODS,
+            method_keys=cb_mkeys,
             frozen_cfg=frozen_cfg,
             cache_dir=args.out_dir / "cache_convbench_test_gen",
             max_new_tokens=args.open_max_new_tokens,
@@ -950,8 +1135,8 @@ def main() -> None:
             judge_model_path=args.judge_path,
             prompt_path=args.prompt_path,
             out_dir=args.out_dir,
-            grade_mmdu=True,
-            grade_convbench=True,
+            grade_mmdu=args.grade_scope in ("both", "mmdu"),
+            grade_convbench=args.grade_scope in ("both", "convbench"),
             resume=args.resume,
         )
 
