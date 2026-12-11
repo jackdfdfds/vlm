@@ -1,0 +1,163 @@
+{
+  "table": [
+    {
+      "Method": "Full Cache",
+      "N": 100,
+      "Avg Words": 175.0,
+      "Turn 1 (/10)": 6.8,
+      "Turn 2 (/10)": 6.39,
+      "Turn 3 (/10)": 5.67,
+      "Avg Score (95% CI /10)": "6.29 ± 0.37",
+      "Retention (%)": 100.0,
+      "Meas eta (%)": 100.0,
+      "PCIe (MiB)": 0.0,
+      "TPOT (ms)": 59.4,
+      "Ours vs Row": "-"
+    },
+    {
+      "Method": "SnapKV (NeurIPS'24)",
+      "N": 100,
+      "Avg Words": 173.7,
+      "Turn 1 (/10)": 6.61,
+      "Turn 2 (/10)": 6.18,
+      "Turn 3 (/10)": 5.59,
+      "Avg Score (95% CI /10)": "6.13 ± 0.36",
+      "Retention (%)": 97.45,
+      "Meas eta (%)": 24.83,
+      "PCIe (MiB)": 0.0,
+      "TPOT (ms)": 59.3,
+      "Ours vs Row": "-0.12 (p=0.2144)"
+    },
+    {
+      "Method": "VL-Cache (ICLR'25)",
+      "N": 100,
+      "Avg Words": 170.7,
+      "Turn 1 (/10)": 6.54,
+      "Turn 2 (/10)": 5.93,
+      "Turn 3 (/10)": 5.71,
+      "Avg Score (95% CI /10)": "6.06 ± 0.35",
+      "Retention (%)": 96.39,
+      "Meas eta (%)": 24.84,
+      "PCIe (MiB)": 0.0,
+      "TPOT (ms)": 59.3,
+      "Ours vs Row": "-0.06 (p=0.5782)"
+    },
+    {
+      "Method": "SnapKV + MixKV (ICLR'26)",
+      "N": 100,
+      "Avg Words": 176.3,
+      "Turn 1 (/10)": 6.38,
+      "Turn 2 (/10)": 6.17,
+      "Turn 3 (/10)": 5.57,
+      "Avg Score (95% CI /10)": "6.04 ± 0.38",
+      "Retention (%)": 96.08,
+      "Meas eta (%)": 24.83,
+      "PCIe (MiB)": 0.0,
+      "TPOT (ms)": 59.3,
+      "Ours vs Row": "-0.04 (p=0.7461)"
+    },
+    {
+      "Method": "Quest-Visual (ICML'24, Offload; Native=106.25%)",
+      "N": 100,
+      "Avg Words": 176.4,
+      "Turn 1 (/10)": 6.56,
+      "Turn 2 (/10)": 5.88,
+      "Turn 3 (/10)": 5.42,
+      "Avg Score (95% CI /10)": "5.95 ± 0.40",
+      "Retention (%)": 94.7,
+      "Meas eta (%)": 24.8,
+      "PCIe (MiB)": 18.99,
+      "TPOT (ms)": 59.3,
+      "Ours vs Row": "+0.05 (p=0.6662)"
+    },
+    {
+      "Method": "ArkVale-Visual (NeurIPS'24)",
+      "N": 100,
+      "Avg Words": 176.4,
+      "Turn 1 (/10)": 6.68,
+      "Turn 2 (/10)": 6.2,
+      "Turn 3 (/10)": 5.4,
+      "Avg Score (95% CI /10)": "6.09 ± 0.37",
+      "Retention (%)": 96.92,
+      "Meas eta (%)": 24.77,
+      "PCIe (MiB)": 591.47,
+      "TPOT (ms)": 128.9,
+      "Ours vs Row": "-0.09 (p=0.4468)"
+    },
+    {
+      "Method": "ReKV (ICLR'25, Mean-Key)",
+      "N": 100,
+      "Avg Words": 179.8,
+      "Turn 1 (/10)": 6.18,
+      "Turn 2 (/10)": 6.0,
+      "Turn 3 (/10)": 5.42,
+      "Avg Score (95% CI /10)": "5.87 ± 0.40",
+      "Retention (%)": 93.32,
+      "Meas eta (%)": 25.63,
+      "PCIe (MiB)": 30.61,
+      "TPOT (ms)": 59.4,
+      "Ours vs Row": "+0.14 (p=0.2479)"
+    },
+    {
+      "Method": "Ours Frozen (P=4+INT8, standard)",
+      "N": 100,
+      "Avg Words": 176.4,
+      "Turn 1 (/10)": 6.29,
+      "Turn 2 (/10)": 6.07,
+      "Turn 3 (/10)": 5.65,
+      "Avg Score (95% CI /10)": "6.00 ± 0.39",
+      "Retention (%)": 95.49,
+      "Meas eta (%)": 24.82,
+      "PCIe (MiB)": 9.55,
+      "TPOT (ms)": 59.3,
+      "Ours vs Row": "-"
+    }
+  ],
+  "details": {
+    "judge_model": "/root/models/Qwen2.5-14B-Instruct",
+    "paired_vs_ours": {
+      "snapkv": {
+        "diff": -0.12333333333333335,
+        "p_value": 0.2143928035982009,
+        "ci_lo": -0.3267500000000002,
+        "ci_hi": 0.07333333333333326,
+        "n": 100
+      },
+      "vl_cache": {
+        "diff": -0.0566666666666667,
+        "p_value": 0.5782108945527237,
+        "ci_lo": -0.26,
+        "ci_hi": 0.1434166666666662,
+        "n": 100
+      },
+      "snapkv_mixkv": {
+        "diff": -0.036666666666666715,
+        "p_value": 0.7461269365317341,
+        "ci_lo": -0.26333333333333336,
+        "ci_hi": 0.17999999999999994,
+        "n": 100
+      },
+      "quest_visual": {
+        "diff": 0.05000000000000004,
+        "p_value": 0.6661669165417291,
+        "ci_lo": -0.16666666666666663,
+        "ci_hi": 0.27,
+        "n": 100
+      },
+      "arkvale_visual": {
+        "diff": -0.08999999999999998,
+        "p_value": 0.44677661169415295,
+        "ci_lo": -0.30999999999999994,
+        "ci_hi": 0.12674999999999964,
+        "n": 100
+      },
+      "rekv": {
+        "diff": 0.1366666666666666,
+        "p_value": 0.2478760619690155,
+        "ci_lo": -0.0933333333333334,
+        "ci_hi": 0.36333333333333334,
+        "n": 100
+      }
+    }
+  }
+}
