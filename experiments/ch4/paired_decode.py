@@ -1,0 +1,255 @@
+"""Paired quality comparisons. CUDA graphs accelerate decoding, not a timing benchmark.
+
+Keep identical prefill, sampled quantiles and text budgets across strategies. The
+Snap and ReKV lanes are attention-mask adaptations of the corresponding scoring
+rules, not physical compression. All per-lane costs count logical page changes.
+"""
+import argparse
+import hashlib
+import io
+import json
+import math
+from pathlib import Path
+import time
+
+import torch
+import torch.nn.functional as nnf
+from PIL import Image
+
+from experiments.ch4.probe import (
+    MultiTurnSessionRunner, load_frozen_ch3_config, load_isolated_charxiv_split,
+    load_qwen_vl_backbone, probe, score_pages_with_bounds,
+)
+
+
+def limited(old, scores, shared):
+    """Pair lowest residents with best non-residents, cap positive swaps.
+
+    The shared policy receives the same number of exchanges as the per-head
+    policy would use at this step, conditional on *its own* history.
+    """
+    k = old.size(-1)
+    m = max(1, k // 2)
+    v, rank = scores.gather(-1, old).sort(dim=-1)
+    gain, new = scores.scatter(-1, old, -torch.inf).topk(k)
+    gain = gain - v
+    fixed = (gain > 0) & (torch.arange(k, device=old.device) < m)
+    if shared:
+        order = gain.flatten().argsort(descending=True, stable=True)
+        take = torch.arange(order.numel(), device=old.device) < fixed.sum()
+        chosen = torch.zeros_like(take).scatter(0, order, take).view_as(gain)
+    else:
+        chosen = fixed
+    return torch.where(chosen, new, old.gather(-1, rank))
+
+
+class Decoder:
+    def __init__(self, labels, graph=True):
+        self.labels = labels
+        self.graph = graph
+        self.static = {}
+
+    def observe(self, i, q, keys, start, end, scale):
+        """Adapt windowed SnapKV and mean-key coarse retrieval to the common prompt."""
+        h, dim = keys.size(1), keys.size(-1)
+        vis = keys[0, :, start:end].float()
+        length = end-start
+        gqa = q.size(1)//h
+        self.start, self.end = start, end
+        if "Snap" in self.labels:
+            win = min(16, q.size(2))
+            query = q[0, :, -win:].float().reshape(h, gqa*win, dim)
+            dot = torch.bmm(query, keys[0].float().transpose(-2, -1)).view(h, gqa, win, -1)
+            pos = torch.arange(keys.size(2), device=q.device)
+            future = pos[None, :] > pos[-win:, None]
+            val = (dot * scale).masked_fill(future, -torch.inf).softmax(-1)
+            imp = val[..., start:end].mean((1, 2))
+            pooled = nnf.avg_pool1d(imp, 5, 1, 2)
+            self.static[i, "Snap"] = pooled.topk(round(length * .2759)).indices + start
+        if "ReKV" in self.labels:
+            size = math.ceil(length/4)
+            blocks = torch.stack([b.mean(1).flatten() for b in vis.split(size, 1)])
+            mean_q = q[0].float().reshape(h, -1, dim).mean(1).flatten()
+            best = nnf.cosine_similarity(blocks, mean_q[None, :]).argmax()
+            ids = torch.arange(size, device=q.device) + size * best + start
+            self.static[i, "ReKV"] = ids.clamp_max(end-1).expand(h, -1)
+
+    def generate(self, runner, shelf, keys, values, origin, indices, active, logits,
+                 seed, limit, result):
+        a, cfg = runner.adapter, shelf.config
+        b, h, d = len(self.labels), shelf.num_kv_heads, shelf.head_dim
+        g, k = shelf.num_q_heads // h, result["k"]
+        device = a.device
+        prefix = keys[0].size(2)
+        cap = prefix + limit
+        # In-place appends avoid retaining an entire reallocated history at every step.
+        for cache in (keys, values):
+            for i, x in enumerate(cache):
+                storage = x.new_zeros((b, h, cap, d))
+                storage[:, :, :prefix].copy_(x)
+                cache[i] = storage
+        offsets = torch.arange(cap, device=device)
+        sink = torch.ones(cap, device=device, dtype=torch.bool)
+        sink[indices] = False
+        page_idx = indices.view(-1, 4)
+        modes = {"T":0, "E":1, "P10":10, "P20":20, "P40":40,
+                 "Fixed":20, "Shared":20, "Bonus":20}
+        periods = torch.tensor([modes.get(p, 0) for p in self.labels], device=device)
+        shallow = shelf.shallow_layers
+        initial = [x[:1].expand(b, -1, -1).clone() for x in active.values()]
+        live = [x.clone() for x in initial]
+        text_step = torch.ones(1, dtype=torch.long, device=device)
+        input_id = torch.zeros((b, 1), dtype=torch.long, device=device)
+        additions = torch.zeros(b, dtype=torch.long, device=device)
+        static_masks = []
+        special = [j for j, name in enumerate(self.labels) if name in ("Snap", "ReKV")]
+        full = [j for j, name in enumerate(self.labels) if name == "F"]
+        for i in range(len(keys)):
+            mask = torch.ones((b, h, self.end-self.start), device=device, dtype=torch.bool)
+            for j in special:
+                mask[j].fill_(False)
+                mask[j].scatter_(1, self.static[i, self.labels[j]]-self.start, True)
+            static_masks.append(mask)
+
+        def step():
+            x = a.vl_model.get_input_embeddings()(input_id)
+            pos = (origin + text_step-1).view(1, 1, 1).expand(3, b, 1)
+            cos, sin = a.rotary_emb(x, pos)
+            slot = text_step + prefix-1
+            valid = offsets <= slot
+            due = ((text_step % periods.clamp_min(1)) == 0) & (periods > 0)
+            additions.zero_()
+            for i, layer in enumerate(a.lm.layers):
+                pre, q, _, key, val = a.project_qkv(i, layer.input_layernorm(x), cos, sin)
+                keys[i].index_copy_(2, slot, key)
+                values[i].index_copy_(2, slot, val)
+                if i in shelf.entry_to_group_idx:
+                    group = shelf.entry_to_group_idx[i]
+                    directory = shelf.directories[group]
+                    dots = torch.einsum("bhgd,bhkd->bhgk", q.float().view(b,h,g,d),
+                                        keys[i].float()) * float(layer.self_attn.scaling)
+                    resident = dots.masked_fill(~(valid & sink), -torch.inf).logsumexp(-1, keepdim=True)
+                    scores = score_pages_with_bounds(
+                        q, pre, directory.get_m_pre(a.dtype), directory.get_M_pre(a.dtype),
+                        directory.cos_bar, directory.sin_bar, scorer_mode=cfg.scorer_mode,
+                        bound_mode=cfg.bound_mode, normalize_per_query_softmax=True,
+                        sink_lse=resident, ellipsoid_beta=cfg.ellipsoid_beta,
+                    ).reshape(b, h, g, -1).mean(2)
+                    prev = live[group]
+                    new = scores.topk(k).indices
+                    for j, name in enumerate(self.labels):
+                        if name in ("Fixed","Shared"):
+                            new[j].copy_(limited(prev[j], scores[j], name=="Shared"))
+                        elif name == "Bonus":
+                            bias = torch.zeros_like(scores[j]).scatter_(-1, prev[j], .0001)
+                            new[j].copy_((scores[j]+bias).topk(k).indices)
+                    diff = ~(new.unsqueeze(-1) == prev.unsqueeze(-2)).any(-1)
+                    additions.add_(diff.sum((1,2)) * due)
+                    prev.copy_(torch.where(due[:,None,None], new, prev))
+                    base = sink.expand(b,h,-1).clone()
+                    base.scatter_(2, page_idx[prev].flatten(2), True)
+                    for j in full:
+                        base[j].fill_(True)
+                mask = valid.expand(b,h,-1).clone() if i < shallow else (valid & base)
+                for j in special:
+                    mask[j,:,self.start:self.end].copy_(static_masks[i][j])
+                out = nnf.scaled_dot_product_attention(
+                    q, keys[i], values[i], attn_mask=mask.repeat_interleave(g,1).unsqueeze(2),
+                    enable_gqa=True, scale=float(layer.self_attn.scaling))
+                x = a.finish_decoder_layer(i, x, out.transpose(1,2).reshape(b,1,-1))
+            return a.compute_logits(x)[:, -1].float().topk(20)
+
+
+        if self.graph:
+            stream = torch.cuda.Stream()
+            stream.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(stream):
+                for _ in range(3):
+                    warm = step()
+            torch.cuda.current_stream().wait_stream(stream)
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph, stream=stream):
+                captured = step()
+            graph.replay()
+            torch.testing.assert_close(warm.values, captured.values, atol=.01, rtol=.001)
+            for p, old in zip(live, initial):
+                p.copy_(old)
+        rng = torch.Generator(device=device).manual_seed(seed)
+        done = [False]*b
+        seqs = [[] for _ in range(b)]
+        change_counts = [0]*b
+        top, vocab = logits.expand(b,-1).topk(20)
+        for t in range(1, limit+1):
+            p = (top/.6).softmax(-1)
+            p.masked_fill_(p.cumsum(-1)-p > .95, 0)
+            u = torch.rand((), device=device, generator=rng)
+            ranks = (p.cumsum(-1) < u*p.sum(-1,keepdim=True)).sum(-1,keepdim=True)
+            input_id.copy_(vocab.gather(1, ranks.clamp_max(19)))
+            for j, (token, count) in enumerate(torch.stack((input_id[:,0], additions), 1).tolist()):
+                if not done[j]:
+                    seqs[j].append(token)
+                    if t > 1:
+                        change_counts[j] += count
+                    done[j] = token in a.meta.eos_token_ids
+            if all(done) or t==limit:
+                break
+            text_step.fill_(t)
+            if self.graph:
+                graph.replay()
+                top, vocab = captured
+            else:
+                top, vocab = step()
+        result["results"] = {name: dict(tokens=seq, eos=flag, added=count,
+            text=runner.tokenizer.decode(seq[:-1] if flag else seq, skip_special_tokens=False))
+            for name,seq,flag,count in zip(self.labels,seqs,done,change_counts)}
+        return result
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--data", type=Path, default=Path("/content/val.parquet"))
+    p.add_argument("--model", default="/content/Qwen3-VL-4B-Thinking")
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--count", type=int, required=True)
+    p.add_argument("--start", type=int, default=0)
+    p.add_argument("--limit", type=int, default=4096)
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--seed-mode", choices=("legacy","hashed"), default="legacy",
+                   help="legacy reproduces Dev-8. Use hashed for multi-seed studies.")
+    p.add_argument("--split", choices=("dev","test"), default="dev")
+    p.add_argument("--eager",action="store_true")
+    labels = ["F","T","E","P10","P20","P40","Fixed","Shared","Bonus","Snap","ReKV"]
+    p.add_argument("--labels", nargs="+", choices=labels, default=labels)
+    args = p.parse_args()
+    if args.count <= 0 or args.start < 0 or args.limit < 1 or len(set(args.labels)) != len(args.labels):
+        p.error("Bad count, start, limit or duplicate label")
+    records, meta = load_isolated_charxiv_split(args.data, split=args.split, max_sessions=args.start+args.count)
+    if len(records) != args.start+args.count:
+        p.error("Split too small")
+    print(meta)
+    args.out.mkdir(parents=True, exist_ok=False)
+    model, processor = load_qwen_vl_backbone(args.model,"cuda","bfloat16",256*28**2,1024*28**2)
+    runner = MultiTurnSessionRunner(model, processor)
+    cfg, _ = load_frozen_ch3_config(Path("configs/frozen_ch3.yaml"),tier="standard")
+    for i in range(args.start,len(records)):
+        record = records[i].copy()
+        raw = record.pop("image_bytes")
+        start = time.perf_counter()
+        torch.cuda.reset_peak_memory_stats()
+        decoder = Decoder(args.labels, not args.eager)
+        key = f"{args.seed}:{record['image_id']}:{record['row_idx']}:2"
+        seed = (args.seed+i if args.seed_mode=="legacy" else
+                int.from_bytes(hashlib.sha256(key.encode()).digest()[:8],"big") >> 1)
+        result = probe(runner,cfg,Image.open(io.BytesIO(raw)).convert("RGB"),record["question"],
+                       seed,args.limit,decoder=decoder)
+        result.update(record, seed=seed, base_seed=args.seed, seed_mode=args.seed_mode,
+                      limit=args.limit, image_sha256=hashlib.sha256(raw).hexdigest(),
+                      gpu=torch.cuda.get_device_name(), split=args.split,
+                      peak_bytes=torch.cuda.max_memory_allocated(), elapsed_s=time.perf_counter()-start)
+        (args.out/f"{i}.json").write_text(json.dumps(result),encoding="utf-8")
+        print(i, round(result["elapsed_s"],1), [len(v["tokens"]) for v in result["results"].values()],
+              flush=True)
+
+
+if __name__=="__main__":
+    main()

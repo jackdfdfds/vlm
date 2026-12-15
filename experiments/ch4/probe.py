@@ -22,7 +22,7 @@ LABELS = ("F", "T", "E", "P10", "P20", "P40")
 
 
 @torch.inference_mode()
-def probe(runner, frozen_cfg, image_pil, question, seed, limit):
+def probe(runner, frozen_cfg, image_pil, question, seed, limit, *, decoder=None):
     adapter = runner.adapter
     device = adapter.device
     dtype = adapter.dtype
@@ -119,6 +119,8 @@ def probe(runner, frozen_cfg, image_pil, question, seed, limit):
             keys = full_k[i] = torch.cat((full_k[i].expand(b, -1, -1, -1), key), 2)
             values = full_v[i] = torch.cat((full_v[i].expand(b, -1, -1, -1), val), 2)
             scale = float(layer.self_attn.scaling)
+            if decoder is not None and step == 0:
+                decoder.observe(i, q, keys, s_vis, e_vis, scale)
             if step is not None and i in entry_layers:
                 group = shelf.entry_to_group_idx[i]
                 directory = shelf.directories[group]
@@ -176,6 +178,12 @@ def probe(runner, frozen_cfg, image_pil, question, seed, limit):
               "\nEnd with 'Final Answer: <short answer>' without explanation after it." + suffix)
     second = torch.cat((reply, encode(prompt)), 1)
     logits = forward(second, 0).expand(batch, -1)
+    if decoder is not None:
+        return decoder.generate(
+            runner, shelf, full_k, full_v, pos_tracker.next_pos, indices, active,
+            logits[:1], seed, limit, dict(history=first_ids[0].tolist() + second[0].tolist(),
+                                         layout=runner.tokenizer.decode(reply[0]),
+                                         k=k_routed, visual=n_vis))
     rng = torch.Generator(device=device).manual_seed(seed)
     sequences = [[] for _ in PERIODS]
     for t in range(1, limit + 1):
@@ -210,6 +218,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--count", type=int, default=8)
     parser.add_argument("--limit", type=int, default=2048)
+    parser.add_argument("--extend-from", type=Path, help="Re-run charts with truncated lanes, check identical prefixes")
     args = parser.parse_args()
     if not 1 <= args.count <= 200 or args.limit < 1:
         parser.error("Expected 1 to 200 Dev images and a positive generation limit")
@@ -222,8 +231,29 @@ def main():
                                        record_oracle_recall=False)
     for i, rec in enumerate(records):
         raw = rec.pop("image_bytes")
-        result, arrays = probe(runner, config, Image.open(io.BytesIO(raw)).convert("RGB"),
-                               rec["question"], 42+i, args.limit)
+        before = None
+        if args.extend_from:
+            before = json.loads((args.extend_from / f"{i}.json").read_text(encoding="utf-8"))
+            if (before["limit"] >= args.limit or before["image_sha256"] != hashlib.sha256(raw).hexdigest()
+                    or before["seed"] != 42 + i or set(before["results"]) != set(LABELS)
+                    or any(before[key] != rec[key] for key in ("question", "row_idx", "answer", "image_id"))):
+                raise ValueError(f"Invalid source at chart {i}")
+        reuse = before is not None and all(v["eos"] for v in before["results"].values())
+        if reuse:
+            result = before.copy()
+            with np.load(args.extend_from / f"{i}.npz") as f:
+                arrays = dict(f)
+        else:
+            torch.cuda.reset_peak_memory_stats()
+            result, arrays = probe(runner, config, Image.open(io.BytesIO(raw)).convert("RGB"),
+                                   rec["question"], 42+i, args.limit)
+            result["peak_allocated_bytes"] = torch.cuda.max_memory_allocated()
+        if before:
+            same = {label: v["tokens"] == result["results"][label]["tokens"][:len(v["tokens"])]
+                    for label,v in before["results"].items()}
+            result["extension"] = dict(reused=reuse, old_limit=before["limit"], matching_prefix=same)
+            if before["history"] != result["history"] or not all(same.values()):
+                raise ValueError(f"Nonidentical rerun at chart {i}: {same}")
         result.update(rec, seed=42+i, limit=args.limit, image_sha256=hashlib.sha256(raw).hexdigest())
         np.savez_compressed(args.out / f"{i}.npz", **arrays)
         (args.out / f"{i}.json").write_text(json.dumps(result), encoding="utf-8")
