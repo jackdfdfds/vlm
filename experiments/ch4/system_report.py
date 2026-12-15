@@ -156,13 +156,16 @@ def aggregate(rows, batches, images, methods, repeats):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("input",type=Path)
+    p.add_argument("--additional", type=Path, nargs="+", default=[],
+                   help="Disjoint batch shards with the same timing configuration")
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--batches",nargs="+",type=int,default=[1,4,8,16])
     p.add_argument("--images",nargs="+",type=int,default=[1,4])
     p.add_argument("--repeats",type=int,default=5)
     p.add_argument("--methods",nargs="+",default=["F","T","E","D20","A20"])
     a=p.parse_args()
-    rows = [json.loads(line) for line in a.input.read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(line) for file in [a.input] + a.additional
+            for line in file.read_text(encoding="utf-8").splitlines()]
     report = aggregate(rows, a.batches, a.images, a.methods, a.repeats)
     a.out.write_text(json.dumps(report,indent=2, allow_nan=False)+"\n",encoding="utf-8")
     with a.out.with_suffix(".csv").open("w",encoding="utf-8-sig",newline="") as f:

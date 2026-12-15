@@ -2,8 +2,10 @@
 
 python -m experiments.ch4.plot_diagnostics --dense dense.json --groups groups.json \
     --transport transport.json --out outputs/ch4_probe/figures
+python -m experiments.ch4.plot_diagnostics --long-one long1.json --long-four long4.json \
+    --out outputs/ch4_probe/figures
 
-Pass any subset of the three JSON inputs for partial updates. Uses matplotlib
+The two long system reports must be supplied together. Uses matplotlib
 and NumPy only. All annotations are computed from the input data.
 """
 import argparse
@@ -221,17 +223,154 @@ def transport_figure(data):
     return fig
 
 
+BATCHES = (1, 4, 8, 16)
+CURVES = {
+    "F": ("完整缓存", MUTED, "o", "-"),
+    "T": ("仅轮首", BLUE, "s", "--"),
+    "E": ("每步刷新", ORANGE, "^", "-"),
+    "D20": ("同步差集", "#7851A1", "D", "--"),
+    "A20": ("异步差集", TEAL, "v", "-"),
+}
+
+
+def system_data(report, images, steps):
+    """Validate each scenario. Missing cells and failed trials remain missing."""
+    cfg = report["configuration"]
+    if not cfg.get("gpu") or cfg["steps"] != steps or cfg["mode"] != "full_greedy_fixed_replay":
+        raise ValueError(f"Expected a GPU Full greedy replay for {images} image(s), {steps} steps")
+    cells, pairs = {}, {}
+    for row in report["cells"]:
+        method, batch = row["method"], row["batch"]
+        if row["images"] != images or batch not in BATCHES or method not in CURVES:
+            raise ValueError("Unexpected image count, method, or batch size in long replay")
+        if (batch, method) in cells:
+            raise ValueError("Duplicate long replay cell")
+        n, speed = row["successes"], row["decode_tok_s"]
+        if n < 0 or (n == 0 and speed is not None):
+            raise ValueError("Inconsistent successful trial count")
+        if n:
+            if speed is None or not np.isfinite(speed) or speed <= 0:
+                raise ValueError("Invalid successful trial throughput")
+            if row["refresh_steps_per_trial"] + row["nonrefresh_steps_per_trial"] != steps:
+                raise ValueError("Inconsistent recorded decode length")
+        cells[batch, method] = row
+    if not cells:
+        raise ValueError("Empty long replay")
+    for row in report["comparisons"]:
+        batch = row["batch"]
+        if row["images"] != images or batch not in BATCHES:
+            raise ValueError("Paired row outside requested scenario")
+        if (row["left"], row["right"]) != ("A20", "E"):
+            continue
+        n = row["n"]
+        available = min(cells.get((batch, m), {}).get("successes", 0) for m in ("A20", "E"))
+        if batch in pairs or not 0 <= n <= available:
+            raise ValueError("Duplicate or unpaired A20/E result")
+        for key in ("end_to_end_ratio", "accounted_ratio"):
+            value = row[key]
+            if value is not None and (not n or not np.isfinite(value) or value < 0):
+                raise ValueError("Invalid paired ratio")
+        pairs[batch] = row
+    return cells, pairs
+
+
+def speed_panel(fig, left, cells, title, high):
+    ax = panel(fig, [left, .637, .392, .181], title)
+    x = slots(ax, [f"BS {b}" for b in BATCHES])
+    ax.set_ylim(0, high * 1.12 if high else 1)
+    # Slight horizontal dodge within each batch keeps nearly identical speeds
+    # legible. The aligned table below also reports the unshifted medians.
+    for col in x:
+        ax.axvspan(col-.205, col+.205, color="#F2F6F7", zorder=-1)
+    for i, (method, (label, color, marker, linestyle)) in enumerate(CURVES.items()):
+        values = []
+        y = -.25 - .133*i
+        ax.text(-.33, y, method, ha="right", va="center", transform=ax.get_xaxis_transform(),
+                color=color, weight="bold", fontsize=9.5)
+        for j, batch in enumerate(BATCHES):
+            value = cells.get((batch, method), {}).get("decode_tok_s")
+            values.append(np.nan if value is None else value)
+            ax.text(j, y, "—" if value is None else f"{value:.2f}", ha="center", va="center",
+                    transform=ax.get_xaxis_transform(), color=color, fontsize=9.5)
+        ax.plot(x + (i-2)*.086, values, color=color, linestyle=linestyle, lw=1.5,
+                marker=marker, markersize=6.5, markeredgecolor="white", markeredgewidth=.75,
+                label=f"{method}  {label}")
+    return ax
+
+
+def ratio_panel(fig, left, title, pairs, metric, reference):
+    ax = panel(fig, [left, .147, .392, .193], title)
+    x = slots(ax, [f"BS {b}" for b in BATCHES])
+    multiplier = 100 if metric == "accounted_ratio" else 1
+    limit = reference
+    ax.axhline(reference, color=MUTED, linestyle=(0, (4, 3)), lw=1.2, zorder=1)
+    for series, offset, name, color in zip(pairs, [-.167, .167], ["单图", "四图"], [BLUE, TEAL]):
+        values = [series.get(batch, {}).get(metric) for batch in BATCHES]
+        heights = [v*multiplier if v is not None else np.nan for v in values]
+        marks = ax.bar(x+offset, heights, width=.30, label=name, color=color, zorder=2)
+        for mark, h in zip(marks, heights):
+            if np.isfinite(h):
+                limit = max(limit, h)
+                text = f"{h:.1f}%" if multiplier == 100 else f"{h:.2f}"
+                pos = h
+            else:
+                text, pos = "—", 0
+            ax.annotate(text, (mark.get_x()+mark.get_width()/2, pos), xytext=(0, 4),
+                        textcoords="offset points", ha="center", color=color, fontsize=9.3,
+                        weight="bold", bbox=dict(facecolor="white", edgecolor="none", pad=.2))
+    ax.set_ylim(0, limit*1.20)
+    return ax
+
+
+def system_figure(one, four):
+    first, one_pairs = system_data(one, 1, 1024)
+    second, four_pairs = system_data(four, 4, 256)
+    cfg, other = one["configuration"], four["configuration"]
+    for key in ("gpu", "model", "torch", "transformers", "side"):
+        if cfg[key] != other[key]:
+            raise ValueError(f"Long replay configurations differ in {key}")
+    speeds = [r["decode_tok_s"] for cells in (first, second) for r in cells.values() if r["successes"]]
+    high = max(speeds, default=0)
+    fig = document("不同批量下的解码吞吐与传输开销",
+                   f"{cfg['gpu']}   /   {cfg['model']}   /   每图 {cfg['side']} × {cfg['side']} 像素"
+                   "   /   回放完整缓存的贪心轨迹，遇到 EOS 仍运行至固定长度", height=10)
+    a = speed_panel(fig, .08, first, "（a）单图 1024 步 · 解码吞吐（token/s）", high)
+    speed_panel(fig, .567, second, "（b）四图 256 步 · 解码吞吐（token/s）", high)
+    legend(fig, a, .886, 5)
+    pair = (one_pairs, four_pairs)
+    c = ratio_panel(fig, .08, "（c）含预填充的吞吐比  A20 / E", pair, "end_to_end_ratio", 1.)
+    ratio_panel(fig, .567, "（d）核算传输字节比  A20 / E（%）", pair, "accounted_ratio", 100/3)
+    legend(fig, c, .411, 2)
+    sizes = [" / ".join(str(s[b]["n"]) if b in s and s[b]["n"] else "—" for b in BATCHES)
+             for s in pair]
+    fig.text(.044, .085, "上排为成功试验的中位数，同一批量的标记横向错开。下排为逐次配对比值的中位数，虚线分别表示 1 倍和 1/3。",
+             color=MUTED, fontsize=9.8)
+    fig.text(.044, .055, f"按批量从小到大，配对次数为单图 {sizes[0]}，四图 {sizes[1]}。横线表示缺测或无有效比值。",
+             color=MUTED, fontsize=9.8)
+    fig.text(.044, .025, "核算字节包括视觉 KV 归档、刷新及路由索引。含预填充的吞吐不计 CPU 图像预处理。",
+             color=MUTED, fontsize=9.8)
+    return fig
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dense", type=Path)
     parser.add_argument("--groups", type=Path)
     parser.add_argument("--transport", type=Path)
+    parser.add_argument("--long-one", type=Path, help="system_report JSON, single image, 1024 steps")
+    parser.add_argument("--long-four", type=Path, help="system_report JSON, four images, 256 steps")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    if not (args.dense or args.groups or args.transport):
+    if bool(args.long_one) != bool(args.long_four):
+        parser.error("Supply both --long-one and --long-four")
+    if not (args.dense or args.groups or args.transport or args.long_one):
         parser.error("Supply at least one input JSON")
     style()
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.long_one:
+        one, four = [json.loads(src.read_text(encoding="utf-8-sig"))
+                     for src in (args.long_one, args.long_four)]
+        export(system_figure(one, four), args.out, "table_4_2_system")
     for source, render, name in (
         (args.dense, budget_figure, "table_4_3_budget"),
         (args.groups, group_figure, "fig_4_5_groups"),

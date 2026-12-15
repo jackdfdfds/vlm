@@ -1,0 +1,103 @@
+{
+  "protocol": "local-five-turn-v1",
+  "charts": 8,
+  "answerable": 4,
+  "methods": {
+    "F": {
+      "correct_by_turn": [
+        7,
+        2,
+        8,
+        7,
+        7
+      ],
+      "truncated_by_turn": [
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "mean_t2_4": 0.7083333333333334,
+      "correct_refusal": 0.75,
+      "false_refusal": 0.0,
+      "answerable_correct": 1.0,
+      "refreshes": 0
+    },
+    "T": {
+      "correct_by_turn": [
+        7,
+        2,
+        8,
+        7,
+        8
+      ],
+      "truncated_by_turn": [
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "mean_t2_4": 0.7083333333333334,
+      "correct_refusal": 1.0,
+      "false_refusal": 0.0,
+      "answerable_correct": 1.0,
+      "refreshes": 0
+    },
+    "E": {
+      "correct_by_turn": [
+        7,
+        2,
+        7,
+        7,
+        7
+      ],
+      "truncated_by_turn": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mean_t2_4": 0.6666666666666666,
+      "correct_refusal": 0.75,
+      "false_refusal": 0.0,
+      "answerable_correct": 1.0,
+      "refreshes": 10117
+    },
+    "P20": {
+      "correct_by_turn": [
+        7,
+        2,
+        7,
+        7,
+        7
+      ],
+      "truncated_by_turn": [
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "mean_t2_4": 0.6666666666666666,
+      "correct_refusal": 0.75,
+      "false_refusal": 0.0,
+      "answerable_correct": 1.0,
+      "refreshes": 793
+    }
+  },
+  "split": {
+    "total_charts": 1000,
+    "unique_arxiv_ids": 979,
+    "dev_charts": 200,
+    "test_charts": 800,
+    "overlap_count": 0,
+    "returned_split": "dev",
+    "returned_sessions": 8
+  },
+  "seed": 42,
+  "limit": 4096,
+  "short_limit": 32
+}

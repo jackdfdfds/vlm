@@ -44,9 +44,10 @@ def limited(old, scores, shared):
 
 
 class Decoder:
-    def __init__(self, labels, graph=True):
+    def __init__(self, labels, graph=True, prior=None):
         self.labels = labels
         self.graph = graph
+        self.prior = prior
         self.static = {}
 
     def observe(self, i, q, keys, start, end, scale):
@@ -81,7 +82,11 @@ class Decoder:
         g, k = shelf.num_q_heads // h, result["k"]
         device = a.device
         prefix = keys[0].size(2)
-        cap = prefix + limit
+        # Reproduce the source run's exact tensor shapes up to the old cap.
+        old_limit = self.prior["limit"] if self.prior else limit
+        cap = prefix + old_limit
+        lanes = list(range(b))
+        labels = list(self.labels)
         # In-place appends avoid retaining an entire reallocated history at every step.
         for cache in (keys, values):
             for i, x in enumerate(cache):
@@ -137,7 +142,7 @@ class Decoder:
                     ).reshape(b, h, g, -1).mean(2)
                     prev = live[group]
                     new = scores.topk(k).indices
-                    for j, name in enumerate(self.labels):
+                    for j, name in enumerate(labels):
                         if name in ("Fixed","Shared"):
                             new[j].copy_(limited(prev[j], scores[j], name=="Shared"))
                         elif name == "Bonus":
@@ -160,7 +165,8 @@ class Decoder:
             return a.compute_logits(x)[:, -1].float().topk(20)
 
 
-        if self.graph:
+        def capture():
+            snapshot = [x.clone() for x in live]
             stream = torch.cuda.Stream()
             stream.wait_stream(torch.cuda.current_stream())
             with torch.cuda.stream(stream):
@@ -172,8 +178,12 @@ class Decoder:
                 captured = step()
             graph.replay()
             torch.testing.assert_close(warm.values, captured.values, atol=.01, rtol=.001)
-            for p, old in zip(live, initial):
+            for p, old in zip(live, snapshot):
                 p.copy_(old)
+            return graph, captured
+
+        if self.graph:
+            graph, captured = capture()
         rng = torch.Generator(device=device).manual_seed(seed)
         done = [False]*b
         seqs = [[] for _ in range(b)]
@@ -185,7 +195,7 @@ class Decoder:
             u = torch.rand((), device=device, generator=rng)
             ranks = (p.cumsum(-1) < u*p.sum(-1,keepdim=True)).sum(-1,keepdim=True)
             input_id.copy_(vocab.gather(1, ranks.clamp_max(19)))
-            for j, (token, count) in enumerate(torch.stack((input_id[:,0], additions), 1).tolist()):
+            for j, (token, count) in zip(lanes, torch.stack((input_id[:,0], additions), 1).tolist()):
                 if not done[j]:
                     seqs[j].append(token)
                     if t > 1:
@@ -194,6 +204,39 @@ class Decoder:
             if all(done) or t==limit:
                 break
             text_step.fill_(t)
+            if t == old_limit:
+                for j, name in enumerate(self.labels):
+                    old = self.prior["results"][name]
+                    if (old["tokens"] != seqs[j] or old["eos"] != done[j]
+                            or old["added"] != change_counts[j]):
+                        raise ValueError(f"Source replay diverged in {name}")
+                # Compact once at the extension boundary. Keep the RNG and
+                # every surviving lane's positions, text KV and page state.
+                if self.graph:
+                    torch.cuda.synchronize()
+                    del graph, captured
+                lanes = [j for j, ended in enumerate(done) if not ended]
+                select = torch.tensor(lanes, dtype=torch.long, device=device)
+                labels = [self.labels[j] for j in lanes]
+                b = len(lanes)
+                special = [j for j, name in enumerate(labels) if name in ("Snap", "ReKV")]
+                full = [j for j, name in enumerate(labels) if name == "F"]
+                periods = periods.index_select(0, select)
+                additions = additions.index_select(0, select)
+                input_id = input_id.index_select(0, select)
+                live = [x.index_select(0, select) for x in live]
+                static_masks = [x.index_select(0, select) for x in static_masks]
+                previous_cap, cap = cap, prefix + limit
+                for cache in (keys, values):
+                    for i, x in enumerate(cache):
+                        storage = x.new_zeros((b, h, cap, d))
+                        storage[:, :, :previous_cap].copy_(x.index_select(0, select))
+                        cache[i] = storage
+                offsets = torch.arange(cap, device=device)
+                sink = torch.ones(cap, device=device, dtype=torch.bool)
+                sink[indices] = False
+                if self.graph:
+                    graph, captured = capture()
             if self.graph:
                 graph.replay()
                 top, vocab = captured
@@ -218,6 +261,8 @@ def main():
                    help="legacy reproduces Dev-8. Use hashed for multi-seed studies.")
     p.add_argument("--split", choices=("dev","test"), default="dev")
     p.add_argument("--eager",action="store_true")
+    p.add_argument("--extend-from", type=Path, nargs="+",
+                   help="Original shards only. Replay old lanes exactly before extending the cap.")
     labels = ["F","T","E","P10","P20","P40","Fixed","Shared","Bonus","Snap","ReKV"]
     p.add_argument("--labels", nargs="+", choices=labels, default=labels)
     args = p.parse_args()
@@ -236,16 +281,45 @@ def main():
         raw = record.pop("image_bytes")
         start = time.perf_counter()
         torch.cuda.reset_peak_memory_stats()
-        decoder = Decoder(args.labels, not args.eager)
         key = f"{args.seed}:{record['image_id']}:{record['row_idx']}:2"
         seed = (args.seed+i if args.seed_mode=="legacy" else
                 int.from_bytes(hashlib.sha256(key.encode()).digest()[:8],"big") >> 1)
-        result = probe(runner,cfg,Image.open(io.BytesIO(raw)).convert("RGB"),record["question"],
-                       seed,args.limit,decoder=decoder)
+        prior = None
+        reused = False
+        if args.extend_from:
+            paths = [folder/f"{i}.json" for folder in args.extend_from if (folder/f"{i}.json").is_file()]
+            if len(paths) != 1:
+                raise ValueError(f"Expected exactly one source file at chart {i}")
+            prior = json.loads(paths[0].read_text(encoding="utf-8"))
+            if "extension" in prior:
+                raise ValueError("Extend directly from the original run to preserve batch shapes")
+            if (list(prior["results"]) != args.labels or prior["limit"] >= args.limit
+                    or prior["seed"] != seed or prior["split"] != args.split
+                    or prior.get("seed_mode", "legacy") != args.seed_mode
+                    or prior.get("model", Path(args.model).name) != Path(args.model).name
+                    or prior["gpu"] != torch.cuda.get_device_name()
+                    or prior["image_sha256"] != hashlib.sha256(raw).hexdigest()
+                    or any(prior[k] != record[k] for k in ("image_id", "row_idx", "answer", "question"))):
+                raise ValueError(f"Invalid source at chart {i}")
+            reused = all(v["eos"] for v in prior["results"].values())
+        if reused:
+            result = prior.copy()
+        else:
+            decoder = Decoder(args.labels, not args.eager, prior=prior)
+            result = probe(runner,cfg,Image.open(io.BytesIO(raw)).convert("RGB"),record["question"],
+                           seed,args.limit,decoder=decoder)
+        if prior:
+            if (any(result[k] != prior[k] for k in ("history","k","visual")) or
+                    any(v["tokens"] != result["results"][label]["tokens"][:len(v["tokens"])]
+                        for label,v in prior["results"].items())):
+                raise ValueError(f"Inconsistent history or token prefix at chart {i}")
+            result["extension"] = dict(reused=reused, old_limit=prior["limit"],
+                                       survivors=[k for k,v in prior["results"].items() if not v["eos"]])
         result.update(record, seed=seed, base_seed=args.seed, seed_mode=args.seed_mode,
                       limit=args.limit, image_sha256=hashlib.sha256(raw).hexdigest(),
-                      gpu=torch.cuda.get_device_name(), split=args.split,
-                      peak_bytes=torch.cuda.max_memory_allocated(), elapsed_s=time.perf_counter()-start)
+                      gpu=torch.cuda.get_device_name(), split=args.split, model=Path(args.model).name,
+                      peak_bytes=prior["peak_bytes"] if reused else torch.cuda.max_memory_allocated(),
+                      elapsed_s=time.perf_counter()-start)
         (args.out/f"{i}.json").write_text(json.dumps(result),encoding="utf-8")
         print(i, round(result["elapsed_s"],1), [len(v["tokens"]) for v in result["results"].values()],
               flush=True)

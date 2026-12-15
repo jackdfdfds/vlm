@@ -2,6 +2,21 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。开发实验取固定顺序的前 8 或 32 图。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 续跑断点 · 2026-12-15
+
+L4 长回放 150/200 次已落盘。四图 256 步的批量 1、4、8、16 和单图 1024 步的批量 1、4 均已各测 5 种策略 × 5 次。单图在批量 1 最后一项 D20、rep=4 后暂停，批量 8 和 16 尚无计时结果。暂停产生的退出码 143 是人工终止。保留原始分片，不把未跑项按失败或零吞吐计入。A100 已完成，当前不需要重启。
+
+下一次在独占 L4 上准备同一模型、数据和软件版本。保留 `long1.json` 所列 GPU、Torch、Transformers 和计时配置，记录新实例，跨实例只分批量报告。新实例上只运行第一条命令。取回 `remaining1.jsonl` 到本机 `outputs/raw/` 后执行其余命令，先输出新文件供核验。复用的 JSONL 仅在本机保存。
+
+```bash
+PYTHONPATH=src PYTORCH_ALLOC_CONF=expandable_segments:True python -u -m experiments.ch4.system_decode --full-replay --images 1 --batches 8 16 --methods F T E D20 A20 --steps 1024 --warmup 1 --repeats 5 --out /content/remaining1.jsonl
+
+python -m experiments.ch4.system_report outputs/raw/long_l4/long1.jsonl --additional outputs/raw/pause_l4/wide1.jsonl outputs/raw/remaining1.jsonl --images 1 --batches 1 4 8 16 --out outputs/raw/long1_complete.json
+python -m experiments.ch4.plot_diagnostics --long-one outputs/raw/long1_complete.json --long-four outputs/ch4_probe/long4.json --out outputs/raw/figures_complete
+```
+
+仅复核断点时省去新增分片，用 `--images 1 --batches 1 4`。四图分片是 `outputs/raw/long_l4/long4.jsonl` 和 `outputs/raw/pause_l4/wide4.jsonl`。门槛和剩余工作的说明见[结果汇总](../../outputs/ch4_probe/README.md)。
+
 ## 运行环境和初始批次
 
 在仓库根目录使用 Linux、CUDA、BF16 和项目依赖，实测 Transformers 5.27.1。脚本默认读取 `/content/Qwen3-VL-4B-Thinking` 和 `/content/val.parquet`，可用 `--model`、`--data` 改路径。模型取自 Qwen/Qwen3-VL-4B-Thinking 的 `1de27d8c51f12e819435303b9e84c4e25ba8401e`，数据取自 princeton-nlp/CharXiv 的 `f441eb632fc62f6f777830a0f47619e6e86459b0`。原始生成目录使用新路径。每种硬件和执行方式独立汇总。
@@ -37,8 +52,12 @@ python -m experiments.ch4.quality_report "$R/limit4" --count 8 --output "$O/qual
 python -m experiments.ch4.paired_decode --out "$R/paired8" --count 8 --limit 4096
 python -m experiments.ch4.paired_decode --out "$R/paired24" --start 8 --count 24 --limit 4096
 python -m experiments.ch4.quality_report "$R/paired8" "$R/paired24" --count 32 --output "$O/quality_dev32.json"
+python -m experiments.ch4.paired_decode --out "$R/paired32long" --count 32 --limit 8192 --extend-from "$R/paired8" "$R/paired24"
+python -m experiments.ch4.quality_report "$R/paired32long" --count 32 --baseline "$R/paired8" "$R/paired24" --output "$O/quality_dev32_8192.json"
 python -m experiments.ch4.dialogue --out "$R/dialogue" --count 8 --limit 4096 --short-limit 32 --seed 42
 ```
+
+十一路延长只接受原批次。先用旧批宽和容量重算并检查 4096 处的历史、token、EOS 和累计新增页，再删除已完成的行，为其余行扩充缓存并延续同一随机数流。已经全部完成的图直接复用。扩展后批宽随图变化，尾段不保证和从头使用 8192 固定批宽相同。复用耗时不能计入性能对比。
 
 Fixed 每头最多交换半数页，Shared 在各自当前状态下汇集同等可行交换数并按分差分配，Bonus 给驻留页加 0.0001。三者均每 20 步更新。Snap 按提示末 16 个查询的平均注意力做宽度 5 的池化并取约 27.59% 视觉 token。ReKV 将视觉段分四块，按均值余弦相似度取一块。两者均为机制迁移，只在解码时按层施加掩码，未复现官方系统。
 
@@ -46,7 +65,7 @@ Fixed 每头最多交换半数页，Shared 在各自当前状态下汇集同等�
 
 ## 轨迹、层组与传输
 
-密集回放取 A100 六路 Full 的前至多 512 个解码步。图 P2 每 32 步分箱，表 4.3 按所有记录步评分，图 4.5 在深层逐层比较。传输微基准用 L4 的原始 2048 轮，跨机只需传页号包。到达时间消融以每图平均首层等待拟合，在密集轨迹上选页，另外回放两套页号验证。计时任务独占 GPU。
+8 图校准取 A100 六路 Full，32 图配图取十一路 Full，各取前至多 512 个解码步。图 P2 每 32 步分箱，表 4.3 按所有记录步评分，图 4.5 在深层逐层比较。传输微基准用 L4 的原始 2048 轮，跨机只需传页号包。到达时间消融以每图平均首层等待拟合，在密集轨迹上选页，另外回放两套页号验证。计时任务独占 GPU。
 
 ```bash
 python -m experiments.ch4.groups --raw "$R/limit4" --count 8 --max-tokens 512 --every 1 --trace-dir "$R/dense" --output "$O/groups.json"
@@ -59,11 +78,18 @@ for run in no_deadline deadline_020; do
   python -m experiments.ch4.transport --source "$R/arrival_pages/$run.npz" --out "$R/$run.json" --steps 0 --batch 0 --repeats 5
 done
 python -m experiments.ch4.arrival --source "$R/dev8" --dense "$R/dense" --transport "$O/transport.json" --measured "$R/no_deadline.json" "$R/deadline_020.json" --output "$O/arrival.json"
-python -m experiments.ch4.evidence_curve "$R/dense" --out "$O/figures/fig_p2"
-python -m experiments.ch4.plot_diagnostics --dense "$O/dense.json" --groups "$O/groups.json" --transport "$O/transport.json" --out "$O/figures"
+# 汇集两个同协议原始分片，每个编号只出现一次
+mkdir "$R/base32"
+cp "$R/paired8/"*.json "$R/paired24/"*.json "$R/base32/"
+python -m experiments.ch4.groups --raw "$R/base32" --count 32 --max-tokens 512 --every 1 --trace-dir "$R/dense32" --output "$O/groups32.json"
+python -m experiments.ch4.budget_replay "$R/dense32" --count 32 --sample-every 1 --intervals 1 5 10 20 40 80 --output "$O/dense32.json"
+python -m experiments.ch4.evidence_curve "$R/dense32" --count 32 --out "$O/figures/fig_p2"
+python -m experiments.ch4.plot_diagnostics --dense "$O/dense32.json" --groups "$O/groups32.json" --transport "$O/transport.json" --out "$O/figures"
 ```
 
 ## 真实批处理与显存
+
+下列命令用于从头复现完整计划。接续本次实验只需执行文首的断点命令。
 
 保留入口层查询、目录打分、CPU 归档、索引回传、锁页拼装及 GPU 回填。D20 同步，A20 与 E 使用双缓冲。每个请求各用独立图片，图片按比例缩放后居中填充到 512 × 512。TTFT 不计 CPU 图像预处理。短测循环题干，首个重复预热两步。长测在计时外用完整缓存生成固定步数的贪心序列，遇 EOS 继续，各次重复预热 20 步。自由生成另用关闭长思考的简答提示，结束行填充，吞吐仅计有效输出。
 
@@ -74,7 +100,8 @@ for n in 1 4; do
   steps=1024
   if [ "$n" = 4 ]; then steps=256; fi
   python -m experiments.ch4.system_decode --full-replay --images "$n" --batches 4 --methods F T E D20 A20 --steps "$steps" --warmup 1 --repeats 5 --out "$R/long$n.jsonl"
-  python -m experiments.ch4.system_report "$R/long$n.jsonl" --images "$n" --batches 4 --out "$O/long$n.json"
+  python -m experiments.ch4.system_decode --full-replay --images "$n" --batches 1 8 16 --methods F T E D20 A20 --steps "$steps" --warmup 1 --repeats 5 --out "$R/wide$n.jsonl"
+  python -m experiments.ch4.system_report "$R/long$n.jsonl" --additional "$R/wide$n.jsonl" --images "$n" --out "$O/long$n.json"
 done
 python -m experiments.ch4.free_decode --images 1 --batch 4 --limit 256 --repeats 5 --out "$R/free.jsonl"
 python -m experiments.ch4.free_decode --summarize "$R/free.jsonl" --out "$O/free.json"

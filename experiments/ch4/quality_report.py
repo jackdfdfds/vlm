@@ -311,14 +311,14 @@ def main():
     parser.add_argument("--count", type=int, required=True, help="expected distinct images")
     parser.add_argument("--seeds", type=int, default=1, help="expected runs per image")
     parser.add_argument("--labels", nargs="+", help="expected complete set of methods")
-    parser.add_argument("--baseline", type=Path, help="single-seed shorter probe directory")
+    parser.add_argument("--baseline", type=Path, nargs="+", help="shorter probe shard directories")
     parser.add_argument("--draws", type=int, default=5000)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     records = load_shards(args.folders, args.count, args.seeds, args.labels)
-    baseline = load_shards([args.baseline]) if args.baseline else None
+    baseline = load_shards(args.baseline, seeds=args.seeds) if args.baseline else None
     output = report(records, baseline, args.draws)
-    sources = args.folders + ([args.baseline] if args.baseline else [])
+    sources = args.folders + (args.baseline or [])
     if args.output.resolve().parent in {p.resolve() for p in sources}:
         parser.error("Keep the report outside the raw sample folders")
     args.output.parent.mkdir(parents=True, exist_ok=True)

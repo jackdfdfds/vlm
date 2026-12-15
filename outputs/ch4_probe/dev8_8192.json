@@ -1,0 +1,561 @@
+{
+  "count": 8,
+  "totals": {
+    "F": {
+      "n": 13841,
+      "eos": 8,
+      "parsed": 8,
+      "hit": 3,
+      "added": 0
+    },
+    "T": {
+      "n": 28176,
+      "eos": 6,
+      "parsed": 6,
+      "hit": 0,
+      "added": 0
+    },
+    "E": {
+      "n": 18570,
+      "eos": 7,
+      "parsed": 7,
+      "hit": 1,
+      "added": 3704649
+    },
+    "P10": {
+      "n": 26510,
+      "eos": 7,
+      "parsed": 7,
+      "hit": 2,
+      "added": 673878
+    },
+    "P20": {
+      "n": 7778,
+      "eos": 8,
+      "parsed": 8,
+      "hit": 2,
+      "added": 109253
+    },
+    "P40": {
+      "n": 20871,
+      "eos": 7,
+      "parsed": 7,
+      "hit": 4,
+      "added": 128174
+    }
+  },
+  "records": [
+    {
+      "row": 43,
+      "k": 8,
+      "diagnostics": {
+        "groups": 12,
+        "swaps": 541,
+        "mean_demand": 5.635416666666667,
+        "mean_head_range": 3.75,
+        "different": 1.0,
+        "delta_r": 0.8012378926238178,
+        "positive": 0.8964879852125693,
+        "coverage": [
+          0.14327347030242285,
+          0.19080170802772045,
+          0.5316407630840937
+        ],
+        "fixed_gain": 0.043529137240554405,
+        "shared_gain": 0.04657691186194294
+      },
+      "results": {
+        "F": {
+          "n": 77,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 0
+        },
+        "T": {
+          "n": 1374,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "E": {
+          "n": 140,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 14587
+        },
+        "P10": {
+          "n": 136,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 2190
+        },
+        "P20": {
+          "n": 101,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 899
+        },
+        "P40": {
+          "n": 2143,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 8706
+        }
+      }
+    },
+    {
+      "row": 716,
+      "k": 17,
+      "diagnostics": {
+        "groups": 48,
+        "swaps": 4163,
+        "mean_demand": 10.841145833333334,
+        "mean_head_range": 7.958333333333333,
+        "different": 1.0,
+        "delta_r": 0.6359736523571622,
+        "positive": 0.903194811434062,
+        "coverage": [
+          0.21053819505808255,
+          0.2415742826027175,
+          0.45261563174426556
+        ],
+        "fixed_gain": 0.013598227507401658,
+        "shared_gain": 0.015512965829922601
+      },
+      "results": {
+        "F": {
+          "n": 258,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "T": {
+          "n": 288,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "E": {
+          "n": 98,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 21470
+        },
+        "P10": {
+          "n": 144,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 4546
+        },
+        "P20": {
+          "n": 221,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 3705
+        },
+        "P40": {
+          "n": 318,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 2337
+        }
+      }
+    },
+    {
+      "row": 480,
+      "k": 16,
+      "diagnostics": {
+        "groups": 40,
+        "swaps": 3267,
+        "mean_demand": 10.209375,
+        "mean_head_range": 7.15,
+        "different": 1.0,
+        "delta_r": 0.8272839586709665,
+        "positive": 0.9029690847872666,
+        "coverage": [
+          0.3136094410903752,
+          0.3951977778226137,
+          0.5668774165213109
+        ],
+        "fixed_gain": 0.02034560746124665,
+        "shared_gain": 0.02225233552702104
+      },
+      "results": {
+        "F": {
+          "n": 209,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "T": {
+          "n": 2728,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "E": {
+          "n": 155,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 31803
+        },
+        "P10": {
+          "n": 352,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 11192
+        },
+        "P20": {
+          "n": 227,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 3759
+        },
+        "P40": {
+          "n": 466,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 3633
+        }
+      }
+    },
+    {
+      "row": 832,
+      "k": 14,
+      "diagnostics": {
+        "groups": 52,
+        "swaps": 3604,
+        "mean_demand": 8.663461538461538,
+        "mean_head_range": 7.288461538461538,
+        "different": 1.0,
+        "delta_r": 0.65682643873901,
+        "positive": 0.9034406215316315,
+        "coverage": [
+          0.1560423975237287,
+          0.23383364260483247,
+          0.40493569236535293
+        ],
+        "fixed_gain": 0.008093066675832606,
+        "shared_gain": 0.009133173868712529
+      },
+      "results": {
+        "F": {
+          "n": 272,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "T": {
+          "n": 656,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "E": {
+          "n": 604,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 110655
+        },
+        "P10": {
+          "n": 427,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 11523
+        },
+        "P20": {
+          "n": 257,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 3540
+        },
+        "P40": {
+          "n": 1684,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 11658
+        }
+      }
+    },
+    {
+      "row": 956,
+      "k": 16,
+      "diagnostics": {
+        "groups": 696,
+        "swaps": 53527,
+        "mean_demand": 9.613326149425287,
+        "mean_head_range": 7.566091954022989,
+        "different": 1.0,
+        "delta_r": 0.5838899666606928,
+        "positive": 0.868328133465354,
+        "coverage": [
+          0.37816554321586315,
+          0.3788049789466735,
+          0.5210842223859381
+        ],
+        "fixed_gain": 0.004686939482943433,
+        "shared_gain": 0.005291336324270519
+      },
+      "results": {
+        "F": {
+          "n": 3498,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "T": {
+          "n": 3718,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "E": {
+          "n": 6920,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 1417513
+        },
+        "P10": {
+          "n": 2177,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 69708
+        },
+        "P20": {
+          "n": 1034,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 16888
+        },
+        "P40": {
+          "n": 1059,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 7874
+        }
+      }
+    },
+    {
+      "row": 564,
+      "k": 16,
+      "diagnostics": {
+        "groups": 1112,
+        "swaps": 91573,
+        "mean_demand": 10.293727517985612,
+        "mean_head_range": 7.383093525179856,
+        "different": 1.0,
+        "delta_r": 0.7427776664148855,
+        "positive": 0.8837867056883579,
+        "coverage": [
+          0.16086955240796982,
+          0.243834970904206,
+          0.45339825974522735
+        ],
+        "fixed_gain": 0.006206331404247991,
+        "shared_gain": 0.006792918583458371
+      },
+      "results": {
+        "F": {
+          "n": 5569,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "T": {
+          "n": 8192,
+          "eos": false,
+          "parsed": false,
+          "hit": false,
+          "added": 0
+        },
+        "E": {
+          "n": 8192,
+          "eos": false,
+          "parsed": false,
+          "hit": false,
+          "added": 1738633
+        },
+        "P10": {
+          "n": 8073,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 247603
+        },
+        "P20": {
+          "n": 2667,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 43928
+        },
+        "P40": {
+          "n": 3554,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 28924
+        }
+      }
+    },
+    {
+      "row": 897,
+      "k": 12,
+      "diagnostics": {
+        "groups": 672,
+        "swaps": 38150,
+        "mean_demand": 7.096354166666667,
+        "mean_head_range": 5.778273809523809,
+        "different": 1.0,
+        "delta_r": 0.7856780840415453,
+        "positive": 0.8798165137614679,
+        "coverage": [
+          0.22815676350867198,
+          0.2978379757731177,
+          0.4875406137268458
+        ],
+        "fixed_gain": 0.005068301856027377,
+        "shared_gain": 0.0055573206195625845
+      },
+      "results": {
+        "F": {
+          "n": 3372,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 0
+        },
+        "T": {
+          "n": 3028,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 0
+        },
+        "E": {
+          "n": 1493,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 220668
+        },
+        "P10": {
+          "n": 7009,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 149656
+        },
+        "P20": {
+          "n": 1379,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 15759
+        },
+        "P40": {
+          "n": 3455,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 20159
+        }
+      }
+    },
+    {
+      "row": 62,
+      "k": 10,
+      "diagnostics": {
+        "groups": 116,
+        "swaps": 6391,
+        "mean_demand": 6.886853448275862,
+        "mean_head_range": 4.612068965517241,
+        "different": 1.0,
+        "delta_r": 0.5860868929195431,
+        "positive": 0.8818651228289782,
+        "coverage": [
+          0.14952493551315676,
+          0.18839093612442756,
+          0.3968237828591774
+        ],
+        "fixed_gain": 0.010376890557454633,
+        "shared_gain": 0.011393562831381304
+      },
+      "results": {
+        "F": {
+          "n": 586,
+          "eos": true,
+          "parsed": true,
+          "hit": true,
+          "added": 0
+        },
+        "T": {
+          "n": 8192,
+          "eos": false,
+          "parsed": false,
+          "hit": false,
+          "added": 0
+        },
+        "E": {
+          "n": 968,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 149320
+        },
+        "P10": {
+          "n": 8192,
+          "eos": false,
+          "parsed": false,
+          "hit": false,
+          "added": 177460
+        },
+        "P20": {
+          "n": 1892,
+          "eos": true,
+          "parsed": true,
+          "hit": false,
+          "added": 20775
+        },
+        "P40": {
+          "n": 8192,
+          "eos": false,
+          "parsed": false,
+          "hit": false,
+          "added": 44883
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5940 @@
+{
+  "protocol": "local-charxiv-v1 (not official); all planned pairs incl. failures",
+  "scorer_sha256": "2d22f745775035abca00a09c1a32bc1df751fdfeadd3425b098b7aae4807a1ef",
+  "limit": 4096,
+  "pairs": 32,
+  "charts": 32,
+  "papers": 32,
+  "bootstrap": {
+    "draws": 5000,
+    "seed": 42,
+    "unit": "paper",
+    "adjusted": false
+  },
+  "totals": {
+    "Bonus": {
+      "eos": 26,
+      "think_end": 26,
+      "truncated": 6,
+      "parsed": 26,
+      "strict": 9,
+      "reviewed": 10,
+      "tokens": 57700,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 28.125,
+      "reviewed_pct": 31.25,
+      "truncated_pct": 18.75,
+      "parsed_pct": 81.25
+    },
+    "Fixed": {
+      "eos": 27,
+      "think_end": 27,
+      "truncated": 5,
+      "parsed": 27,
+      "strict": 7,
+      "reviewed": 9,
+      "tokens": 57591,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 21.875,
+      "reviewed_pct": 28.125,
+      "truncated_pct": 15.625,
+      "parsed_pct": 84.375
+    },
+    "P10": {
+      "eos": 27,
+      "think_end": 27,
+      "truncated": 5,
+      "parsed": 27,
+      "strict": 9,
+      "reviewed": 11,
+      "tokens": 49132,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 28.125,
+      "reviewed_pct": 34.375,
+      "truncated_pct": 15.625,
+      "parsed_pct": 84.375
+    },
+    "P20": {
+      "eos": 29,
+      "think_end": 28,
+      "truncated": 3,
+      "parsed": 28,
+      "strict": 11,
+      "reviewed": 12,
+      "tokens": 49445,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 34.375,
+      "reviewed_pct": 37.5,
+      "truncated_pct": 9.375,
+      "parsed_pct": 87.5
+    },
+    "P40": {
+      "eos": 25,
+      "think_end": 25,
+      "truncated": 7,
+      "parsed": 25,
+      "strict": 7,
+      "reviewed": 8,
+      "tokens": 53963,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 21.875,
+      "reviewed_pct": 25.0,
+      "truncated_pct": 21.875,
+      "parsed_pct": 78.125
+    },
+    "ReKV": {
+      "eos": 26,
+      "think_end": 25,
+      "truncated": 6,
+      "parsed": 25,
+      "strict": 6,
+      "reviewed": 6,
+      "tokens": 61636,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 18.75,
+      "reviewed_pct": 18.75,
+      "truncated_pct": 18.75,
+      "parsed_pct": 78.125
+    },
+    "Shared": {
+      "eos": 26,
+      "think_end": 26,
+      "truncated": 6,
+      "parsed": 26,
+      "strict": 9,
+      "reviewed": 10,
+      "tokens": 50828,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 28.125,
+      "reviewed_pct": 31.25,
+      "truncated_pct": 18.75,
+      "parsed_pct": 81.25
+    },
+    "Snap": {
+      "eos": 26,
+      "think_end": 25,
+      "truncated": 6,
+      "parsed": 25,
+      "strict": 11,
+      "reviewed": 12,
+      "tokens": 52059,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 34.375,
+      "reviewed_pct": 37.5,
+      "truncated_pct": 18.75,
+      "parsed_pct": 78.125
+    },
+    "E": {
+      "eos": 28,
+      "think_end": 28,
+      "truncated": 4,
+      "parsed": 28,
+      "strict": 8,
+      "reviewed": 9,
+      "tokens": 44532,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 25.0,
+      "reviewed_pct": 28.125,
+      "truncated_pct": 12.5,
+      "parsed_pct": 87.5
+    },
+    "T": {
+      "eos": 23,
+      "think_end": 23,
+      "truncated": 9,
+      "parsed": 23,
+      "strict": 6,
+      "reviewed": 6,
+      "tokens": 59369,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 18.75,
+      "reviewed_pct": 18.75,
+      "truncated_pct": 28.125,
+      "parsed_pct": 71.875
+    },
+    "F": {
+      "eos": 27,
+      "think_end": 27,
+      "truncated": 5,
+      "parsed": 27,
+      "strict": 14,
+      "reviewed": 16,
+      "tokens": 46832,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 43.75,
+      "reviewed_pct": 50.0,
+      "truncated_pct": 15.625,
+      "parsed_pct": 84.375
+    }
+  },
+  "comparisons": [
+    {
+      "left": "Bonus",
+      "right": "Fixed",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          0.0,
+          15.625
+        ],
+        "wins": 2,
+        "losses": 0
+      },
+      "reviewed": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -6.25,
+          12.5
+        ],
+        "wins": 2,
+        "losses": 1
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Bonus",
+      "right": "P10",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -12.5,
+          12.5
+        ],
+        "wins": 2,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -15.625,
+          9.375
+        ],
+        "wins": 2,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -12.5,
+          18.75
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "Bonus",
+      "right": "P20",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -18.75,
+          6.25
+        ],
+        "wins": 1,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -18.75,
+          6.25
+        ],
+        "wins": 1,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -3.125,
+          21.875
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "Bonus",
+      "right": "P40",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ],
+        "wins": 4,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ],
+        "wins": 4,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -18.75,
+          12.5
+        ]
+      },
+      "both_eos": 22
+    },
+    {
+      "left": "Bonus",
+      "right": "ReKV",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -3.125,
+          21.875
+        ],
+        "wins": 4,
+        "losses": 1
+      },
+      "reviewed": {
+        "delta_pp": 12.5,
+        "ci95_pp": [
+          0.0,
+          28.125
+        ],
+        "wins": 5,
+        "losses": 1
+      },
+      "truncated": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -12.5,
+          12.5
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Bonus",
+      "right": "Shared",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -12.5,
+          12.5
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Bonus",
+      "right": "Snap",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ],
+        "wins": 2,
+        "losses": 4
+      },
+      "reviewed": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ],
+        "wins": 2,
+        "losses": 4
+      },
+      "truncated": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "Bonus",
+      "right": "E",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -6.25,
+          18.75
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "Bonus",
+      "right": "T",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -6.25,
+          25.0
+        ],
+        "wins": 5,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 12.5,
+        "ci95_pp": [
+          -3.125,
+          28.125
+        ],
+        "wins": 6,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -21.875,
+          3.125
+        ]
+      },
+      "both_eos": 22
+    },
+    {
+      "left": "Bonus",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -15.625,
+        "ci95_pp": [
+          -31.25,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 6
+      },
+      "reviewed": {
+        "delta_pp": -18.75,
+        "ci95_pp": [
+          -34.375,
+          -3.125
+        ],
+        "wins": 1,
+        "losses": 7
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Fixed",
+      "right": "P10",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -18.75,
+          6.25
+        ],
+        "wins": 1,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -18.75,
+          6.25
+        ],
+        "wins": 1,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Fixed",
+      "right": "P20",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -25.0,
+          -3.125
+        ],
+        "wins": 0,
+        "losses": 4
+      },
+      "reviewed": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -21.875,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "Fixed",
+      "right": "P40",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -12.5,
+          12.5
+        ],
+        "wins": 2,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "Fixed",
+      "right": "ReKV",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -6.25,
+          25.0
+        ],
+        "wins": 5,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -15.625,
+          9.375
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Fixed",
+      "right": "Shared",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -18.75,
+          6.25
+        ],
+        "wins": 1,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -18.75,
+          9.375
+        ],
+        "wins": 2,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -18.75,
+          12.5
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "Fixed",
+      "right": "Snap",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -25.0,
+          3.125
+        ],
+        "wins": 1,
+        "losses": 4
+      },
+      "truncated": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -18.75,
+          9.375
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Fixed",
+      "right": "E",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -15.625,
+          9.375
+        ],
+        "wins": 2,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -6.25,
+          12.5
+        ]
+      },
+      "both_eos": 26
+    },
+    {
+      "left": "Fixed",
+      "right": "T",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -6.25,
+          25.0
+        ],
+        "wins": 5,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          3.125
+        ]
+      },
+      "both_eos": 21
+    },
+    {
+      "left": "Fixed",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -21.875,
+        "ci95_pp": [
+          -37.5,
+          -9.375
+        ],
+        "wins": 0,
+        "losses": 7
+      },
+      "reviewed": {
+        "delta_pp": -21.875,
+        "ci95_pp": [
+          -37.5,
+          -9.375
+        ],
+        "wins": 0,
+        "losses": 7
+      },
+      "truncated": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -12.5,
+          12.5
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "P10",
+      "right": "P20",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ],
+        "wins": 2,
+        "losses": 4
+      },
+      "reviewed": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -15.625,
+          9.375
+        ],
+        "wins": 2,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -6.25,
+          18.75
+        ]
+      },
+      "both_eos": 26
+    },
+    {
+      "left": "P10",
+      "right": "P40",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          25.0
+        ],
+        "wins": 5,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -9.375,
+          28.125
+        ],
+        "wins": 6,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "P10",
+      "right": "ReKV",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -3.125,
+          21.875
+        ],
+        "wins": 4,
+        "losses": 1
+      },
+      "reviewed": {
+        "delta_pp": 15.625,
+        "ci95_pp": [
+          0.0,
+          31.25
+        ],
+        "wins": 6,
+        "losses": 1
+      },
+      "truncated": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -18.75,
+          9.375
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "P10",
+      "right": "Shared",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -12.5,
+          18.75
+        ],
+        "wins": 4,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -18.75,
+          12.5
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "P10",
+      "right": "Snap",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ],
+        "wins": 2,
+        "losses": 4
+      },
+      "reviewed": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -15.625,
+          12.5
+        ],
+        "wins": 2,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -18.75,
+          9.375
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "P10",
+      "right": "E",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ],
+        "wins": 4,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -6.25,
+          15.625
+        ]
+      },
+      "both_eos": 26
+    },
+    {
+      "left": "P10",
+      "right": "T",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -9.375,
+          28.125
+        ],
+        "wins": 6,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 15.625,
+        "ci95_pp": [
+          -3.125,
+          34.375
+        ],
+        "wins": 8,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -31.25,
+          3.125
+        ]
+      },
+      "both_eos": 21
+    },
+    {
+      "left": "P10",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -15.625,
+        "ci95_pp": [
+          -31.25,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 6
+      },
+      "reviewed": {
+        "delta_pp": -15.625,
+        "ci95_pp": [
+          -31.25,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 6
+      },
+      "truncated": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -12.5,
+          12.5
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "P20",
+      "right": "P40",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 12.5,
+        "ci95_pp": [
+          -3.125,
+          28.125
+        ],
+        "wins": 6,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 12.5,
+        "ci95_pp": [
+          -3.125,
+          28.125
+        ],
+        "wins": 6,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          0.0
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "P20",
+      "right": "ReKV",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 15.625,
+        "ci95_pp": [
+          0.0,
+          31.25
+        ],
+        "wins": 6,
+        "losses": 1
+      },
+      "reviewed": {
+        "delta_pp": 18.75,
+        "ci95_pp": [
+          3.125,
+          34.375
+        ],
+        "wins": 7,
+        "losses": 1
+      },
+      "truncated": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -21.875,
+          3.125
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "P20",
+      "right": "Shared",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -12.5,
+          21.875
+        ],
+        "wins": 5,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -12.5,
+          21.875
+        ],
+        "wins": 5,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -21.95312499999997,
+          3.125
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "P20",
+      "right": "Snap",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -12.5,
+          12.5
+        ],
+        "wins": 2,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -12.5,
+          12.5
+        ],
+        "wins": 2,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -21.875,
+          0.0
+        ]
+      },
+      "both_eos": 26
+    },
+    {
+      "left": "P20",
+      "right": "E",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -6.25,
+          25.0
+        ],
+        "wins": 5,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -6.25,
+          25.0
+        ],
+        "wins": 5,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -15.625,
+          9.375
+        ]
+      },
+      "both_eos": 26
+    },
+    {
+      "left": "P20",
+      "right": "T",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 15.625,
+        "ci95_pp": [
+          0.0,
+          31.25
+        ],
+        "wins": 6,
+        "losses": 1
+      },
+      "reviewed": {
+        "delta_pp": 18.75,
+        "ci95_pp": [
+          3.125,
+          34.375
+        ],
+        "wins": 7,
+        "losses": 1
+      },
+      "truncated": {
+        "delta_pp": -18.75,
+        "ci95_pp": [
+          -34.375,
+          -3.125
+        ]
+      },
+      "both_eos": 22
+    },
+    {
+      "left": "P20",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -25.0,
+          6.25
+        ],
+        "wins": 2,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 5
+      },
+      "truncated": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -15.625,
+          0.0
+        ]
+      },
+      "both_eos": 27
+    },
+    {
+      "left": "P40",
+      "right": "ReKV",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ],
+        "wins": 4,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -6.25,
+          15.625
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "P40",
+      "right": "Shared",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -25.0,
+          9.375
+        ],
+        "wins": 3,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -25.0,
+          9.375
+        ],
+        "wins": 3,
+        "losses": 5
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "P40",
+      "right": "Snap",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -31.25,
+          6.25
+        ],
+        "wins": 3,
+        "losses": 7
+      },
+      "reviewed": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -31.25,
+          6.25
+        ],
+        "wins": 3,
+        "losses": 7
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "P40",
+      "right": "E",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -21.875,
+          15.625
+        ],
+        "wins": 4,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -21.875,
+          15.625
+        ],
+        "wins": 4,
+        "losses": 5
+      },
+      "truncated": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -6.25,
+          25.0
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "P40",
+      "right": "T",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ],
+        "wins": 4,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ]
+      },
+      "both_eos": 21
+    },
+    {
+      "left": "P40",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -21.875,
+        "ci95_pp": [
+          -40.625,
+          -3.125
+        ],
+        "wins": 2,
+        "losses": 9
+      },
+      "reviewed": {
+        "delta_pp": -25.0,
+        "ci95_pp": [
+          -43.75,
+          -6.25
+        ],
+        "wins": 2,
+        "losses": 10
+      },
+      "truncated": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "ReKV",
+      "right": "Shared",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -25.0,
+          6.25
+        ],
+        "wins": 2,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -31.25,
+          3.125
+        ],
+        "wins": 2,
+        "losses": 6
+      },
+      "truncated": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -9.375,
+          9.375
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "ReKV",
+      "right": "Snap",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -15.625,
+        "ci95_pp": [
+          -34.375,
+          3.125
+        ],
+        "wins": 2,
+        "losses": 7
+      },
+      "reviewed": {
+        "delta_pp": -18.75,
+        "ci95_pp": [
+          -37.5,
+          0.0
+        ],
+        "wins": 2,
+        "losses": 8
+      },
+      "truncated": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -12.5,
+          12.5
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "ReKV",
+      "right": "E",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -18.75,
+          6.25
+        ],
+        "wins": 1,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -21.875,
+          3.125
+        ],
+        "wins": 1,
+        "losses": 4
+      },
+      "truncated": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -6.25,
+          18.75
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "ReKV",
+      "right": "T",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -25.0,
+          6.25
+        ]
+      },
+      "both_eos": 21
+    },
+    {
+      "left": "ReKV",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -25.0,
+        "ci95_pp": [
+          -40.625,
+          -9.375
+        ],
+        "wins": 0,
+        "losses": 8
+      },
+      "reviewed": {
+        "delta_pp": -31.25,
+        "ci95_pp": [
+          -46.875,
+          -15.625
+        ],
+        "wins": 0,
+        "losses": 10
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          15.703124999998863
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Shared",
+      "right": "Snap",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          12.5
+        ],
+        "wins": 3,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          12.5
+        ],
+        "wins": 3,
+        "losses": 5
+      },
+      "truncated": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "Shared",
+      "right": "E",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          18.75
+        ],
+        "wins": 3,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -9.375,
+          18.75
+        ],
+        "wins": 3,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Shared",
+      "right": "T",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -6.25,
+          25.0
+        ],
+        "wins": 5,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 12.5,
+        "ci95_pp": [
+          -3.125,
+          31.25
+        ],
+        "wins": 6,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -25.0,
+          6.25
+        ]
+      },
+      "both_eos": 21
+    },
+    {
+      "left": "Shared",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -15.625,
+        "ci95_pp": [
+          -34.375,
+          3.125
+        ],
+        "wins": 2,
+        "losses": 7
+      },
+      "reviewed": {
+        "delta_pp": -18.75,
+        "ci95_pp": [
+          -37.5,
+          0.0
+        ],
+        "wins": 2,
+        "losses": 8
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -12.5,
+          18.75
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "Snap",
+      "right": "E",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -9.375,
+          28.125
+        ],
+        "wins": 6,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -9.375,
+          28.125
+        ],
+        "wins": 6,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Snap",
+      "right": "T",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 15.625,
+        "ci95_pp": [
+          -3.125,
+          34.375
+        ],
+        "wins": 8,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 18.75,
+        "ci95_pp": [
+          0.0,
+          37.5
+        ],
+        "wins": 9,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -28.125,
+          9.375
+        ]
+      },
+      "both_eos": 20
+    },
+    {
+      "left": "Snap",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -25.0,
+          6.25
+        ],
+        "wins": 2,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 5
+      },
+      "truncated": {
+        "delta_pp": 3.125,
+        "ci95_pp": [
+          -6.25,
+          12.5
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "E",
+      "right": "T",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ],
+        "wins": 5,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -9.375,
+          28.125
+        ],
+        "wins": 6,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -15.625,
+        "ci95_pp": [
+          -31.25,
+          0.0
+        ]
+      },
+      "both_eos": 22
+    },
+    {
+      "left": "E",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -18.75,
+        "ci95_pp": [
+          -34.375,
+          -3.125
+        ],
+        "wins": 1,
+        "losses": 7
+      },
+      "reviewed": {
+        "delta_pp": -21.875,
+        "ci95_pp": [
+          -37.5,
+          -6.25
+        ],
+        "wins": 1,
+        "losses": 8
+      },
+      "truncated": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -15.625,
+          6.25
+        ]
+      },
+      "both_eos": 26
+    },
+    {
+      "left": "T",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -25.0,
+        "ci95_pp": [
+          -43.75,
+          -6.25
+        ],
+        "wins": 2,
+        "losses": 10
+      },
+      "reviewed": {
+        "delta_pp": -31.25,
+        "ci95_pp": [
+          -50.0,
+          -12.5
+        ],
+        "wins": 2,
+        "losses": 12
+      },
+      "truncated": {
+        "delta_pp": 12.5,
+        "ci95_pp": [
+          -3.125,
+          31.25
+        ]
+      },
+      "both_eos": 21
+    }
+  ],
+  "records": [
+    {
+      "row": 17,
+      "seed": 71,
+      "paper": "2006.11364",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 159,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 190,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P10": {
+          "error": null,
+          "tokens": 211,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 238,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 290,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 168,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 307,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 235,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 188,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "T": {
+          "error": null,
+          "tokens": 447,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 795,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 36,
+      "seed": 70,
+      "paper": "2110.07905",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 2726,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 3192,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 1289,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 869,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 1682,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 43,
+      "seed": 42,
+      "paper": "2111.01717",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 143,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 147,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P10": {
+          "error": null,
+          "tokens": 187,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 83,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 246,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 480,
+          "eos": true,
+          "truncated": false,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 82,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 185,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 83,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "T": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 76,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 62,
+      "seed": 49,
+      "paper": "2203.07828",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 3069,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 3031,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 481,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 409,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 168,
+      "seed": 68,
+      "paper": "2108.13707",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 3880,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 1019,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 1163,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 3276,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 3156,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 1169,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 2504,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 697,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 2844,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 888,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 196,
+      "seed": 60,
+      "paper": "2212.07725",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 1124,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 2778,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 228,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 670,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 375,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 2269,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 233,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 993,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 298,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "T": {
+          "error": null,
+          "tokens": 180,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 459,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 310,
+      "seed": 72,
+      "paper": "2107.12773",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 177,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 454,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P10": {
+          "error": null,
+          "tokens": 370,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 500,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 609,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 1811,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 308,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 1010,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 464,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 129,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 349,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 354,
+      "seed": 69,
+      "paper": "2205.14021",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 2109,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 2021,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 1913,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 3574,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 647,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 2286,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 1716,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 661,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 1324,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 1197,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 3598,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 355,
+      "seed": 59,
+      "paper": "2205.00535",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 1449,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 776,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 1613,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1012,
+          "eos": true,
+          "truncated": false,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 975,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 1986,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 1804,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 2072,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 1303,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 976,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 2871,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 364,
+      "seed": 56,
+      "paper": "2308.10466",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 2812,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 2022,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 1517,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1642,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 1923,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 2674,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 1023,
+          "eos": true,
+          "truncated": false,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 1428,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 2535,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 391,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 480,
+      "seed": 44,
+      "paper": "2211.11893",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 243,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 267,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        },
+        "P10": {
+          "error": null,
+          "tokens": 270,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 299,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 649,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 376,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 323,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 250,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 155,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        },
+        "T": {
+          "error": null,
+          "tokens": 181,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 208,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 524,
+      "seed": 52,
+      "paper": "2009.01821",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 1703,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 2318,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 2498,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1857,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 340,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 618,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 1596,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 954,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 959,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 470,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 564,
+      "seed": 47,
+      "paper": "2109.13987",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 3120,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 2493,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 4096,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 639,
+      "seed": 64,
+      "paper": "2303.15551",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 1421,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 1338,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P10": {
+          "error": null,
+          "tokens": 890,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1485,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 1684,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 548,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 982,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 1621,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 838,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "T": {
+          "error": null,
+          "tokens": 442,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 1053,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 684,
+      "seed": 73,
+      "paper": "2112.02193",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 1364,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 1719,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        },
+        "P10": {
+          "error": null,
+          "tokens": 1887,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1750,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 2640,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 781,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 1310,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 2609,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 715,
+      "seed": 57,
+      "paper": "2212.06505",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 267,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 97,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 84,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 283,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 341,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 156,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 245,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 137,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 542,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 224,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 364,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 716,
+      "seed": 43,
+      "paper": "2210.13423",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 142,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 491,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 397,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 213,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 316,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 175,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 657,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 495,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 119,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 181,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 266,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 778,
+      "seed": 62,
+      "paper": "2004.01917",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 2716,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 3794,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 1078,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 2307,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 2483,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 928,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 489,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 3290,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 1440,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 1319,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 2054,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 786,
+      "seed": 55,
+      "paper": "2010.07404",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 1483,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 2292,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 1507,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 2107,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 1643,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 746,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 1316,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 1791,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 951,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 830,
+      "seed": 61,
+      "paper": "2101.02110",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 996,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 441,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 1109,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 854,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 539,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 709,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 1048,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 530,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 224,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "T": {
+          "error": null,
+          "tokens": 3134,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 512,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 832,
+      "seed": 45,
+      "paper": "2207.00739",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 237,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 984,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 451,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 241,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 766,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 425,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 523,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 1450,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 270,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 338,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 839,
+      "seed": 53,
+      "paper": "2211.00496",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 846,
+      "seed": 63,
+      "paper": "2203.07145",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 322,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 808,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P10": {
+          "error": null,
+          "tokens": 220,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 333,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 402,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 1679,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 202,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 201,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 955,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "T": {
+          "error": null,
+          "tokens": 1151,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 184,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 864,
+      "seed": 58,
+      "paper": "2303.05427",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 69,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 71,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P10": {
+          "error": null,
+          "tokens": 101,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 72,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 69,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 99,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 75,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 81,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 120,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "T": {
+          "error": null,
+          "tokens": 75,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 67,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 880,
+      "seed": 66,
+      "paper": "2303.15216",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 1673,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 2172,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1744,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 3903,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 3265,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 1122,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 1744,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 1596,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 1997,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 1927,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 897,
+      "seed": 48,
+      "paper": "2009.03443",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 2818,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 4029,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1411,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 3052,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 804,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 3526,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 1031,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 733,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 918,
+      "seed": 50,
+      "paper": "2102.07921",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 244,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 372,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P10": {
+          "error": null,
+          "tokens": 241,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 368,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 205,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 1806,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 195,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 214,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "E": {
+          "error": null,
+          "tokens": 224,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 524,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 217,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 928,
+      "seed": 65,
+      "paper": "2110.12131",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 1066,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 98,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 367,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 98,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 135,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 125,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 388,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 90,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 123,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 106,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 427,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 947,
+      "seed": 67,
+      "paper": "2203.00136",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 1841,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 2649,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P40": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 3724,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 2480,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 950,
+      "seed": 54,
+      "paper": "2206.00885",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 514,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 727,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 847,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1002,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 1928,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 2736,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 3449,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 1162,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 637,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 318,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 2454,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 956,
+      "seed": 46,
+      "paper": "2211.14578",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 1236,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 656,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 1395,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 3852,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 1689,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 1918,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "T": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 967,
+      "seed": 51,
+      "paper": "2303.06468",
+      "results": {
+        "Bonus": {
+          "error": null,
+          "tokens": 3825,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Fixed": {
+          "error": null,
+          "tokens": 1323,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P10": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P40": {
+          "error": null,
+          "tokens": 1151,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "ReKV": {
+          "error": null,
+          "tokens": 1684,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Shared": {
+          "error": null,
+          "tokens": 1139,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Snap": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "E": {
+          "error": null,
+          "tokens": 2659,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "T": {
+          "error": null,
+          "tokens": 2370,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    }
+  ],
+  "diagnostics": {
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "split": "dev",
+    "measured_peaks": 32,
+    "max_allocated_bytes": 17374382080,
+    "all_methods_eos": 16,
+    "methods": {
+      "Bonus": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 12,
+            "strict": 8,
+            "reviewed": 9
+          },
+          "4096": {
+            "truncated": 6,
+            "strict": 9,
+            "reviewed": 10
+          }
+        },
+        "truncated_before_think_end": 6,
+        "truncated_tail_4gram_repeat_mean": 0.32542819499341236,
+        "added_head_group_pages": 300917
+      },
+      "Fixed": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 12,
+            "strict": 7,
+            "reviewed": 9
+          },
+          "4096": {
+            "truncated": 5,
+            "strict": 7,
+            "reviewed": 9
+          }
+        },
+        "truncated_before_think_end": 5,
+        "truncated_tail_4gram_repeat_mean": 0.24822134387351777,
+        "added_head_group_pages": 580200
+      },
+      "P10": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 9,
+            "strict": 9,
+            "reviewed": 11
+          },
+          "4096": {
+            "truncated": 5,
+            "strict": 9,
+            "reviewed": 11
+          }
+        },
+        "truncated_before_think_end": 5,
+        "truncated_tail_4gram_repeat_mean": 0.2561264822134387,
+        "added_head_group_pages": 1304429
+      },
+      "P20": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 10,
+            "strict": 9,
+            "reviewed": 10
+          },
+          "4096": {
+            "truncated": 3,
+            "strict": 11,
+            "reviewed": 12
+          }
+        },
+        "truncated_before_think_end": 3,
+        "truncated_tail_4gram_repeat_mean": 0.3978919631093545,
+        "added_head_group_pages": 705981
+      },
+      "P40": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 10,
+            "strict": 7,
+            "reviewed": 8
+          },
+          "4096": {
+            "truncated": 7,
+            "strict": 7,
+            "reviewed": 8
+          }
+        },
+        "truncated_before_think_end": 7,
+        "truncated_tail_4gram_repeat_mean": 0.47600225861095424,
+        "added_head_group_pages": 385965
+      },
+      "ReKV": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 13,
+            "strict": 5,
+            "reviewed": 5
+          },
+          "4096": {
+            "truncated": 6,
+            "strict": 6,
+            "reviewed": 6
+          }
+        },
+        "truncated_before_think_end": 6,
+        "truncated_tail_4gram_repeat_mean": 0.2957839262187088,
+        "added_head_group_pages": 0
+      },
+      "Shared": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 9,
+            "strict": 9,
+            "reviewed": 10
+          },
+          "4096": {
+            "truncated": 6,
+            "strict": 9,
+            "reviewed": 10
+          }
+        },
+        "truncated_before_think_end": 6,
+        "truncated_tail_4gram_repeat_mean": 0.27865612648221344,
+        "added_head_group_pages": 513640
+      },
+      "Snap": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 10,
+            "strict": 9,
+            "reviewed": 10
+          },
+          "4096": {
+            "truncated": 6,
+            "strict": 11,
+            "reviewed": 12
+          }
+        },
+        "truncated_before_think_end": 6,
+        "truncated_tail_4gram_repeat_mean": 0.31686429512516473,
+        "added_head_group_pages": 0
+      },
+      "E": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 7,
+            "strict": 7,
+            "reviewed": 8
+          },
+          "4096": {
+            "truncated": 4,
+            "strict": 8,
+            "reviewed": 9
+          }
+        },
+        "truncated_before_think_end": 4,
+        "truncated_tail_4gram_repeat_mean": 0.15118577075098816,
+        "added_head_group_pages": 8282982
+      },
+      "T": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 13,
+            "strict": 4,
+            "reviewed": 4
+          },
+          "4096": {
+            "truncated": 9,
+            "strict": 6,
+            "reviewed": 6
+          }
+        },
+        "truncated_before_think_end": 9,
+        "truncated_tail_4gram_repeat_mean": 0.42160737812911725,
+        "added_head_group_pages": 0
+      },
+      "F": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 10,
+            "strict": 11,
+            "reviewed": 12
+          },
+          "4096": {
+            "truncated": 5,
+            "strict": 14,
+            "reviewed": 16
+          }
+        },
+        "truncated_before_think_end": 5,
+        "truncated_tail_4gram_repeat_mean": 0.2316205533596838,
+        "added_head_group_pages": 0
+      }
+    }
+  }
+}
