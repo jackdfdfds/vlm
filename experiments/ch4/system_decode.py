@@ -23,8 +23,12 @@ import time
 
 import numpy as np
 
+from experiments.ch4.temporal_policy import TEMPORAL, WindowRanker, cap_quarter, observe
 
 PERIOD = {"F": 0, "T": 0, "E": 1, "A20": 20, "D20": 20}
+OBSERVED = (*TEMPORAL, "Window")
+PERIOD.update(dict.fromkeys((*OBSERVED, "Bonus"), 20))
+ASYNC = ("E", "A20", "Bonus", *OBSERVED)
 PAGE = 4
 GREEDY = "full_greedy_fixed_replay"
 
@@ -66,7 +70,8 @@ def trace_hash(history):
 
 class Cache:
     """Post-RoPE KV offload. Prompt, spatial anchors and all generated text stay live."""
-    def __init__(self, runner, config, method, batch, steps, ids, grid):
+    def __init__(self, runner, config, method, batch, steps, ids, grid, window_model=None,
+                 cap=False):
         import torch
         from vlm_shelf.mrope import SessionPositionTracker, compute_mrope_cos_sin
         from vlm_shelf.spatial_paging import build_spatial_page_layout
@@ -82,6 +87,8 @@ class Cache:
         self.steps = steps
         self.kv, self.cpu, self.active, self.directory = {}, {}, {}, {}
         self.history = []
+        self.cap = cap
+        self.live_ids = {} if cap or method == "Bonus" else None
         self.h2d = self.d2h = self.down_idx = self.up_idx = self.changes = 0
         self.shallow = config.resolve_shallow_layers(meta.num_layers, is_qwen3_vl=True)
         self.tracker = SessionPositionTracker(batch, meta.spatial_merge_size,
@@ -121,7 +128,13 @@ class Cache:
         self.stride_pages = math.ceil((self.deep_len + steps) / PAGE)
         centroid = torch.cat(centers, dim=1)[:, None, :].expand(3, batch, -1)
         self.centroid = compute_mrope_cos_sin(adapter.rotary_emb, centroid, adapter.dtype, adapter.device)
-        self.stream = torch.cuda.Stream() if method in ("E", "A20") else torch.cuda.current_stream()
+        self.stream = torch.cuda.Stream() if method in ASYNC else torch.cuda.current_stream()
+        if method in TEMPORAL:
+            self.memory = {i: torch.zeros((batch, self.h, self.pages), dtype=torch.float32,
+                                          device=adapter.device) for i in self.directory}
+        if method == "Window":
+            self.group_id = {g[0]: j for j, g in enumerate(groups)}
+            self.window = WindowRanker(window_model, (batch, self.h, self.pages), self.k, adapter.device)
         self.ready = [torch.cuda.Event() for _ in range(2)]
         self.used = [False, False]
         # Gather from a CPU archive into two pinned slots, one H2D per layer.
@@ -131,7 +144,7 @@ class Cache:
             self.stage = torch.empty(shape, dtype=adapter.dtype, device=adapter.device)
             self.stream.wait_stream(torch.cuda.current_stream())
 
-    def route(self, i, qpre, q, resident):
+    def score(self, i, qpre, q, resident):
         from vlm_shelf.mrope import score_pages_with_bounds
         t, a = self.t, self.a
         b, h, g = self.batch, self.h, self.group_q
@@ -144,7 +157,10 @@ class Cache:
             last, qpre[:, :, -1:].contiguous(), d.get_m_pre(a.dtype), d.get_M_pre(a.dtype),
             d.cos_bar, d.sin_bar, scorer_mode=self.cfg.scorer_mode, bound_mode=self.cfg.bound_mode,
             normalize_per_query_softmax=True, ellipsoid_beta=self.cfg.ellipsoid_beta, sink_lse=sink)
-        return scores.view(b, h, g, self.pages).mean(2).topk(self.k).indices
+        return scores.view(b, h, g, self.pages).mean(2)
+
+    def route(self, i, qpre, q, resident):
+        return self.score(i, qpre, q, resident).topk(self.k).indices
 
     def archive(self, i, qpre, q, kpre, k, v):
         t, b, h, d = self.t, self.batch, self.h, self.d
@@ -164,6 +180,8 @@ class Cache:
             self.directory[i].append(pre.amin(3), pre.amax(3), *self.centroid)
             self.selected = self.route(i, qpre, q, buffers[0][:, :, self.offset:self.deep_len])
             self.active[i] = self.selected.cpu().numpy().reshape(b*h, self.k)
+            if self.live_ids is not None:
+                self.live_ids[i] = self.selected
             self.history.append((0, i, self.active[i].copy()))
             self.down_idx += self.selected.numel() * self.selected.element_size()
         self.cpu[i] = []
@@ -176,11 +194,16 @@ class Cache:
             dst[:, :, :self.offset].copy_(paged.gather(2, gather).flatten(2, 3))
         self.kv[i] = buffers
 
-    def select_changes(self, i, qpre, q, resident, step):
-        wanted = self.route(i, qpre, q, resident)
+    def select_changes(self, i, wanted, step):
         self.down_idx += wanted.numel() * wanted.element_size()
+        if self.live_ids is not None:
+            self.live_ids[i] = wanted
         src, dst = page_delta(self.active[i], wanted.cpu().numpy().reshape(-1, self.k),
                               self.pages, self.stride_pages)
+        if self.cap:
+            counts = np.bincount(src // self.pages, minlength=self.batch * self.h)
+            if counts.max() > max(1, self.k // 4):
+                raise AssertionError("Per-head swap limit exceeded")
         # The blocking CPU read above also completes previous group users on
         # the compute stream; the snapshots require no further GPU transfers.
         self.history.append((step, i, self.active[i].copy()))
@@ -214,9 +237,20 @@ class Cache:
         past = (self.deep_len if deep else self.prompt) + step - 1
         for data, dst in zip((k, v), self.kv[i]):
             dst[:, :, past:past+1].copy_(data)
-        if deep and due(self.method, step):
-            if self.entry[i] == i:
-                self.select_changes(i, qpre, q, self.kv[i][0][:, :, self.offset:past+1], step)
+        refresh = deep and due(self.method, step)
+        if deep and self.entry[i] == i and (refresh or (self.method in OBSERVED and step % 5 == 0)):
+            resident = self.kv[i][0][:, :, self.offset:past+1]
+            scores = self.score(i, qpre, q, resident)
+            if self.method in TEMPORAL:
+                scores = observe(scores, self.memory[i], self.method, True, refresh)
+            elif self.method == "Window":
+                scores = self.window.update(scores, self.group_id[i], step, rank=refresh)
+            elif self.method == "Bonus":
+                scores = scores + self.t.zeros_like(scores).scatter_(-1, self.live_ids[i], 0.0001)
+            if refresh:
+                wanted = cap_quarter(scores, self.live_ids[i]) if self.cap else scores.topk(self.k).indices
+                self.select_changes(i, wanted, step)
+        if refresh:
             if self.entry[i] == i or self.method == "D20":
                 self.enqueue(i)
             if len(self.src):
@@ -244,7 +278,7 @@ class Cache:
                                                  past_len=k.shape[2]-q.shape[2], use_flash_if_cuda=False)
             x = a.finish_decoder_layer(i, x, attention, visual_pos_masks=masks,
                                        deepstack_visual_embeds=deepstack)
-            if (self.method in ("A20", "E") and due(self.method, step) and
+            if (self.method in ASYNC and due(self.method, step) and
                     i >= self.shallow and self.entry.get(i+1) == self.entry[i]):
                 self.enqueue(i+1)
         return a.compute_logits(x[:, -1:])[:, -1].argmax(-1)
@@ -311,7 +345,7 @@ def greedy_tokens(runner, cfg, encoded, steps):
     return tokens
 
 
-def measure(runner, cfg, method, encoded, tokens, verify):
+def measure(runner, cfg, method, encoded, tokens, verify, window_model=None, cap=False):
     import torch
     import psutil
     process = psutil.Process()
@@ -325,7 +359,7 @@ def measure(runner, cfg, method, encoded, tokens, verify):
     start = time.perf_counter()
     ids = encoded["input_ids"].to(runner.adapter.device)
     grid = encoded["image_grid_thw"]
-    cache = Cache(runner, cfg, method, batch, steps, ids, grid)
+    cache = Cache(runner, cfg, method, batch, steps, ids, grid, window_model=window_model, cap=cap)
     predictions = [cache.forward(ids, pixels=encoded["pixel_values"], grid=grid)]
     torch.cuda.synchronize()
     first = time.perf_counter()
@@ -368,6 +402,10 @@ def main():
     parser.add_argument("--data", type=Path, default=Path("/content/val.parquet"))
     parser.add_argument("--out", type=Path, required=True, help="New JSONL file, one line per trial")
     parser.add_argument("--batches", type=int, nargs="+", default=[1, 4, 8, 16])
+    parser.add_argument("--start", type=int, default=0, help="First Dev index in the isolated split")
+    parser.add_argument("--fit", type=Path, help="Frozen coefficients for the Window method")
+    parser.add_argument("--cap-quarter", action="store_true",
+                        help="Limit positive swaps to max(1, floor(K/4)) per refresh and KV head")
     parser.add_argument("--images", type=int, choices=(1, 4), nargs="+", default=[1, 4])
     parser.add_argument("--methods", nargs="+", choices=list(PERIOD), default=["F", "T", "E", "A20"])
     parser.add_argument("--steps", type=int, default=24)
@@ -378,12 +416,12 @@ def main():
                         help="Untimed greedy Full source, fixed length past EOS, up to 20 warmup steps per trial")
     args = parser.parse_args()
     count = max(args.batches) * max(args.images)
-    if (min(args.batches) < 1 or count > 200 or args.steps < 1 or args.repeats < 1 or
+    if (min(args.batches) < 1 or args.start < 0 or args.start+count > 200 or args.steps < 1 or args.repeats < 1 or
             args.warmup < 0 or args.side < 224 or args.side % 32):
         parser.error("Need positive steps and batches, up to 200 Dev images and side divisible by 32")
     if args.out.exists():
         parser.error("Use a new output path")
-    if args.steps < 20 and any(m in ("D20", "A20") for m in args.methods):
+    if args.steps < 20 and any(PERIOD[m] == 20 for m in args.methods):
         print("WARNING: <20 steps will not exercise periodic refresh", flush=True)
 
     import torch
@@ -395,7 +433,20 @@ def main():
 
     torch.manual_seed(42)
     torch.set_num_threads(1)
-    records, _ = load_isolated_charxiv_split(args.data, max_sessions=count)
+    records, _ = load_isolated_charxiv_split(args.data, max_sessions=args.start+count)
+    records = records[args.start:]
+    if ("Window" in args.methods) != bool(args.fit):
+        parser.error("Use --fit exactly when benchmarking Window")
+    window_model, fit_sha = None, None
+    if args.fit:
+        from experiments.ch4.window_predictor import load_model
+        window_model, fit_sha = load_model(args.fit)
+        for r in records:
+            paper = hashlib.sha256(r["image_id"].encode()).hexdigest()
+            digest = hashlib.sha256(r["image_bytes"]).hexdigest()
+            if any(m["row"] == r["row_idx"] or m["paper_sha256"] == paper
+                   or m["image_sha256"] == digest for m in window_model["training"]):
+                parser.error("Training and evaluation data overlap")
     cfg, _ = load_frozen_ch3_config(Path("configs/frozen_ch3.yaml"), tier="standard")
     model, processor = load_qwen_vl_backbone(args.model, "cuda", "bfloat16", 256*28**2, 1024*28**2)
     runner = MultiTurnSessionRunner(model, processor)
@@ -406,6 +457,10 @@ def main():
                    mode=GREEDY if args.full_replay else "fixed_text_replay", warmup=args.warmup,
                    warmup_steps=warm_steps,
                    warmup_schedule="each_trial" if args.full_replay else "first_trial_only")
+    if args.start or fit_sha:
+        version.update(dev_start=args.start, fit_sha256=fit_sha)
+    if args.cap_quarter:
+        version["cap_quarter"] = True
     with torch.inference_mode(), args.out.open("x", encoding="utf-8") as f:
         for images in args.images:
             for batch in args.batches:
@@ -444,9 +499,11 @@ def main():
                             phase = "warmup"
                             if args.full_replay or rep == 0:
                                 for _ in range(args.warmup):
-                                    measure(runner, cfg, method, encoded, tokens[:, :warm_steps], False)
+                                    measure(runner, cfg, method, encoded, tokens[:, :warm_steps], False,
+                                            window_model, args.cap_quarter)
                             phase = "measured"
-                            row.update(measure(runner, cfg, method, encoded, tokens, True))
+                            row.update(measure(runner, cfg, method, encoded, tokens, True,
+                                               window_model, args.cap_quarter))
                             digest = row["argmax_sha256"]
                             key = "periodic" if method in ("D20", "A20") else method
                             row["argmax_matches_first"] = hashes.setdefault(key, digest) == digest

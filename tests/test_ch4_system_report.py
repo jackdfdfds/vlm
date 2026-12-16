@@ -16,6 +16,19 @@ def sample(name, status="ok"):
 
 
 class PairedReplay(TestCase):
+    def test_window_run_identity(self):
+        row = dict(sample("Window"), fit_sha256="a"*64, dev_start=64,
+                   k=6, added_head_group_pages=0, refresh_kv_h2d_bytes=0)
+        res = aggregate([row], [1], [1], ["Window"], 1)
+        self.assertEqual(res["configuration"]["fit_sha256"], "a"*64)
+        self.assertEqual(res["configuration"]["dev_start"], 64)
+        for change in (dict(fit_sha256="b"*64), dict(dev_start=63),
+                       dict(cap_quarter=True), dict(fit_sha256=None)):
+            with self.assertRaises(ValueError):
+                aggregate([row, dict(row, rep=1, **change)], [1], [1], ["Window"], 2)
+        for name in ("H5", "Window", "Mean5", "Bonus", "EMA8"):
+            self.assertEqual(step_costs([1]*45, name), (2, 1, 1))
+
     def test_checkpoint_provenance(self):
         def block(dev):
             n = len(dev)

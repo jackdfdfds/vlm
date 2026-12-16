@@ -15,6 +15,7 @@ import time
 import torch
 import torch.nn.functional as nnf
 from PIL import Image
+from experiments.ch4.temporal_policy import TEMPORAL, WindowRanker, observe
 
 from experiments.ch4.probe import (
     MultiTurnSessionRunner, load_frozen_ch3_config, load_isolated_charxiv_split,
@@ -44,8 +45,9 @@ def limited(old, scores, shared):
 
 
 class Decoder:
-    def __init__(self, labels, graph=True, prior=None):
+    def __init__(self, labels, graph=True, prior=None, window_model=None):
         self.labels = labels
+        self.window_model = window_model
         self.graph = graph
         self.prior = prior
         self.static = {}
@@ -99,10 +101,18 @@ class Decoder:
         page_idx = indices.view(-1, 4)
         modes = {"T":0, "E":1, "P10":10, "P20":20, "P40":40,
                  "Fixed":20, "Shared":20, "Bonus":20}
+        modes.update(dict.fromkeys(TEMPORAL, 20))
+        modes["Window"] = 20
         periods = torch.tensor([modes.get(p, 0) for p in self.labels], device=device)
         shallow = shelf.shallow_layers
         initial = [x[:1].expand(b, -1, -1).clone() for x in active.values()]
         live = [x.clone() for x in initial]
+        # Index by method, not lane: extensions compact the surviving lanes.
+        memory = {(name, group): torch.zeros((h, len(page_idx)), device=device, dtype=torch.float32)
+                  for name in labels if name in TEMPORAL for group in range(len(live))}
+        if "Window" in labels:
+            window = WindowRanker(self.window_model, (h, len(page_idx)), k, device)
+            memory.update(window.state)
         text_step = torch.ones(1, dtype=torch.long, device=device)
         input_id = torch.zeros((b, 1), dtype=torch.long, device=device)
         additions = torch.zeros(b, dtype=torch.long, device=device)
@@ -123,6 +133,8 @@ class Decoder:
             slot = text_step + prefix-1
             valid = offsets <= slot
             due = ((text_step % periods.clamp_min(1)) == 0) & (periods > 0)
+            if memory:
+                sample, refresh = (text_step % 5 == 0), (text_step % 20 == 0)
             additions.zero_()
             for i, layer in enumerate(a.lm.layers):
                 pre, q, _, key, val = a.project_qkv(i, layer.input_layernorm(x), cos, sin)
@@ -148,6 +160,12 @@ class Decoder:
                         elif name == "Bonus":
                             bias = torch.zeros_like(scores[j]).scatter_(-1, prev[j], .0001)
                             new[j].copy_((scores[j]+bias).topk(k).indices)
+                        elif name in TEMPORAL:
+                            rank = observe(scores[j], memory[name, group], name, sample, refresh)
+                            new[j].copy_(rank.topk(k).indices)
+                        elif name == "Window":
+                            rank = window.update(scores[j], group, text_step)
+                            new[j].copy_(rank.topk(k).indices)
                     diff = ~(new.unsqueeze(-1) == prev.unsqueeze(-2)).any(-1)
                     additions.add_(diff.sum((1,2)) * due)
                     prev.copy_(torch.where(due[:,None,None], new, prev))
@@ -167,19 +185,29 @@ class Decoder:
 
         def capture():
             snapshot = [x.clone() for x in live]
+            saved_memory = {key: value.clone() for key, value in memory.items()}
             stream = torch.cuda.Stream()
             stream.wait_stream(torch.cuda.current_stream())
             with torch.cuda.stream(stream):
-                for _ in range(3):
-                    warm = step()
+                warm = step()
+                for _ in range(2):
+                    step()
             torch.cuda.current_stream().wait_stream(stream)
             graph = torch.cuda.CUDAGraph()
+            # Warmup must not advance the temporal state seen by the real step.
+            for p, old in zip(live, snapshot):
+                p.copy_(old)
+            for key, old in saved_memory.items():
+                memory[key].copy_(old)
+            stream.wait_stream(torch.cuda.current_stream())
             with torch.cuda.graph(graph, stream=stream):
                 captured = step()
             graph.replay()
             torch.testing.assert_close(warm.values, captured.values, atol=.01, rtol=.001)
             for p, old in zip(live, snapshot):
                 p.copy_(old)
+            for key, old in saved_memory.items():
+                memory[key].copy_(old)
             return graph, captured
 
         if self.graph:
@@ -264,13 +292,32 @@ def main():
     p.add_argument("--extend-from", type=Path, nargs="+",
                    help="Original shards only. Replay old lanes exactly before extending the cap.")
     labels = ["F","T","E","P10","P20","P40","Fixed","Shared","Bonus","Snap","ReKV"]
-    p.add_argument("--labels", nargs="+", choices=labels, default=labels)
+    p.add_argument("--labels", nargs="+", choices=labels+list(TEMPORAL)+["Window"], default=labels)
+    p.add_argument("--fit", type=Path, help="Frozen coefficients for Window")
+    p.add_argument("--trace-dir", type=Path, help="Also replay up to 512 Full decode inputs at stride 1")
     args = p.parse_args()
     if args.count <= 0 or args.start < 0 or args.limit < 1 or len(set(args.labels)) != len(args.labels):
         p.error("Bad count, start, limit or duplicate label")
     records, meta = load_isolated_charxiv_split(args.data, split=args.split, max_sessions=args.start+args.count)
     if len(records) != args.start+args.count:
         p.error("Split too small")
+    if ("Window" in args.labels) != bool(args.fit):
+        p.error("Use --fit exactly when the Window lane is requested")
+    if args.trace_dir and "F" not in args.labels:
+        p.error("Dense replay needs a Full lane")
+    window_model, fit_sha = None, None
+    if args.fit:
+        from experiments.ch4.window_predictor import load_model
+        window_model, fit_sha = load_model(args.fit)
+        for r in records[args.start:]:
+            paper = hashlib.sha256(r["image_id"].encode()).hexdigest()
+            digest = hashlib.sha256(r["image_bytes"]).hexdigest()
+            if any(m["row"] == r["row_idx"] or m["paper_sha256"] == paper
+                   or m["image_sha256"] == digest for m in window_model["training"]):
+                p.error("Training and evaluation data overlap")
+        print("Window", fit_sha, flush=True)
+    if args.trace_dir:
+        args.trace_dir.mkdir(parents=True, exist_ok=False)
     print(meta)
     args.out.mkdir(parents=True, exist_ok=False)
     model, processor = load_qwen_vl_backbone(args.model,"cuda","bfloat16",256*28**2,1024*28**2)
@@ -293,7 +340,7 @@ def main():
             prior = json.loads(paths[0].read_text(encoding="utf-8"))
             if "extension" in prior:
                 raise ValueError("Extend directly from the original run to preserve batch shapes")
-            if (list(prior["results"]) != args.labels or prior["limit"] >= args.limit
+            if (prior.get("fit_sha256") != fit_sha or list(prior["results"]) != args.labels or prior["limit"] >= args.limit
                     or prior["seed"] != seed or prior["split"] != args.split
                     or prior.get("seed_mode", "legacy") != args.seed_mode
                     or prior.get("model", Path(args.model).name) != Path(args.model).name
@@ -305,7 +352,7 @@ def main():
         if reused:
             result = prior.copy()
         else:
-            decoder = Decoder(args.labels, not args.eager, prior=prior)
+            decoder = Decoder(args.labels, not args.eager, prior=prior, window_model=window_model)
             result = probe(runner,cfg,Image.open(io.BytesIO(raw)).convert("RGB"),record["question"],
                            seed,args.limit,decoder=decoder)
         if prior:
@@ -320,9 +367,15 @@ def main():
                       gpu=torch.cuda.get_device_name(), split=args.split, model=Path(args.model).name,
                       peak_bytes=prior["peak_bytes"] if reused else torch.cuda.max_memory_allocated(),
                       elapsed_s=time.perf_counter()-start)
+        if fit_sha:
+            result["fit_sha256"] = fit_sha
         (args.out/f"{i}.json").write_text(json.dumps(result),encoding="utf-8")
         print(i, round(result["elapsed_s"],1), [len(v["tokens"]) for v in result["results"].values()],
               flush=True)
+        if args.trace_dir:
+            from experiments.ch4.groups import run_one
+            image = Image.open(io.BytesIO(raw)).convert("RGB")
+            run_one(runner, cfg, image, result, 512, 1, args.trace_dir / str(i))
 
 
 if __name__=="__main__":

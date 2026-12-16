@@ -352,6 +352,71 @@ def system_figure(one, four):
     return fig
 
 
+def temporal_figure(folder):
+    """Show paired differences and independent generation outcomes on the same charts."""
+    replay, window, controls, quality = [
+        json.loads((folder / f"{name}.json").read_text(encoding="utf-8-sig"))
+        for name in ("replay", "window", "controls", "quality")
+    ]
+    cfg = replay["protocol"]
+    n = cfg["images"]
+    traces = {r["row"]: r["trace_sha256"] for r in replay["records"]}
+    if (len(traces) != n or quality["charts"] != n
+            or set(traces) != {r["row"] for r in quality["records"]}
+            or any({r["row"]: r["trace_sha256"] for r in d["records"]} != traces
+                   for d in (window, controls))
+            or not quality["fit_sha256"] == window["protocol"]["fit_sha256"]
+            == controls["protocol"]["window_fit_sha256"]):
+        raise ValueError("Different chart sets, traces or window predictors")
+    fig = document("相同换页量下的视觉注意力覆盖与独立问答结果",
+                   f"CharXiv 开发集   /   {n} 张图   /   Full 回放 {cfg['steps']:,} 步"
+                   f"   /   双轮问答每题 1 个种子，第二轮上限 {quality['limit']:,} 个词元", 5.6)
+    a = fig.add_axes([.195, .225, .303, .50])
+    b = fig.add_axes([.648, .225, .304, .50])
+    fig.text(.044, .785, "等交换页数的覆盖率差值（百分点）", fontsize=12, weight="bold")
+    fig.text(.572, .785, "掩码自由生成（题数）", fontsize=12, weight="bold")
+    pairs = [(replay, "H5", "P20"), (replay, "H5", "EMA8"),
+             (window, "Window", "P20"), (controls, "Window", "Current"),
+             (window, "Window", "EMA8"), (controls, "Window", "NoPeers")]
+    a.set_yticks(range(len(pairs)), [f"{l} − {r}" for _, l, r in pairs], fontsize=10)
+    a.axvline(0, lw=1.1, ls="--", color=MUTED)
+    for y, (data, left, right) in enumerate(pairs):
+        pair = data["comparisons"][f"{left}_minus_{right}_matched"]
+        if any(r["methods"][pair["left"]]["added"] != r["methods"][pair["right"]]["added"]
+               for r in data["records"]):
+            raise ValueError("Unmatched temporal exchange counts")
+        stats = pair["coverage_pct"]
+        diff = stats["mean_diff_pp"]
+        low, high = stats["bootstrap_95_pp"]
+        color = TEAL if low > 0 else ORANGE if high < 0 else MUTED
+        a.hlines(y, low, high, color=color, lw=2.3)
+        a.scatter(diff, y, s=58, color=color, edgecolor="white", zorder=3)
+        a.annotate(f"{diff:+.3f}", (high, y), xytext=(7, 0),
+                   textcoords="offset points", va="center", color=color, fontsize=10)
+    a.margins(x=.06)
+    a.set_xlim(right=a.get_xlim()[1] + .34 * np.ptp(a.get_xlim()))
+    a.xaxis.set_major_locator(MaxNLocator(6))
+    labels = ["F", "P20", "H5", "Mean5", "EMA8", "Window"]
+    b.set_yticks(range(len(labels)), ["Full"] + labels[1:])
+    for key, label, color, shift in (("strict", "严格答对", BLUE, -.17),
+                                     ("truncated", "截断", ORANGE, .17)):
+        counts = [quality["totals"][m][key] for m in labels]
+        bars = b.barh(np.arange(len(labels)) + shift, counts, .29, color=color, label=label)
+        b.bar_label(bars, padding=4, fontsize=9, color=color)
+    b.legend(loc="lower right", bbox_to_anchor=(1.04, 1.07), ncols=2,
+             columnspacing=1.1, handlelength=1.3, handletextpad=.4)
+    b.set_xlim(0, b.get_xlim()[1] * 1.08)
+    b.xaxis.set_major_locator(MaxNLocator(6, integer=True))
+    for ax in (a, b):
+        ax.set_ylim(len(labels) - .46, -.54)
+        ax.grid(axis="x", color=GRID, lw=.8)
+    fig.text(.044, .095, "左图每对方法在每次刷新时逐层组、逐头配平换页量。横线为按论文配对重采样的 95% 区间，灰色表示区间含零。",
+             color=MUTED, fontsize=9.7)
+    fig.text(.044, .044, "右图按各方法独立生成的答案计分，截断计错，未配平换页量。问答和回放使用相同图表，覆盖率不能替代正确率。",
+             color=MUTED, fontsize=9.7)
+    return fig
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dense", type=Path)
@@ -359,14 +424,17 @@ def main():
     parser.add_argument("--transport", type=Path)
     parser.add_argument("--long-one", type=Path, help="system_report JSON, single image, 1024 steps")
     parser.add_argument("--long-four", type=Path, help="system_report JSON, four images, 256 steps")
+    parser.add_argument("--temporal", type=Path, help="Directory of replay, window, controls and quality reports")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if bool(args.long_one) != bool(args.long_four):
         parser.error("Supply both --long-one and --long-four")
-    if not (args.dense or args.groups or args.transport or args.long_one):
+    if not (args.dense or args.groups or args.transport or args.long_one or args.temporal):
         parser.error("Supply at least one input JSON")
     style()
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.temporal:
+        export(temporal_figure(args.temporal), args.out, "validation")
     if args.long_one:
         one, four = [json.loads(src.read_text(encoding="utf-8-sig"))
                      for src in (args.long_one, args.long_four)]

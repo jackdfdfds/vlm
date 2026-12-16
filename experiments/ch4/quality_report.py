@@ -121,11 +121,13 @@ def load_shards(folders, count=None, seeds=1, labels=None):
                     raise ValueError("Same image attached to different rows")
                 limits.add(limit)
                 protocols.add(tuple(json.dumps(item.get(key), sort_keys=True) for key in
-                                    ("gpu", "split", "model", "sampling", "seed_mode")))
+                                    ("gpu", "split", "model", "sampling", "seed_mode", "fit_sha256")))
                 key = row, seed
                 values = item["results"]
                 if not isinstance(values, dict) or not values or not all(k.strip() for k in values):
                     raise ValueError("Missing method records")
+                if "Window" in values and not re.fullmatch("[0-9a-f]{64}", item.get("fit_sha256") or ""):
+                    raise ValueError("Missing or invalid Window fit hash")
                 if key in records:
                     prior = records[key]
                     if prior["results"].keys() & values.keys():
@@ -303,6 +305,9 @@ def report(records, baseline=None, draws=5000, random_seed=42):
                   bootstrap=dict(draws=draws, seed=random_seed, unit="paper", adjusted=False),
                   totals=summary, comparisons=comparisons, records=rows,
                   diagnostics=diagnostics(records, scores, methods))
+    first = next(iter(records.values()))
+    if first.get("fit_sha256"):
+        output["fit_sha256"] = first["fit_sha256"]
     if baseline is not None:
         output["baseline"] = _baseline(records, baseline, scores, draws, random_seed)
     return output

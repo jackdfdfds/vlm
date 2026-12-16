@@ -1,0 +1,2 @@
+# The training fingerprints include the exact bytes of the frozen JSON files.
+*_fit.json text eol=lf

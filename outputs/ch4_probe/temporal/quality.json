@@ -1,0 +1,2861 @@
+{
+  "protocol": "local-charxiv-v1 (not official); all planned pairs incl. failures",
+  "scorer_sha256": "0c8015633535d1bfab2b4e663cdc7ebc697d0212cff6edf958de99cd6176700f",
+  "limit": 4096,
+  "pairs": 32,
+  "charts": 32,
+  "papers": 32,
+  "bootstrap": {
+    "draws": 5000,
+    "seed": 42,
+    "unit": "paper",
+    "adjusted": false
+  },
+  "totals": {
+    "EMA8": {
+      "eos": 25,
+      "think_end": 25,
+      "truncated": 7,
+      "parsed": 25,
+      "strict": 6,
+      "reviewed": 6,
+      "tokens": 54268,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 18.75,
+      "reviewed_pct": 18.75,
+      "truncated_pct": 21.875,
+      "parsed_pct": 78.125
+    },
+    "H5": {
+      "eos": 27,
+      "think_end": 27,
+      "truncated": 5,
+      "parsed": 27,
+      "strict": 8,
+      "reviewed": 8,
+      "tokens": 51229,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 25.0,
+      "reviewed_pct": 25.0,
+      "truncated_pct": 15.625,
+      "parsed_pct": 84.375
+    },
+    "Mean5": {
+      "eos": 24,
+      "think_end": 23,
+      "truncated": 8,
+      "parsed": 23,
+      "strict": 6,
+      "reviewed": 6,
+      "tokens": 58971,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 18.75,
+      "reviewed_pct": 18.75,
+      "truncated_pct": 25.0,
+      "parsed_pct": 71.875
+    },
+    "P20": {
+      "eos": 29,
+      "think_end": 28,
+      "truncated": 3,
+      "parsed": 28,
+      "strict": 3,
+      "reviewed": 3,
+      "tokens": 45865,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 9.375,
+      "reviewed_pct": 9.375,
+      "truncated_pct": 9.375,
+      "parsed_pct": 87.5
+    },
+    "Window": {
+      "eos": 21,
+      "think_end": 21,
+      "truncated": 11,
+      "parsed": 21,
+      "strict": 6,
+      "reviewed": 6,
+      "tokens": 61937,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 18.75,
+      "reviewed_pct": 18.75,
+      "truncated_pct": 34.375,
+      "parsed_pct": 65.625
+    },
+    "F": {
+      "eos": 27,
+      "think_end": 27,
+      "truncated": 5,
+      "parsed": 27,
+      "strict": 10,
+      "reviewed": 10,
+      "tokens": 41316,
+      "n": 32,
+      "failed": 0,
+      "strict_pct": 31.25,
+      "reviewed_pct": 31.25,
+      "truncated_pct": 15.625,
+      "parsed_pct": 84.375
+    }
+  },
+  "comparisons": [
+    {
+      "left": "EMA8",
+      "right": "H5",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ],
+        "wins": 3,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ],
+        "wins": 3,
+        "losses": 5
+      },
+      "truncated": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -12.5,
+          25.0
+        ]
+      },
+      "both_eos": 21
+    },
+    {
+      "left": "EMA8",
+      "right": "Mean5",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -3.125,
+        "ci95_pp": [
+          -18.75,
+          12.5
+        ]
+      },
+      "both_eos": 21
+    },
+    {
+      "left": "EMA8",
+      "right": "P20",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -3.125,
+          25.0
+        ],
+        "wins": 4,
+        "losses": 1
+      },
+      "reviewed": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -3.125,
+          25.0
+        ],
+        "wins": 4,
+        "losses": 1
+      },
+      "truncated": {
+        "delta_pp": 12.5,
+        "ci95_pp": [
+          -3.125,
+          28.125
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "EMA8",
+      "right": "Window",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          3.125
+        ]
+      },
+      "both_eos": 19
+    },
+    {
+      "left": "EMA8",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 5
+      },
+      "truncated": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ]
+      },
+      "both_eos": 22
+    },
+    {
+      "left": "H5",
+      "right": "Mean5",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ],
+        "wins": 4,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ],
+        "wins": 4,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -21.875,
+          3.125
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "H5",
+      "right": "P20",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 15.625,
+        "ci95_pp": [
+          0.0,
+          31.25
+        ],
+        "wins": 6,
+        "losses": 1
+      },
+      "reviewed": {
+        "delta_pp": 15.625,
+        "ci95_pp": [
+          0.0,
+          31.25
+        ],
+        "wins": 6,
+        "losses": 1
+      },
+      "truncated": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ]
+      },
+      "both_eos": 25
+    },
+    {
+      "left": "H5",
+      "right": "Window",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ],
+        "wins": 5,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 6.25,
+        "ci95_pp": [
+          -9.375,
+          21.875
+        ],
+        "wins": 5,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -18.75,
+        "ci95_pp": [
+          -37.5,
+          0.0
+        ]
+      },
+      "both_eos": 19
+    },
+    {
+      "left": "H5",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ],
+        "wins": 3,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ],
+        "wins": 3,
+        "losses": 5
+      },
+      "truncated": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Mean5",
+      "right": "P20",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -6.25,
+          25.0
+        ],
+        "wins": 5,
+        "losses": 2
+      },
+      "reviewed": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -6.25,
+          25.0
+        ],
+        "wins": 5,
+        "losses": 2
+      },
+      "truncated": {
+        "delta_pp": 15.625,
+        "ci95_pp": [
+          0.0,
+          31.25
+        ]
+      },
+      "both_eos": 23
+    },
+    {
+      "left": "Mean5",
+      "right": "Window",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "reviewed": {
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          -15.625,
+          15.625
+        ],
+        "wins": 3,
+        "losses": 3
+      },
+      "truncated": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -25.0,
+          6.25
+        ]
+      },
+      "both_eos": 19
+    },
+    {
+      "left": "Mean5",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 5
+      },
+      "truncated": {
+        "delta_pp": 9.375,
+        "ci95_pp": [
+          -6.25,
+          25.0
+        ]
+      },
+      "both_eos": 22
+    },
+    {
+      "left": "P20",
+      "right": "Window",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -21.875,
+          3.125
+        ],
+        "wins": 1,
+        "losses": 4
+      },
+      "reviewed": {
+        "delta_pp": -9.375,
+        "ci95_pp": [
+          -21.875,
+          3.125
+        ],
+        "wins": 1,
+        "losses": 4
+      },
+      "truncated": {
+        "delta_pp": -25.0,
+        "ci95_pp": [
+          -43.75,
+          -9.375
+        ]
+      },
+      "both_eos": 20
+    },
+    {
+      "left": "P20",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -21.875,
+        "ci95_pp": [
+          -37.5,
+          -6.25
+        ],
+        "wins": 1,
+        "losses": 8
+      },
+      "reviewed": {
+        "delta_pp": -21.875,
+        "ci95_pp": [
+          -37.5,
+          -6.25
+        ],
+        "wins": 1,
+        "losses": 8
+      },
+      "truncated": {
+        "delta_pp": -6.25,
+        "ci95_pp": [
+          -21.875,
+          9.375
+        ]
+      },
+      "both_eos": 24
+    },
+    {
+      "left": "Window",
+      "right": "F",
+      "charts": 32,
+      "papers": 32,
+      "pairs": 32,
+      "strict": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 5
+      },
+      "reviewed": {
+        "delta_pp": -12.5,
+        "ci95_pp": [
+          -28.125,
+          0.0
+        ],
+        "wins": 1,
+        "losses": 5
+      },
+      "truncated": {
+        "delta_pp": 18.75,
+        "ci95_pp": [
+          3.125,
+          34.375
+        ]
+      },
+      "both_eos": 20
+    }
+  ],
+  "records": [
+    {
+      "row": 19,
+      "seed": 119,
+      "paper": "2003.01993",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 3387,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 1650,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 3657,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 225,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 34,
+      "seed": 135,
+      "paper": "2103.11474",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 111,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "H5": {
+          "error": null,
+          "tokens": 106,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 148,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 431,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 117,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 67,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 60,
+      "seed": 125,
+      "paper": "2103.07248",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 159,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 971,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 389,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 222,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 163,
+      "seed": 126,
+      "paper": "2107.02512",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 3730,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 524,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 174,
+      "seed": 132,
+      "paper": "2110.03411",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 2088,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 730,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 1806,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1681,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 2492,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 1702,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 211,
+      "seed": 134,
+      "paper": "2204.13150",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 412,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 867,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 1289,
+          "eos": true,
+          "truncated": false,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1614,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 818,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 1397,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 220,
+      "seed": 112,
+      "paper": "2211.15509",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 146,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 94,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 128,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 111,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 83,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 168,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 234,
+      "seed": 111,
+      "paper": "2301.09486",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 331,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 336,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 703,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 455,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 309,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 164,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 320,
+      "seed": 117,
+      "paper": "2111.05408",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 2822,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 4072,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 328,
+      "seed": 136,
+      "paper": "2111.10689",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 3493,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 3602,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 3043,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 628,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 340,
+      "seed": 130,
+      "paper": "2212.13655",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 253,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 611,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 770,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 134,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 389,
+      "seed": 127,
+      "paper": "2005.08858",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 90,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 189,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 234,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 89,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 147,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 90,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 399,
+      "seed": 131,
+      "paper": "2001.07105",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 389,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 864,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 2221,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 416,
+      "seed": 122,
+      "paper": "2008.01276",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 88,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "H5": {
+          "error": null,
+          "tokens": 98,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 83,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 107,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Window": {
+          "error": null,
+          "tokens": 222,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 61,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 420,
+      "seed": 137,
+      "paper": "2002.10637",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 378,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "H5": {
+          "error": null,
+          "tokens": 177,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 642,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "P20": {
+          "error": null,
+          "tokens": 412,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 329,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 269,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 442,
+      "seed": 106,
+      "paper": "2112.12348",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 2648,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 2766,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 1014,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 818,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 313,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 2892,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 489,
+      "seed": 133,
+      "paper": "2303.14936",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 217,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 323,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 294,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 373,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 215,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 153,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 514,
+      "seed": 128,
+      "paper": "2309.07810",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 559,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 2633,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1902,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 2114,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 3723,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 528,
+      "seed": 115,
+      "paper": "2009.00060",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 205,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 326,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 703,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 533,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 245,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 131,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 541,
+      "seed": 114,
+      "paper": "2007.02102",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 156,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "H5": {
+          "error": null,
+          "tokens": 346,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 309,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 210,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Window": {
+          "error": null,
+          "tokens": 210,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 180,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 559,
+      "seed": 118,
+      "paper": "2111.13317",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 2312,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 1219,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 443,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 585,
+      "seed": 110,
+      "paper": "2208.12842",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 1288,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 1162,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 535,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 642,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 754,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 555,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 675,
+      "seed": 123,
+      "paper": "2102.12040",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 2690,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 982,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 1959,
+          "eos": true,
+          "truncated": false,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 3829,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 1190,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 704,
+      "seed": 108,
+      "paper": "2106.12022",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 1043,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 1126,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 924,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 290,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 850,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 2222,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 741,
+      "seed": 124,
+      "paper": "2205.13816",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 590,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 673,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 661,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 629,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 932,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 751,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 767,
+      "seed": 107,
+      "paper": "2305.13821",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 2362,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 418,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "F": {
+          "error": null,
+          "tokens": 309,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 820,
+      "seed": 116,
+      "paper": "2106.00647",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 1327,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 3882,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 2170,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 860,
+      "seed": 121,
+      "paper": "2208.09156",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 3187,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 511,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 927,
+      "seed": 113,
+      "paper": "2104.01944",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 128,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 213,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 119,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 193,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 150,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 117,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 969,
+      "seed": 120,
+      "paper": "2305.09936",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 994,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "H5": {
+          "error": null,
+          "tokens": 2982,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 3929,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 773,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "row": 976,
+      "seed": 109,
+      "paper": "2306.14783",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 117,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "H5": {
+          "error": null,
+          "tokens": 246,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 98,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 130,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 113,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 136,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    },
+    {
+      "row": 988,
+      "seed": 129,
+      "paper": "2301.03126",
+      "results": {
+        "EMA8": {
+          "error": null,
+          "tokens": 3392,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": true,
+          "reviewed": true
+        },
+        "H5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "Mean5": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "P20": {
+          "error": null,
+          "tokens": 2563,
+          "eos": true,
+          "truncated": false,
+          "think_end": true,
+          "parsed": true,
+          "strict": false,
+          "reviewed": false
+        },
+        "Window": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        },
+        "F": {
+          "error": null,
+          "tokens": 4096,
+          "eos": false,
+          "truncated": true,
+          "think_end": false,
+          "parsed": false,
+          "strict": false,
+          "reviewed": false
+        }
+      }
+    }
+  ],
+  "diagnostics": {
+    "gpu": "NVIDIA L4",
+    "split": "dev",
+    "measured_peaks": 32,
+    "max_allocated_bytes": 13584003584,
+    "all_methods_eos": 17,
+    "methods": {
+      "EMA8": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 13,
+            "strict": 5,
+            "reviewed": 5
+          },
+          "4096": {
+            "truncated": 7,
+            "strict": 6,
+            "reviewed": 6
+          }
+        },
+        "truncated_before_think_end": 7,
+        "truncated_tail_4gram_repeat_mean": 0.4500282326369283,
+        "added_head_group_pages": 316205
+      },
+      "H5": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 12,
+            "strict": 5,
+            "reviewed": 5
+          },
+          "4096": {
+            "truncated": 5,
+            "strict": 8,
+            "reviewed": 8
+          }
+        },
+        "truncated_before_think_end": 5,
+        "truncated_tail_4gram_repeat_mean": 0.3944664031620554,
+        "added_head_group_pages": 544389
+      },
+      "Mean5": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 12,
+            "strict": 4,
+            "reviewed": 4
+          },
+          "4096": {
+            "truncated": 8,
+            "strict": 6,
+            "reviewed": 6
+          }
+        },
+        "truncated_before_think_end": 8,
+        "truncated_tail_4gram_repeat_mean": 0.4357707509881423,
+        "added_head_group_pages": 577968
+      },
+      "P20": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 8,
+            "strict": 3,
+            "reviewed": 3
+          },
+          "4096": {
+            "truncated": 3,
+            "strict": 3,
+            "reviewed": 3
+          }
+        },
+        "truncated_before_think_end": 3,
+        "truncated_tail_4gram_repeat_mean": 0.24110671936758896,
+        "added_head_group_pages": 576161
+      },
+      "Window": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 15,
+            "strict": 6,
+            "reviewed": 6
+          },
+          "4096": {
+            "truncated": 11,
+            "strict": 6,
+            "reviewed": 6
+          }
+        },
+        "truncated_before_think_end": 11,
+        "truncated_tail_4gram_repeat_mean": 0.4362199065756378,
+        "added_head_group_pages": 458030
+      },
+      "F": {
+        "prefix_limits": {
+          "2048": {
+            "truncated": 9,
+            "strict": 10,
+            "reviewed": 10
+          },
+          "4096": {
+            "truncated": 5,
+            "strict": 10,
+            "reviewed": 10
+          }
+        },
+        "truncated_before_think_end": 5,
+        "truncated_tail_4gram_repeat_mean": 0.27509881422924903,
+        "added_head_group_pages": 0
+      }
+    }
+  },
+  "fit_sha256": "4fdd128f4c064cfe9bc25fa7afc957e2ca5f0706f208295cbbe3c860c0d73962"
+}

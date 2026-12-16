@@ -23,6 +23,22 @@ def sample(row=0, seed=42, **methods):
 
 
 class TestQuality(unittest.TestCase):
+    def test_fit_hash_required_and_propagated(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            a = sample(Window=generation())
+            path = folder / "0.json"
+            path.write_text(json.dumps(a))
+            with self.assertRaisesRegex(ValueError, "fit hash"):
+                load_shards([folder])
+            path.write_text(json.dumps(dict(a, fit_sha256="a"*64)))
+            out = report(load_shards([folder]), draws=10)
+            self.assertEqual(out["fit_sha256"], "a"*64)
+            other = sample(seed=44, Window=generation())
+            (folder / "1.json").write_text(json.dumps(dict(other, fit_sha256="b"*64)))
+            with self.assertRaisesRegex(ValueError, "pool"):
+                load_shards([folder], seeds=2)
+
     def test_sensitivity_archived_dev32_cli(self):
         archive = Path(__file__).resolve().parents[1] / "outputs/ch4_probe/quality_dev32_8192.json"
         out = StringIO()

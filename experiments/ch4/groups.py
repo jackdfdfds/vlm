@@ -219,21 +219,24 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--trace-dir", type=Path, help="Optional new directory for dense G4 replay")
     p.add_argument("--count", type=int, default=8)
+    p.add_argument("--start", type=int, default=0, help="First Dev index, including raw chart filenames")
     p.add_argument("--max-tokens", type=int, default=512)
     p.add_argument("--every", type=int, default=20)
     args = p.parse_args()
-    if not 1 <= args.count <= 200 or not 1 <= args.every <= args.max_tokens:
+    if args.start < 0 or not 1 <= args.count <= 200-args.start or not 1 <= args.every <= args.max_tokens:
         p.error("Invalid count or sample interval")
     if args.trace_dir:
         args.trace_dir.mkdir(parents=True, exist_ok=False)
     config, _ = load_frozen_ch3_config(Path("configs/frozen_ch3.yaml"), tier="standard")
-    records, _ = load_isolated_charxiv_split(args.data, max_sessions=args.count)
+    records, _ = load_isolated_charxiv_split(args.data, max_sessions=args.start+args.count)
+    if len(records) != args.start+args.count:
+        p.error("Not enough Dev rows")
     model, processor = load_qwen_vl_backbone(args.model, "cuda", "bfloat16", 256*28**2, 1024*28**2)
     runner = MultiTurnSessionRunner(model, processor)
     report = dict(every=args.every, max_tokens=args.max_tokens, gpu=torch.cuda.get_device_name(),
                   layouts={g: replace(config, num_layer_groups=g).compute_layer_groups(36, True)
                            for g in COUNTS}, records=[])
-    for i, rec in enumerate(records):
+    for i, rec in enumerate(records[args.start:], start=args.start):
         raw = json.loads((args.raw / f"{i}.json").read_text(encoding="utf-8"))
         if raw["row_idx"] != rec["row_idx"] or raw["image_sha256"] != hashlib.sha256(rec["image_bytes"]).hexdigest():
             raise ValueError(f"Dev image mismatch at {i}")

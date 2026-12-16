@@ -5,10 +5,12 @@ import csv
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 from statistics import fmean, median
 
 import numpy as np
+from experiments.ch4.system_decode import PERIOD
 
 
 METRICS = ("ttft_ms", "tpot_ms", "step_ms_p50", "step_ms_p95", "decode_tok_s",
@@ -20,7 +22,7 @@ METRICS = ("ttft_ms", "tpot_ms", "step_ms_p50", "step_ms_p95", "decode_tok_s",
 
 def step_costs(times, method):
     """Split by actual refresh schedule, including due steps with zero misses."""
-    interval = {"F": 0, "T": 0, "E": 1, "A20": 20, "D20": 20}[method]
+    interval = PERIOD[method]
     refresh, other = [], []
     for step, value in enumerate(times, 1):
         if not math.isfinite(value) or value < 0:
@@ -36,8 +38,17 @@ def aggregate(rows, batches, images, methods, repeats):
     stable = {}
     first_prediction = {}
     source_eos = {}
+    slices = set()
     for original in rows:
         row = dict(original)
+        start, fit_sha = row.get("dev_start", 0), row.get("fit_sha256")
+        if (type(start) is not int or start < 0 or start + row["images"] * row["batch"] > 200
+                or ("Window" in methods and not re.fullmatch("[0-9a-f]{64}", fit_sha or ""))):
+            raise ValueError("Missing or invalid Window fit or Dev offset")
+        cap = row.get("cap_quarter", False)
+        if type(cap) is not bool:
+            raise ValueError("Invalid budget")
+        slices.add((start, fit_sha, cap))
         key = row["images"], row["batch"], row["rep"]
         greedy = row["mode"] == "full_greedy_fixed_replay"
         signature = (row["token_sha256"], tuple(row["dev_rows"]))
@@ -72,6 +83,8 @@ def aggregate(rows, batches, images, methods, repeats):
         count, refresh, ordinary = step_costs(row["step_ms"], method)
         if row.get("refreshes_per_request", count) != count:
             raise ValueError("Incorrect refresh count")
+        if cap and row["added_head_group_pages"] > count * 4 * row["batch"] * 8 * max(1, row["k"] // 4):
+            raise ValueError("Too many swaps for quarter cap")
         if "route_events" in row and row["route_events"] != (0 if method == "F" else 4 * (1+count)):
             raise ValueError("Missing or extra group decision")
         row.update(refresh_steps=count, refresh_step_mean_ms=refresh, nonrefresh_step_mean_ms=ordinary)
@@ -92,7 +105,7 @@ def aggregate(rows, batches, images, methods, repeats):
                                        "prefill_archive_d2h_bytes", "indices_h2d_bytes",
                                        "indices_d2h_bytes"))
     expected = {(m, b, r) for m in images for b in batches for r in range(repeats)}
-    if len(versions) != 1 or set(trials) != expected or any(set(v) != set(methods) for v in trials.values()):
+    if len(versions) != 1 or len(slices) != 1 or set(trials) != expected or any(set(v) != set(methods) for v in trials.values()):
         raise ValueError("Mixed configuration, missing or extra cell")
     summary, paired = [], []
     for m in images:
@@ -123,7 +136,10 @@ def aggregate(rows, batches, images, methods, repeats):
                     result["refresh_kv_h2d_bytes"] * 1000 / (2**20 * b * ok[0]["steps"])
                     if ok else None)
                 summary.append(result)
-            for ours, ref in (("A20","E"), ("A20","D20"), ("A20","T"), ("A20","F")):
+            for ours, ref in (("A20","E"), ("A20","D20"), ("A20","T"), ("A20","F"),
+                              ("H5","A20"), ("H5","Mean5"), ("H5","EMA8"), ("H5","E"),
+                              ("EMA8","A20"), ("Window","A20"), ("Window","H5"), ("Window","EMA8"),
+                              ("Window","Bonus")):
                 if {ours,ref} - set(methods):
                     continue
                 matched = [(t[ours],t[ref]) for t in cells if
@@ -141,8 +157,14 @@ def aggregate(rows, batches, images, methods, repeats):
                                    end_to_end_ratio=ratio("end_to_end_tok_s"),
                                    accounted_ratio=ratio("accounted_bytes"),
                                    refresh_ratio=ratio("refresh_kv_h2d_bytes")))
-    return dict(configuration=dict(zip(("gpu","model","steps","side","torch","transformers",
-                                         "mode","warmup","warmup_steps","warmup_schedule"),next(iter(versions)))),
+    config = dict(zip(("gpu","model","steps","side","torch","transformers",
+                       "mode","warmup","warmup_steps","warmup_schedule"), next(iter(versions))))
+    start, fit_sha, cap = next(iter(slices))
+    if start or fit_sha:
+        config.update(dev_start=start, fit_sha256=fit_sha)
+    if cap:
+        config["cap_quarter"] = True
+    return dict(configuration=config,
                 notes="Medians over successful trials. Ratios are medians of paired ratios. "
                       "TTFT excludes CPU preprocessing. Step percentiles are within-trial batch steps. "
                       "TTFT/TPOT trial P95 is linearly interpolated over successful batch trials, "

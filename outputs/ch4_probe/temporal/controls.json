@@ -1,0 +1,5401 @@
+{
+  "protocol": {
+    "version": "window-controls-v1",
+    "fit_sha256": "8336d7c156c8ecd98dc0220ba4eacc27f28529c966e47e86507e238af430d792",
+    "start": 64,
+    "images": 32,
+    "papers": 32,
+    "steps": 11113,
+    "bootstrap_seed": 42,
+    "bootstrap_draws": 5000,
+    "primary": "Window_minus_Current_matched.coverage_pct",
+    "bytes_per_head_group_page": 16384,
+    "scope": "Full teacher trajectories. All decode steps, partial tails included. Matched pairs use identical per-head swap counts, an offline control. Modeled new KV only. No answer, compute or throughput claims.",
+    "window_fit_sha256": "4fdd128f4c064cfe9bc25fa7afc957e2ca5f0706f208295cbbe3c860c0d73962",
+    "targets": "Same complete windows. Current uses t, FutureOnly uses t+1..t+19. Window and NoPeers use t..t+19. NoPeers refits without peer features.",
+    "prr": "PRR trend adaptation only, initialized at step 5 with zero velocity. Observe normalized page scores every 5 steps. alpha=beta=0.2, gamma=1.",
+    "cap": "Independent resident sets. At most max(1, floor(K/4)) positive exchanges per head at each refresh. Equal ceilings do not imply equal bytes.",
+    "resident_bonus": 0.0001,
+    "aggregation": "Coverage, captured mass and paired differences average charts. Traffic totals pool tokens. Intervals are unadjusted paper bootstrap."
+  },
+  "totals": {
+    "Window": {
+      "added": 84449,
+      "modeled_incremental_bytes": 1383612416,
+      "modeled_incremental_MiB_per_1000_tokens": 118.73622109241428,
+      "coverage_pct": 32.06712451820508,
+      "captured_mass_pct": 2.0951843196568234
+    },
+    "Current": {
+      "added": 140573,
+      "modeled_incremental_bytes": 2303148032,
+      "modeled_incremental_MiB_per_1000_tokens": 197.64718122919103,
+      "coverage_pct": 30.20682968996091,
+      "captured_mass_pct": 2.022020649994769
+    },
+    "FutureOnly": {
+      "added": 80669,
+      "modeled_incremental_bytes": 1321680896,
+      "modeled_incremental_MiB_per_1000_tokens": 113.42149959506884,
+      "coverage_pct": 32.050313857668655,
+      "captured_mass_pct": 2.089810548522341
+    },
+    "NoPeers": {
+      "added": 81213,
+      "modeled_incremental_bytes": 1330593792,
+      "modeled_incremental_MiB_per_1000_tokens": 114.18636956717359,
+      "coverage_pct": 32.04753642412766,
+      "captured_mass_pct": 2.091601813011188
+    },
+    "PRR": {
+      "added": 102581,
+      "modeled_incremental_bytes": 1680687104,
+      "modeled_incremental_MiB_per_1000_tokens": 144.23001214793484,
+      "coverage_pct": 31.319653839338283,
+      "captured_mass_pct": 2.0711733120863887
+    },
+    "EMA8": {
+      "added": 68727,
+      "modeled_incremental_bytes": 1126023168,
+      "modeled_incremental_MiB_per_1000_tokens": 96.63091649419599,
+      "coverage_pct": 31.891928073637622,
+      "captured_mass_pct": 2.066097110158735
+    },
+    "H5": {
+      "added": 118002,
+      "modeled_incremental_bytes": 1933344768,
+      "modeled_incremental_MiB_per_1000_tokens": 165.91210744173492,
+      "coverage_pct": 31.497282492428727,
+      "captured_mass_pct": 2.0911578864426326
+    },
+    "P20": {
+      "added": 140206,
+      "modeled_incremental_bytes": 2297135104,
+      "modeled_incremental_MiB_per_1000_tokens": 197.13117520021595,
+      "coverage_pct": 30.283930611765008,
+      "captured_mass_pct": 2.0229943193289324
+    },
+    "Bonus": {
+      "added": 74831,
+      "modeled_incremental_bytes": 1226031104,
+      "modeled_incremental_MiB_per_1000_tokens": 105.2132075047242,
+      "coverage_pct": 30.520566140545718,
+      "captured_mass_pct": 2.04128389395619
+    },
+    "Window_Current_matched": {
+      "added": 83309,
+      "modeled_incremental_bytes": 1364934656,
+      "modeled_incremental_MiB_per_1000_tokens": 117.13336857734186,
+      "coverage_pct": 32.06511090090862,
+      "captured_mass_pct": 2.0945983106222217
+    },
+    "Current_matched": {
+      "added": 83309,
+      "modeled_incremental_bytes": 1364934656,
+      "modeled_incremental_MiB_per_1000_tokens": 117.13336857734186,
+      "coverage_pct": 30.77563604421379,
+      "captured_mass_pct": 2.031690183164092
+    },
+    "Window_FutureOnly_matched": {
+      "added": 79133,
+      "modeled_incremental_bytes": 1296515072,
+      "modeled_incremental_MiB_per_1000_tokens": 111.26186673265545,
+      "coverage_pct": 32.07116189844312,
+      "captured_mass_pct": 2.093105671291418
+    },
+    "FutureOnly_matched": {
+      "added": 79133,
+      "modeled_incremental_bytes": 1296515072,
+      "modeled_incremental_MiB_per_1000_tokens": 111.26186673265545,
+      "coverage_pct": 32.04693334309914,
+      "captured_mass_pct": 2.088878865587878
+    },
+    "Window_NoPeers_matched": {
+      "added": 74382,
+      "modeled_incremental_bytes": 1218674688,
+      "modeled_incremental_MiB_per_1000_tokens": 104.58190857554216,
+      "coverage_pct": 32.03016091617763,
+      "captured_mass_pct": 2.086105562987784
+    },
+    "NoPeers_matched": {
+      "added": 74382,
+      "modeled_incremental_bytes": 1218674688,
+      "modeled_incremental_MiB_per_1000_tokens": 104.58190857554216,
+      "coverage_pct": 32.03514275336152,
+      "captured_mass_pct": 2.0871806188222015
+    },
+    "Window_PRR_matched": {
+      "added": 78562,
+      "modeled_incremental_bytes": 1287159808,
+      "modeled_incremental_MiB_per_1000_tokens": 110.4590344641411,
+      "coverage_pct": 32.05733106940203,
+      "captured_mass_pct": 2.0904187662307656
+    },
+    "PRR_matched": {
+      "added": 78562,
+      "modeled_incremental_bytes": 1287159808,
+      "modeled_incremental_MiB_per_1000_tokens": 110.4590344641411,
+      "coverage_pct": 31.466436346368344,
+      "captured_mass_pct": 2.069021445681092
+    },
+    "Window_cap": {
+      "added": 47070,
+      "modeled_incremental_bytes": 771194880,
+      "modeled_incremental_MiB_per_1000_tokens": 66.18093674075408,
+      "coverage_pct": 31.025243802605385,
+      "captured_mass_pct": 1.9338848386178993
+    },
+    "Current_cap": {
+      "added": 50571,
+      "modeled_incremental_bytes": 828555264,
+      "modeled_incremental_MiB_per_1000_tokens": 71.10338117520021,
+      "coverage_pct": 29.470042153300305,
+      "captured_mass_pct": 1.8356321731871217
+    },
+    "FutureOnly_cap": {
+      "added": 46436,
+      "modeled_incremental_bytes": 760807424,
+      "modeled_incremental_MiB_per_1000_tokens": 65.2895257806173,
+      "coverage_pct": 31.01441433212348,
+      "captured_mass_pct": 1.9323906141935039
+    },
+    "NoPeers_cap": {
+      "added": 46672,
+      "modeled_incremental_bytes": 764674048,
+      "modeled_incremental_MiB_per_1000_tokens": 65.62134437145686,
+      "coverage_pct": 31.059990531080683,
+      "captured_mass_pct": 1.9349690374864577
+    },
+    "PRR_cap": {
+      "added": 49610,
+      "modeled_incremental_bytes": 812810240,
+      "modeled_incremental_MiB_per_1000_tokens": 69.75220462521371,
+      "coverage_pct": 30.527646498694335,
+      "captured_mass_pct": 1.913739554144069
+    },
+    "EMA8_cap": {
+      "added": 45168,
+      "modeled_incremental_bytes": 740032512,
+      "modeled_incremental_MiB_per_1000_tokens": 63.50670386034374,
+      "coverage_pct": 30.982640262735107,
+      "captured_mass_pct": 1.9280886823248156
+    },
+    "H5_cap": {
+      "added": 50005,
+      "modeled_incremental_bytes": 819281920,
+      "modeled_incremental_MiB_per_1000_tokens": 70.30757896157654,
+      "coverage_pct": 30.789020978382567,
+      "captured_mass_pct": 1.924377655353204
+    },
+    "P20_cap": {
+      "added": 50516,
+      "modeled_incremental_bytes": 827654144,
+      "modeled_incremental_MiB_per_1000_tokens": 71.02605057140286,
+      "coverage_pct": 29.93728529211686,
+      "captured_mass_pct": 1.8648771240522206
+    },
+    "Bonus_cap": {
+      "added": 32891,
+      "modeled_incremental_bytes": 538886144,
+      "modeled_incremental_MiB_per_1000_tokens": 46.24510708179609,
+      "coverage_pct": 29.8520284092345,
+      "captured_mass_pct": 1.8647372571439758
+    }
+  },
+  "comparisons": {
+    "Window_minus_Current_matched": {
+      "left": "Window_Current_matched",
+      "right": "Current_matched",
+      "coverage_pct": {
+        "mean_diff_pp": 1.289474856694828,
+        "wins": 30,
+        "losses": 2,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          1.0475741416248239,
+          1.5260683956735352
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.06290812745812963,
+        "wins": 27,
+        "losses": 5,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.03743607577990602,
+          0.08959385918088811
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 0.0,
+        "lower": 0,
+        "higher": 0,
+        "equal": 32,
+        "bootstrap_95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "Window_minus_FutureOnly_matched": {
+      "left": "Window_FutureOnly_matched",
+      "right": "FutureOnly_matched",
+      "coverage_pct": {
+        "mean_diff_pp": 0.024228555343973723,
+        "wins": 21,
+        "losses": 11,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.0033360661626833147,
+          0.053762167754438574
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.0042268057035398585,
+        "wins": 20,
+        "losses": 12,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.0014346256715355298,
+          0.007365896038786753
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 0.0,
+        "lower": 0,
+        "higher": 0,
+        "equal": 32,
+        "bootstrap_95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "Window_minus_NoPeers_matched": {
+      "left": "Window_NoPeers_matched",
+      "right": "NoPeers_matched",
+      "coverage_pct": {
+        "mean_diff_pp": -0.004981837183892446,
+        "wins": 13,
+        "losses": 19,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.0744914953104546,
+          0.06874081699233509
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": -0.0010750558344179914,
+        "wins": 13,
+        "losses": 19,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.008107954820986656,
+          0.006284018376606695
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 0.0,
+        "lower": 0,
+        "higher": 0,
+        "equal": 32,
+        "bootstrap_95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "Window_minus_PRR_matched": {
+      "left": "Window_PRR_matched",
+      "right": "PRR_matched",
+      "coverage_pct": {
+        "mean_diff_pp": 0.590894723033689,
+        "wins": 30,
+        "losses": 2,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.46197413668654025,
+          0.7066823013345565
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.021397320549673506,
+        "wins": 25,
+        "losses": 7,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.0020062183086319253,
+          0.03645445445628371
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 0.0,
+        "lower": 0,
+        "higher": 0,
+        "equal": 32,
+        "bootstrap_95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "Window_minus_Current": {
+      "left": "Window",
+      "right": "Current",
+      "coverage_pct": {
+        "mean_diff_pp": 1.8602948282441671,
+        "wins": 32,
+        "losses": 0,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          1.5272339714093106,
+          2.2200464413324252
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.07316366966205405,
+        "wins": 24,
+        "losses": 8,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.03782628004614702,
+          0.11308664012448147
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": -75.51496158906491,
+        "lower": 32,
+        "higher": 0,
+        "equal": 0,
+        "bootstrap_95": [
+          -81.41350580960702,
+          -69.61456662676288
+        ]
+      }
+    },
+    "Window_minus_FutureOnly": {
+      "left": "Window",
+      "right": "FutureOnly",
+      "coverage_pct": {
+        "mean_diff_pp": 0.01681066053641911,
+        "wins": 21,
+        "losses": 11,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.02032092788639453,
+          0.054054697888424305
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.005373771134482688,
+        "wins": 23,
+        "losses": 9,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.0011464150176241563,
+          0.009430316800238264
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 5.162534086212705,
+        "lower": 0,
+        "higher": 32,
+        "equal": 0,
+        "bootstrap_95": [
+          4.699776123607735,
+          5.624294992173303
+        ]
+      }
+    },
+    "Window_minus_NoPeers": {
+      "left": "Window",
+      "right": "NoPeers",
+      "coverage_pct": {
+        "mean_diff_pp": 0.01958809407742168,
+        "wins": 18,
+        "losses": 14,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.060374871674172104,
+          0.10265178642779708
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.003582506645634833,
+        "wins": 17,
+        "losses": 15,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.0045161461069531264,
+          0.011586741659313433
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 4.318333542440752,
+        "lower": 4,
+        "higher": 27,
+        "equal": 1,
+        "bootstrap_95": [
+          2.884106118967878,
+          5.794106463391442
+        ]
+      }
+    },
+    "Window_minus_PRR": {
+      "left": "Window",
+      "right": "PRR",
+      "coverage_pct": {
+        "mean_diff_pp": 0.7474706788667945,
+        "wins": 30,
+        "losses": 2,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.5892551620339803,
+          0.9000437821181039
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.024011007570434402,
+        "wins": 26,
+        "losses": 6,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.0039640270487386366,
+          0.040556876486991335
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": -22.473761202990914,
+        "lower": 31,
+        "higher": 1,
+        "equal": 0,
+        "bootstrap_95": [
+          -25.69234782920488,
+          -19.074762701817562
+        ]
+      }
+    },
+    "Window_minus_EMA8": {
+      "left": "Window",
+      "right": "EMA8",
+      "coverage_pct": {
+        "mean_diff_pp": 0.17519644456745898,
+        "wins": 24,
+        "losses": 8,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.04169251359935561,
+          0.31682481445575245
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.029087209498088056,
+        "wins": 26,
+        "losses": 6,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.009441241603884466,
+          0.04664368159897108
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 22.866341040584164,
+        "lower": 0,
+        "higher": 32,
+        "equal": 0,
+        "bootstrap_95": [
+          19.86959196597259,
+          25.921878405529384
+        ]
+      }
+    },
+    "Window_minus_H5": {
+      "left": "Window",
+      "right": "H5",
+      "coverage_pct": {
+        "mean_diff_pp": 0.5698420257763542,
+        "wins": 27,
+        "losses": 5,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.39647505419280565,
+          0.760096507153453
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.004026433214190776,
+        "wins": 17,
+        "losses": 15,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.012743686328321865,
+          0.023002892924604147
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": -43.814553481378695,
+        "lower": 32,
+        "higher": 0,
+        "equal": 0,
+        "bootstrap_95": [
+          -47.929921193337904,
+          -39.727671009982686
+        ]
+      }
+    },
+    "Window_minus_P20": {
+      "left": "Window",
+      "right": "P20",
+      "coverage_pct": {
+        "mean_diff_pp": 1.7831939064400655,
+        "wins": 30,
+        "losses": 2,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          1.412696634256036,
+          2.1633750979289115
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.07219000032789094,
+        "wins": 21,
+        "losses": 11,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.029856812027412416,
+          0.11968982955574808
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": -74.97313561751548,
+        "lower": 32,
+        "higher": 0,
+        "equal": 0,
+        "bootstrap_95": [
+          -80.95966181599009,
+          -68.9850412359291
+        ]
+      }
+    },
+    "Window_minus_Bonus": {
+      "left": "Window",
+      "right": "Bonus",
+      "coverage_pct": {
+        "mean_diff_pp": 1.5465583776593588,
+        "wins": 31,
+        "losses": 1,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          1.225364287079368,
+          1.8864450351071016
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.053900425700633595,
+        "wins": 21,
+        "losses": 11,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.016186470502808362,
+          0.09608986200705225
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 16.876513064315766,
+        "lower": 8,
+        "higher": 24,
+        "equal": 0,
+        "bootstrap_95": [
+          10.687076238855582,
+          24.057172535114418
+        ]
+      }
+    },
+    "Window_minus_Current_cap": {
+      "left": "Window_cap",
+      "right": "Current_cap",
+      "coverage_pct": {
+        "mean_diff_pp": 1.55520164930508,
+        "wins": 31,
+        "losses": 1,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          1.3013533686673893,
+          1.8214889266093623
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.09825266543077762,
+        "wins": 31,
+        "losses": 1,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.07109308738162802,
+          0.1295221957544301
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": -4.218899738775747,
+        "lower": 32,
+        "higher": 0,
+        "equal": 0,
+        "bootstrap_95": [
+          -5.277616339465311,
+          -3.2968878214032036
+        ]
+      }
+    },
+    "Window_minus_FutureOnly_cap": {
+      "left": "Window_cap",
+      "right": "FutureOnly_cap",
+      "coverage_pct": {
+        "mean_diff_pp": 0.010829470481903747,
+        "wins": 16,
+        "losses": 16,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.019414930647571438,
+          0.04344648297012502
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.001494224424395632,
+        "wins": 21,
+        "losses": 11,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.0027231675368960995,
+          0.005541675682939937
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 0.7380810033195805,
+        "lower": 0,
+        "higher": 30,
+        "equal": 2,
+        "bootstrap_95": [
+          0.5866613500998178,
+          0.8924886750527107
+        ]
+      }
+    },
+    "Window_minus_NoPeers_cap": {
+      "left": "Window_cap",
+      "right": "NoPeers_cap",
+      "coverage_pct": {
+        "mean_diff_pp": -0.03474672847529847,
+        "wins": 15,
+        "losses": 17,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.10413126628293423,
+          0.0343555934159035
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": -0.0010841988685580811,
+        "wins": 14,
+        "losses": 18,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.01184392579120546,
+          0.008707872441047024
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 0.4369000474379107,
+        "lower": 5,
+        "higher": 24,
+        "equal": 3,
+        "bootstrap_95": [
+          0.21613533569673482,
+          0.660054590632913
+        ]
+      }
+    },
+    "Window_minus_PRR_cap": {
+      "left": "Window_cap",
+      "right": "PRR_cap",
+      "coverage_pct": {
+        "mean_diff_pp": 0.49759730391104984,
+        "wins": 30,
+        "losses": 2,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.35166129311252814,
+          0.6316211876567845
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.020145284473830623,
+        "wins": 24,
+        "losses": 8,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.0024164423010244115,
+          0.03834005611263352
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": -3.0377971883794745,
+        "lower": 31,
+        "higher": 1,
+        "equal": 0,
+        "bootstrap_95": [
+          -3.820290036958351,
+          -2.3552079988048717
+        ]
+      }
+    },
+    "Window_minus_EMA8_cap": {
+      "left": "Window_cap",
+      "right": "EMA8_cap",
+      "coverage_pct": {
+        "mean_diff_pp": 0.04260353987027776,
+        "wins": 19,
+        "losses": 13,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.05930556021291119,
+          0.14770114428053815
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.00579615629308387,
+        "wins": 21,
+        "losses": 11,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.011261900884176564,
+          0.021298752244960577
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 2.438512856599758,
+        "lower": 0,
+        "higher": 32,
+        "equal": 0,
+        "bootstrap_95": [
+          1.9455552178729005,
+          2.951803453501405
+        ]
+      }
+    },
+    "Window_minus_H5_cap": {
+      "left": "Window_cap",
+      "right": "H5_cap",
+      "coverage_pct": {
+        "mean_diff_pp": 0.23622282422281826,
+        "wins": 27,
+        "losses": 5,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.13703412155851866,
+          0.3351791474525355
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.00950718326469531,
+        "wins": 22,
+        "losses": 10,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          -0.0009521618839074733,
+          0.01972574438863207
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": -3.509559087733943,
+        "lower": 32,
+        "higher": 0,
+        "equal": 0,
+        "bootstrap_95": [
+          -4.401710250264154,
+          -2.738901935945806
+        ]
+      }
+    },
+    "Window_minus_P20_cap": {
+      "left": "Window_cap",
+      "right": "P20_cap",
+      "coverage_pct": {
+        "mean_diff_pp": 1.0879585104885217,
+        "wins": 31,
+        "losses": 1,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.8446085416077772,
+          1.3407417043481746
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.06900771456567892,
+        "wins": 29,
+        "losses": 3,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.04193025127530049,
+          0.10124953729779891
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": -4.154552002094437,
+        "lower": 32,
+        "higher": 0,
+        "equal": 0,
+        "bootstrap_95": [
+          -5.1952231566520615,
+          -3.257447169463405
+        ]
+      }
+    },
+    "Window_minus_Bonus_cap": {
+      "left": "Window_cap",
+      "right": "Bonus_cap",
+      "coverage_pct": {
+        "mean_diff_pp": 1.173215393370886,
+        "wins": 31,
+        "losses": 1,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.9268765390229258,
+          1.4251519661365273
+        ]
+      },
+      "captured_mass_pct": {
+        "mean_diff_pp": 0.0691475814739236,
+        "wins": 28,
+        "losses": 4,
+        "ties": 0,
+        "bootstrap_95_pp": [
+          0.04192413007532778,
+          0.10086230284301224
+        ]
+      },
+      "modeled_incremental_MiB_per_1000_tokens": {
+        "mean_diff": 20.24440978918289,
+        "lower": 0,
+        "higher": 32,
+        "equal": 0,
+        "bootstrap_95": [
+          17.381500388560788,
+          23.10500799813614
+        ]
+      }
+    }
+  },
+  "records": [
+    {
+      "index": 64,
+      "row": 442,
+      "tokens": 512,
+      "k": 12,
+      "paper_sha256": "f9472ff6f074e9815aa37747c42ddf8bb6017c022040c264f435232e9bc813eb",
+      "image_sha256": "95e7970a25871a5fea9ff087729d311675968a5a5580fb8012aa826a31dcf595",
+      "trace_sha256": "d7b79270b07def17525348958962e0338b61cb7fc9d9983636743dd20ad37a80",
+      "methods": {
+        "Window": {
+          "added": 3757,
+          "coverage_pct": 29.61158396784339,
+          "captured_mass_pct": 2.445722654143483
+        },
+        "Current": {
+          "added": 6198,
+          "coverage_pct": 26.930185049836265,
+          "captured_mass_pct": 2.2622238254188924
+        },
+        "FutureOnly": {
+          "added": 3574,
+          "coverage_pct": 29.87491677097242,
+          "captured_mass_pct": 2.4722742726368465
+        },
+        "NoPeers": {
+          "added": 3641,
+          "coverage_pct": 29.642089206142337,
+          "captured_mass_pct": 2.4258885093173417
+        },
+        "PRR": {
+          "added": 4785,
+          "coverage_pct": 29.176443053225544,
+          "captured_mass_pct": 2.4228704498359814
+        },
+        "EMA8": {
+          "added": 3265,
+          "coverage_pct": 29.654025594102464,
+          "captured_mass_pct": 2.4023000303954007
+        },
+        "H5": {
+          "added": 5400,
+          "coverage_pct": 28.921649246967913,
+          "captured_mass_pct": 2.413745719704824
+        },
+        "P20": {
+          "added": 6235,
+          "coverage_pct": 27.047184583568413,
+          "captured_mass_pct": 2.2619019081345213
+        },
+        "Bonus": {
+          "added": 3885,
+          "coverage_pct": 27.08173444972788,
+          "captured_mass_pct": 2.2661088340132296
+        },
+        "Window_Current_matched": {
+          "added": 3709,
+          "coverage_pct": 29.561671048184024,
+          "captured_mass_pct": 2.4379435697784424
+        },
+        "Current_matched": {
+          "added": 3709,
+          "coverage_pct": 27.696185154530927,
+          "captured_mass_pct": 2.328907030069968
+        },
+        "Window_FutureOnly_matched": {
+          "added": 3508,
+          "coverage_pct": 29.701954923703784,
+          "captured_mass_pct": 2.4536986978311934
+        },
+        "FutureOnly_matched": {
+          "added": 3508,
+          "coverage_pct": 29.834478082840306,
+          "captured_mass_pct": 2.45849502823509
+        },
+        "Window_NoPeers_matched": {
+          "added": 3362,
+          "coverage_pct": 29.505255515522993,
+          "captured_mass_pct": 2.432236402744676
+        },
+        "NoPeers_matched": {
+          "added": 3362,
+          "coverage_pct": 29.652569562658986,
+          "captured_mass_pct": 2.422873395297558
+        },
+        "Window_PRR_matched": {
+          "added": 3605,
+          "coverage_pct": 29.743701743326834,
+          "captured_mass_pct": 2.4550428333559533
+        },
+        "PRR_matched": {
+          "added": 3605,
+          "coverage_pct": 29.02350197572272,
+          "captured_mass_pct": 2.402128505388405
+        },
+        "Window_cap": {
+          "added": 2254,
+          "coverage_pct": 29.01244307205264,
+          "captured_mass_pct": 2.301937746558644
+        },
+        "Current_cap": {
+          "added": 2387,
+          "coverage_pct": 26.68493548055358,
+          "captured_mass_pct": 2.1599448521625977
+        },
+        "FutureOnly_cap": {
+          "added": 2220,
+          "coverage_pct": 29.017432359149097,
+          "captured_mass_pct": 2.3058630473077377
+        },
+        "NoPeers_cap": {
+          "added": 2228,
+          "coverage_pct": 28.96545262233769,
+          "captured_mass_pct": 2.2992563986991135
+        },
+        "PRR_cap": {
+          "added": 2366,
+          "coverage_pct": 28.32965409458209,
+          "captured_mass_pct": 2.246614104628967
+        },
+        "EMA8_cap": {
+          "added": 2175,
+          "coverage_pct": 29.012717043149287,
+          "captured_mass_pct": 2.289661019369894
+        },
+        "H5_cap": {
+          "added": 2364,
+          "coverage_pct": 28.6984111532255,
+          "captured_mass_pct": 2.2833262524201103
+        },
+        "P20_cap": {
+          "added": 2388,
+          "coverage_pct": 27.106921399254503,
+          "captured_mass_pct": 2.1669580372847173
+        },
+        "Bonus_cap": {
+          "added": 1756,
+          "coverage_pct": 27.10419295265038,
+          "captured_mass_pct": 2.175273825269071
+        }
+      }
+    },
+    {
+      "index": 65,
+      "row": 767,
+      "tokens": 308,
+      "k": 11,
+      "paper_sha256": "c7e7e8d39b0f1499feb1c7e3718038bb84e3b50d25f34b97101cb7d4a8f5b083",
+      "image_sha256": "5d5457986bc2ca6dbbeee82256fb0a66f3099743282c5bf0f799ac92b6587245",
+      "trace_sha256": "ece5a5ac5b86c15f81905b1d6e07143653c26887b1097e7ab5d39e89cfeb5d0b",
+      "methods": {
+        "Window": {
+          "added": 2133,
+          "coverage_pct": 27.97875107776213,
+          "captured_mass_pct": 1.8553075818290705
+        },
+        "Current": {
+          "added": 3706,
+          "coverage_pct": 27.11168361365282,
+          "captured_mass_pct": 1.89462187118257
+        },
+        "FutureOnly": {
+          "added": 2028,
+          "coverage_pct": 27.933048735052257,
+          "captured_mass_pct": 1.8444872767343492
+        },
+        "NoPeers": {
+          "added": 2011,
+          "coverage_pct": 28.30612176500056,
+          "captured_mass_pct": 1.8786252898077462
+        },
+        "PRR": {
+          "added": 2584,
+          "coverage_pct": 27.640206813077533,
+          "captured_mass_pct": 1.8340004097955516
+        },
+        "EMA8": {
+          "added": 1679,
+          "coverage_pct": 28.001084724392157,
+          "captured_mass_pct": 1.7996778498798913
+        },
+        "H5": {
+          "added": 3025,
+          "coverage_pct": 28.11383316514689,
+          "captured_mass_pct": 1.9025924231896654
+        },
+        "P20": {
+          "added": 3688,
+          "coverage_pct": 27.268785611656554,
+          "captured_mass_pct": 1.900438355924
+        },
+        "Bonus": {
+          "added": 2078,
+          "coverage_pct": 27.200668026090465,
+          "captured_mass_pct": 1.9258738270593612
+        },
+        "Window_Current_matched": {
+          "added": 2120,
+          "coverage_pct": 27.9832230872698,
+          "captured_mass_pct": 1.8556401647800986
+        },
+        "Current_matched": {
+          "added": 2120,
+          "coverage_pct": 27.508841310339214,
+          "captured_mass_pct": 1.892810696926559
+        },
+        "Window_FutureOnly_matched": {
+          "added": 1987,
+          "coverage_pct": 28.00321090018029,
+          "captured_mass_pct": 1.8558747999384748
+        },
+        "FutureOnly_matched": {
+          "added": 1987,
+          "coverage_pct": 27.926136137840565,
+          "captured_mass_pct": 1.843247071673631
+        },
+        "Window_NoPeers_matched": {
+          "added": 1854,
+          "coverage_pct": 28.046348170286322,
+          "captured_mass_pct": 1.8547019631653885
+        },
+        "NoPeers_matched": {
+          "added": 1854,
+          "coverage_pct": 28.240981534139568,
+          "captured_mass_pct": 1.866641082130178
+        },
+        "Window_PRR_matched": {
+          "added": 1976,
+          "coverage_pct": 28.052299973440928,
+          "captured_mass_pct": 1.849645957622789
+        },
+        "PRR_matched": {
+          "added": 1976,
+          "coverage_pct": 27.654940304707583,
+          "captured_mass_pct": 1.8173628894696714
+        },
+        "Window_cap": {
+          "added": 931,
+          "coverage_pct": 26.90264320794213,
+          "captured_mass_pct": 1.6509954713561668
+        },
+        "Current_cap": {
+          "added": 960,
+          "coverage_pct": 25.686398333887585,
+          "captured_mass_pct": 1.600255501964581
+        },
+        "FutureOnly_cap": {
+          "added": 924,
+          "coverage_pct": 26.855896623112173,
+          "captured_mass_pct": 1.648564947785061
+        },
+        "NoPeers_cap": {
+          "added": 927,
+          "coverage_pct": 27.35996676914399,
+          "captured_mass_pct": 1.694509996467534
+        },
+        "PRR_cap": {
+          "added": 957,
+          "coverage_pct": 26.7523672197947,
+          "captured_mass_pct": 1.6325269240471856
+        },
+        "EMA8_cap": {
+          "added": 911,
+          "coverage_pct": 27.246749539089908,
+          "captured_mass_pct": 1.6630528737749064
+        },
+        "H5_cap": {
+          "added": 960,
+          "coverage_pct": 27.32692954521,
+          "captured_mass_pct": 1.6935630718602324
+        },
+        "P20_cap": {
+          "added": 960,
+          "coverage_pct": 26.508184264860795,
+          "captured_mass_pct": 1.6825408713126384
+        },
+        "Bonus_cap": {
+          "added": 698,
+          "coverage_pct": 26.324448845619415,
+          "captured_mass_pct": 1.6896369993589855
+        }
+      }
+    },
+    {
+      "index": 66,
+      "row": 704,
+      "tokens": 512,
+      "k": 16,
+      "paper_sha256": "99868469612d33d63c2b3cb9a4e70de0a2d3cab21595278ea4164a012c8997a2",
+      "image_sha256": "a707bbd3bc072f33ab568c27b7e4a83ad5296cb98c65e3e543746b43451bb438",
+      "trace_sha256": "b87bb2e641b1d273f99bb09b11a811be8d0d4ac9fbd8a497f464565ea07df3ab",
+      "methods": {
+        "Window": {
+          "added": 5269,
+          "coverage_pct": 26.02442282006984,
+          "captured_mass_pct": 1.6014393521494148
+        },
+        "Current": {
+          "added": 8654,
+          "coverage_pct": 23.62314709771396,
+          "captured_mass_pct": 1.5164349168603637
+        },
+        "FutureOnly": {
+          "added": 5068,
+          "coverage_pct": 25.953429455078236,
+          "captured_mass_pct": 1.5886659861110528
+        },
+        "NoPeers": {
+          "added": 4841,
+          "coverage_pct": 26.0709886932869,
+          "captured_mass_pct": 1.5996991115666992
+        },
+        "PRR": {
+          "added": 6422,
+          "coverage_pct": 25.058775353144192,
+          "captured_mass_pct": 1.5553524003110695
+        },
+        "EMA8": {
+          "added": 4268,
+          "coverage_pct": 25.776394321605018,
+          "captured_mass_pct": 1.5502425515056928
+        },
+        "H5": {
+          "added": 7460,
+          "coverage_pct": 25.184091481132803,
+          "captured_mass_pct": 1.5913031335582786
+        },
+        "P20": {
+          "added": 8590,
+          "coverage_pct": 23.749047171984135,
+          "captured_mass_pct": 1.5148374521703747
+        },
+        "Bonus": {
+          "added": 4489,
+          "coverage_pct": 23.91503564969687,
+          "captured_mass_pct": 1.5388465888843144
+        },
+        "Window_Current_matched": {
+          "added": 5228,
+          "coverage_pct": 26.02318167549918,
+          "captured_mass_pct": 1.6008914212410166
+        },
+        "Current_matched": {
+          "added": 5228,
+          "coverage_pct": 24.41697435023768,
+          "captured_mass_pct": 1.5556384575184212
+        },
+        "Window_FutureOnly_matched": {
+          "added": 4953,
+          "coverage_pct": 26.03049050800025,
+          "captured_mass_pct": 1.5983968903778907
+        },
+        "FutureOnly_matched": {
+          "added": 4953,
+          "coverage_pct": 25.946599512507433,
+          "captured_mass_pct": 1.5862736629466836
+        },
+        "Window_NoPeers_matched": {
+          "added": 4528,
+          "coverage_pct": 25.965387149500472,
+          "captured_mass_pct": 1.5903588374402164
+        },
+        "NoPeers_matched": {
+          "added": 4528,
+          "coverage_pct": 26.09283557447007,
+          "captured_mass_pct": 1.5997264965979288
+        },
+        "Window_PRR_matched": {
+          "added": 4972,
+          "coverage_pct": 25.986403340141734,
+          "captured_mass_pct": 1.5949113610856775
+        },
+        "PRR_matched": {
+          "added": 4972,
+          "coverage_pct": 25.32056399292974,
+          "captured_mass_pct": 1.5599043671249473
+        },
+        "Window_cap": {
+          "added": 2946,
+          "coverage_pct": 25.109547937352666,
+          "captured_mass_pct": 1.4681884993637069
+        },
+        "Current_cap": {
+          "added": 3190,
+          "coverage_pct": 23.341620830124775,
+          "captured_mass_pct": 1.3905699162237986
+        },
+        "FutureOnly_cap": {
+          "added": 2908,
+          "coverage_pct": 25.150259398080184,
+          "captured_mass_pct": 1.460916907629297
+        },
+        "NoPeers_cap": {
+          "added": 2945,
+          "coverage_pct": 25.363019759563493,
+          "captured_mass_pct": 1.484195782166043
+        },
+        "PRR_cap": {
+          "added": 3139,
+          "coverage_pct": 24.47136889421266,
+          "captured_mass_pct": 1.4340243956624796
+        },
+        "EMA8_cap": {
+          "added": 2870,
+          "coverage_pct": 25.3156509015593,
+          "captured_mass_pct": 1.4687673095770042
+        },
+        "H5_cap": {
+          "added": 3148,
+          "coverage_pct": 25.025629442265153,
+          "captured_mass_pct": 1.473240731091634
+        },
+        "P20_cap": {
+          "added": 3186,
+          "coverage_pct": 23.86141737896066,
+          "captured_mass_pct": 1.4128368286169564
+        },
+        "Bonus_cap": {
+          "added": 1950,
+          "coverage_pct": 23.71422904100193,
+          "captured_mass_pct": 1.4172518382503874
+        }
+      }
+    },
+    {
+      "index": 67,
+      "row": 976,
+      "tokens": 135,
+      "k": 16,
+      "paper_sha256": "31de1872087d9f6cb8d0fc12fb6f39d2d58bf7737c1bf352e3148c84b22ae2c4",
+      "image_sha256": "102820b5aef09cb57269e595af758d0dc5999969b67f82711e1284186e5bf0e7",
+      "trace_sha256": "973a259ee3fdf6a4807c38aab9e255d539bb46efaf0c686d4d0dbd60e3a4dc15",
+      "methods": {
+        "Window": {
+          "added": 1386,
+          "coverage_pct": 30.599272780183902,
+          "captured_mass_pct": 2.3008854666842473
+        },
+        "Current": {
+          "added": 1987,
+          "coverage_pct": 28.28894227288749,
+          "captured_mass_pct": 2.149464635122542
+        },
+        "FutureOnly": {
+          "added": 1339,
+          "coverage_pct": 30.586851063360836,
+          "captured_mass_pct": 2.2915623004028083
+        },
+        "NoPeers": {
+          "added": 1339,
+          "coverage_pct": 30.26232267146672,
+          "captured_mass_pct": 2.2622164935369837
+        },
+        "PRR": {
+          "added": 1515,
+          "coverage_pct": 29.930828891480484,
+          "captured_mass_pct": 2.3118460456908876
+        },
+        "EMA8": {
+          "added": 1157,
+          "coverage_pct": 30.37244791478012,
+          "captured_mass_pct": 2.3125347446585955
+        },
+        "H5": {
+          "added": 1691,
+          "coverage_pct": 29.9933036097475,
+          "captured_mass_pct": 2.3162063427605806
+        },
+        "P20": {
+          "added": 1917,
+          "coverage_pct": 28.157991277265705,
+          "captured_mass_pct": 2.137091224102862
+        },
+        "Bonus": {
+          "added": 1104,
+          "coverage_pct": 28.689661198655315,
+          "captured_mass_pct": 2.198628251066947
+        },
+        "Window_Current_matched": {
+          "added": 1359,
+          "coverage_pct": 30.577692263042103,
+          "captured_mass_pct": 2.297104751665872
+        },
+        "Current_matched": {
+          "added": 1359,
+          "coverage_pct": 29.365178472424592,
+          "captured_mass_pct": 2.235843998203397
+        },
+        "Window_FutureOnly_matched": {
+          "added": 1315,
+          "coverage_pct": 30.619486251951233,
+          "captured_mass_pct": 2.3018432900548578
+        },
+        "FutureOnly_matched": {
+          "added": 1315,
+          "coverage_pct": 30.62960475687179,
+          "captured_mass_pct": 2.3015377460522046
+        },
+        "Window_NoPeers_matched": {
+          "added": 1252,
+          "coverage_pct": 30.502752066820182,
+          "captured_mass_pct": 2.292225673094134
+        },
+        "NoPeers_matched": {
+          "added": 1252,
+          "coverage_pct": 30.103850938015306,
+          "captured_mass_pct": 2.2334332577699194
+        },
+        "Window_PRR_matched": {
+          "added": 1294,
+          "coverage_pct": 30.568045689650816,
+          "captured_mass_pct": 2.297983497874492
+        },
+        "PRR_matched": {
+          "added": 1294,
+          "coverage_pct": 30.290300621814435,
+          "captured_mass_pct": 2.352459672693118
+        },
+        "Window_cap": {
+          "added": 723,
+          "coverage_pct": 28.708694879832546,
+          "captured_mass_pct": 2.069995820018904
+        },
+        "Current_cap": {
+          "added": 768,
+          "coverage_pct": 27.343362168888593,
+          "captured_mass_pct": 1.954923755445232
+        },
+        "FutureOnly_cap": {
+          "added": 718,
+          "coverage_pct": 28.836296648205877,
+          "captured_mass_pct": 2.0845421754188456
+        },
+        "NoPeers_cap": {
+          "added": 719,
+          "coverage_pct": 28.393874743785744,
+          "captured_mass_pct": 2.0039619773053543
+        },
+        "PRR_cap": {
+          "added": 752,
+          "coverage_pct": 28.274816907364016,
+          "captured_mass_pct": 2.0638525174350018
+        },
+        "EMA8_cap": {
+          "added": 695,
+          "coverage_pct": 28.678804147909737,
+          "captured_mass_pct": 2.082551387242091
+        },
+        "H5_cap": {
+          "added": 760,
+          "coverage_pct": 28.587115843501007,
+          "captured_mass_pct": 2.080518142822268
+        },
+        "P20_cap": {
+          "added": 765,
+          "coverage_pct": 27.407984344068772,
+          "captured_mass_pct": 1.9531422278738189
+        },
+        "Bonus_cap": {
+          "added": 518,
+          "coverage_pct": 27.3262031752126,
+          "captured_mass_pct": 1.9538083551798646
+        }
+      }
+    },
+    {
+      "index": 68,
+      "row": 585,
+      "tokens": 512,
+      "k": 10,
+      "paper_sha256": "15da8e89a78ea956ea4d7048b1c7aba16aa8cc0cb20590dc2742090c9a404747",
+      "image_sha256": "17237223ba6242b7e199da0a3b5cf96673d029da137a0ffb48caa7ef963b555a",
+      "trace_sha256": "1479ca7f309671935940160f6b8242cd5d22925bfd7debee7e03f69c9d5a379a",
+      "methods": {
+        "Window": {
+          "added": 3273,
+          "coverage_pct": 24.253716051243092,
+          "captured_mass_pct": 1.303854604970962
+        },
+        "Current": {
+          "added": 5708,
+          "coverage_pct": 22.780054537590686,
+          "captured_mass_pct": 1.240102178800005
+        },
+        "FutureOnly": {
+          "added": 3119,
+          "coverage_pct": 24.193171760786385,
+          "captured_mass_pct": 1.297600769909663
+        },
+        "NoPeers": {
+          "added": 3112,
+          "coverage_pct": 24.079553406965033,
+          "captured_mass_pct": 1.2802358498605544
+        },
+        "PRR": {
+          "added": 3900,
+          "coverage_pct": 23.392296158681965,
+          "captured_mass_pct": 1.2609834907868767
+        },
+        "EMA8": {
+          "added": 2676,
+          "coverage_pct": 23.678932081228684,
+          "captured_mass_pct": 1.237497572203157
+        },
+        "H5": {
+          "added": 4556,
+          "coverage_pct": 23.951776441415305,
+          "captured_mass_pct": 1.3085301129816367
+        },
+        "P20": {
+          "added": 5579,
+          "coverage_pct": 22.860382280391168,
+          "captured_mass_pct": 1.228755695351476
+        },
+        "Bonus": {
+          "added": 3020,
+          "coverage_pct": 23.209516996012457,
+          "captured_mass_pct": 1.2521806128315403
+        },
+        "Window_Current_matched": {
+          "added": 3239,
+          "coverage_pct": 24.306666965463165,
+          "captured_mass_pct": 1.310501842418891
+        },
+        "Current_matched": {
+          "added": 3239,
+          "coverage_pct": 23.164864327774833,
+          "captured_mass_pct": 1.2472214432202522
+        },
+        "Window_FutureOnly_matched": {
+          "added": 3050,
+          "coverage_pct": 24.235370810316105,
+          "captured_mass_pct": 1.29944583466497
+        },
+        "FutureOnly_matched": {
+          "added": 3050,
+          "coverage_pct": 24.174038475234912,
+          "captured_mass_pct": 1.2968015217121824
+        },
+        "Window_NoPeers_matched": {
+          "added": 2848,
+          "coverage_pct": 24.170817170611567,
+          "captured_mass_pct": 1.2908210671962481
+        },
+        "NoPeers_matched": {
+          "added": 2848,
+          "coverage_pct": 24.116879080342997,
+          "captured_mass_pct": 1.2780719336967488
+        },
+        "Window_PRR_matched": {
+          "added": 3029,
+          "coverage_pct": 24.15088952074387,
+          "captured_mass_pct": 1.2945434782843859
+        },
+        "PRR_matched": {
+          "added": 3029,
+          "coverage_pct": 23.51123994309851,
+          "captured_mass_pct": 1.2651567066654976
+        },
+        "Window_cap": {
+          "added": 1535,
+          "coverage_pct": 23.190664171642638,
+          "captured_mass_pct": 1.1551873418007335
+        },
+        "Current_cap": {
+          "added": 1600,
+          "coverage_pct": 22.040885014372904,
+          "captured_mass_pct": 1.097559066262188
+        },
+        "FutureOnly_cap": {
+          "added": 1513,
+          "coverage_pct": 23.00682878571244,
+          "captured_mass_pct": 1.1403673724321222
+        },
+        "NoPeers_cap": {
+          "added": 1523,
+          "coverage_pct": 23.205670299010027,
+          "captured_mass_pct": 1.1515431944084764
+        },
+        "PRR_cap": {
+          "added": 1583,
+          "coverage_pct": 22.92490542712476,
+          "captured_mass_pct": 1.1532270100806845
+        },
+        "EMA8_cap": {
+          "added": 1493,
+          "coverage_pct": 23.069263533344245,
+          "captured_mass_pct": 1.1535136846509977
+        },
+        "H5_cap": {
+          "added": 1585,
+          "coverage_pct": 22.976702213914212,
+          "captured_mass_pct": 1.1554533023613622
+        },
+        "P20_cap": {
+          "added": 1598,
+          "coverage_pct": 22.644681892511297,
+          "captured_mass_pct": 1.14151042455233
+        },
+        "Bonus_cap": {
+          "added": 1041,
+          "coverage_pct": 22.617931049606373,
+          "captured_mass_pct": 1.1432309135943657
+        }
+      }
+    },
+    {
+      "index": 69,
+      "row": 234,
+      "tokens": 163,
+      "k": 14,
+      "paper_sha256": "ffab0ee7194d8f4e1ba7e0c0a3f04840759d92c5189c1c10cd052413cdb99638",
+      "image_sha256": "d140f4492714a0c062f8ec751947d53918bc8b836c078a6eb5d9c9fd82274f23",
+      "trace_sha256": "a7e5c4a93841a9c5c193b0471e9d3c96601a8ca7a14188c67c3543a4a86cd644",
+      "methods": {
+        "Window": {
+          "added": 1595,
+          "coverage_pct": 37.76584796815951,
+          "captured_mass_pct": 4.189460539278656
+        },
+        "Current": {
+          "added": 2302,
+          "coverage_pct": 34.92724626744366,
+          "captured_mass_pct": 3.822536364192087
+        },
+        "FutureOnly": {
+          "added": 1534,
+          "coverage_pct": 37.88115678842974,
+          "captured_mass_pct": 4.203087568499484
+        },
+        "NoPeers": {
+          "added": 1522,
+          "coverage_pct": 37.69711039265087,
+          "captured_mass_pct": 4.155094275265105
+        },
+        "PRR": {
+          "added": 1671,
+          "coverage_pct": 38.25232522472918,
+          "captured_mass_pct": 4.397250460237711
+        },
+        "EMA8": {
+          "added": 1169,
+          "coverage_pct": 38.62197524080732,
+          "captured_mass_pct": 4.364429729524589
+        },
+        "H5": {
+          "added": 1931,
+          "coverage_pct": 37.44731612637977,
+          "captured_mass_pct": 4.164955415047066
+        },
+        "P20": {
+          "added": 2309,
+          "coverage_pct": 34.5119540045716,
+          "captured_mass_pct": 3.6905861736411736
+        },
+        "Bonus": {
+          "added": 1377,
+          "coverage_pct": 34.910279991136235,
+          "captured_mass_pct": 3.7621190845697705
+        },
+        "Window_Current_matched": {
+          "added": 1565,
+          "coverage_pct": 37.753862124799326,
+          "captured_mass_pct": 4.187063169001964
+        },
+        "Current_matched": {
+          "added": 1565,
+          "coverage_pct": 35.95141312473103,
+          "captured_mass_pct": 3.9472598616783423
+        },
+        "Window_FutureOnly_matched": {
+          "added": 1508,
+          "coverage_pct": 37.87602160963164,
+          "captured_mass_pct": 4.195784557735957
+        },
+        "FutureOnly_matched": {
+          "added": 1508,
+          "coverage_pct": 37.85435265227166,
+          "captured_mass_pct": 4.1935058307422075
+        },
+        "Window_NoPeers_matched": {
+          "added": 1416,
+          "coverage_pct": 37.66581938811382,
+          "captured_mass_pct": 4.154462914465508
+        },
+        "NoPeers_matched": {
+          "added": 1416,
+          "coverage_pct": 37.80687398070486,
+          "captured_mass_pct": 4.175434312939339
+        },
+        "Window_PRR_matched": {
+          "added": 1398,
+          "coverage_pct": 37.85130583428949,
+          "captured_mass_pct": 4.179243179939377
+        },
+        "PRR_matched": {
+          "added": 1398,
+          "coverage_pct": 38.349710344982206,
+          "captured_mass_pct": 4.377401056422319
+        },
+        "Window_cap": {
+          "added": 758,
+          "coverage_pct": 36.81693206686955,
+          "captured_mass_pct": 3.916844019219565
+        },
+        "Current_cap": {
+          "added": 768,
+          "coverage_pct": 34.266746593361624,
+          "captured_mass_pct": 3.5245428316836143
+        },
+        "FutureOnly_cap": {
+          "added": 753,
+          "coverage_pct": 36.98481677752699,
+          "captured_mass_pct": 3.950756787478592
+        },
+        "NoPeers_cap": {
+          "added": 758,
+          "coverage_pct": 37.20909578441805,
+          "captured_mass_pct": 4.003976917239254
+        },
+        "PRR_cap": {
+          "added": 765,
+          "coverage_pct": 37.51908275910899,
+          "captured_mass_pct": 4.169260523635135
+        },
+        "EMA8_cap": {
+          "added": 740,
+          "coverage_pct": 37.499688048831594,
+          "captured_mass_pct": 4.105535969635128
+        },
+        "H5_cap": {
+          "added": 765,
+          "coverage_pct": 36.59414394596722,
+          "captured_mass_pct": 3.8941300369565326
+        },
+        "P20_cap": {
+          "added": 767,
+          "coverage_pct": 34.40637331558385,
+          "captured_mass_pct": 3.5225744971138093
+        },
+        "Bonus_cap": {
+          "added": 553,
+          "coverage_pct": 34.52628383620931,
+          "captured_mass_pct": 3.538674614938512
+        }
+      }
+    },
+    {
+      "index": 70,
+      "row": 220,
+      "tokens": 167,
+      "k": 13,
+      "paper_sha256": "7164dd0b14b67324db3744c02d5aa5ee38091ea266c8082fe928c2543d9568c0",
+      "image_sha256": "a57b94f2abfc03eb29b6c8994e62e76cd14e267f30e53b9df3f3ba3924f223d0",
+      "trace_sha256": "f6564ebe5c8c7a41f3f08d0c3f279da6989ee79866acb3043d45d6cc9475004b",
+      "methods": {
+        "Window": {
+          "added": 1337,
+          "coverage_pct": 29.620553099835533,
+          "captured_mass_pct": 2.0578131627039387
+        },
+        "Current": {
+          "added": 2196,
+          "coverage_pct": 27.986510299819336,
+          "captured_mass_pct": 1.9813353091186192
+        },
+        "FutureOnly": {
+          "added": 1297,
+          "coverage_pct": 29.620264605181987,
+          "captured_mass_pct": 2.0419282630275735
+        },
+        "NoPeers": {
+          "added": 1332,
+          "coverage_pct": 29.993486251467804,
+          "captured_mass_pct": 2.0757692293990653
+        },
+        "PRR": {
+          "added": 1681,
+          "coverage_pct": 28.692328968949592,
+          "captured_mass_pct": 2.0261038010364714
+        },
+        "EMA8": {
+          "added": 1175,
+          "coverage_pct": 29.52150658126051,
+          "captured_mass_pct": 2.0141052574392146
+        },
+        "H5": {
+          "added": 1877,
+          "coverage_pct": 28.87446353571917,
+          "captured_mass_pct": 2.0371720235132873
+        },
+        "P20": {
+          "added": 2219,
+          "coverage_pct": 28.361238414935677,
+          "captured_mass_pct": 2.025064057946465
+        },
+        "Bonus": {
+          "added": 1063,
+          "coverage_pct": 28.954623660671523,
+          "captured_mass_pct": 2.0845021377233133
+        },
+        "Window_Current_matched": {
+          "added": 1331,
+          "coverage_pct": 29.61800360768663,
+          "captured_mass_pct": 2.0576844176292606
+        },
+        "Current_matched": {
+          "added": 1331,
+          "coverage_pct": 28.29366023146413,
+          "captured_mass_pct": 1.9746420404061837
+        },
+        "Window_FutureOnly_matched": {
+          "added": 1271,
+          "coverage_pct": 29.706371166794845,
+          "captured_mass_pct": 2.0643961527544405
+        },
+        "FutureOnly_matched": {
+          "added": 1271,
+          "coverage_pct": 29.646145726726125,
+          "captured_mass_pct": 2.042325223391746
+        },
+        "Window_NoPeers_matched": {
+          "added": 1215,
+          "coverage_pct": 29.624957824516855,
+          "captured_mass_pct": 2.0460262372258917
+        },
+        "NoPeers_matched": {
+          "added": 1215,
+          "coverage_pct": 30.010077634948576,
+          "captured_mass_pct": 2.0675040217771348
+        },
+        "Window_PRR_matched": {
+          "added": 1279,
+          "coverage_pct": 29.51715118151935,
+          "captured_mass_pct": 2.035198088912375
+        },
+        "PRR_matched": {
+          "added": 1279,
+          "coverage_pct": 29.072239868010765,
+          "captured_mass_pct": 2.0402900060774023
+        },
+        "Window_cap": {
+          "added": 728,
+          "coverage_pct": 29.254424299838515,
+          "captured_mass_pct": 1.9277486743648715
+        },
+        "Current_cap": {
+          "added": 765,
+          "coverage_pct": 27.249224087722602,
+          "captured_mass_pct": 1.7581453825193676
+        },
+        "FutureOnly_cap": {
+          "added": 725,
+          "coverage_pct": 29.137236349399533,
+          "captured_mass_pct": 1.910704813801189
+        },
+        "NoPeers_cap": {
+          "added": 731,
+          "coverage_pct": 29.34545479493468,
+          "captured_mass_pct": 1.9022010912089145
+        },
+        "PRR_cap": {
+          "added": 758,
+          "coverage_pct": 28.63431509056334,
+          "captured_mass_pct": 1.8653287389387352
+        },
+        "EMA8_cap": {
+          "added": 723,
+          "coverage_pct": 29.21146695605893,
+          "captured_mass_pct": 1.8999133645006208
+        },
+        "H5_cap": {
+          "added": 758,
+          "coverage_pct": 28.92536122802705,
+          "captured_mass_pct": 1.8891375956285863
+        },
+        "P20_cap": {
+          "added": 762,
+          "coverage_pct": 28.937229779606607,
+          "captured_mass_pct": 1.8880091507655554
+        },
+        "Bonus_cap": {
+          "added": 454,
+          "coverage_pct": 28.573883442981273,
+          "captured_mass_pct": 1.8821298157830488
+        }
+      }
+    },
+    {
+      "index": 71,
+      "row": 927,
+      "tokens": 116,
+      "k": 15,
+      "paper_sha256": "52945808dbc3ac04d37efcd56ce240a38a7038986734ebfc89e039bb79a14d86",
+      "image_sha256": "d9abb8c22ed9cf8d1983191490dcad07ebcabb90cbe5df6e894cff162c41a88b",
+      "trace_sha256": "af445b871d902c1e249530cf948477224ad392ad7166f59ae2d17dc88c375dc2",
+      "methods": {
+        "Window": {
+          "added": 1118,
+          "coverage_pct": 29.643873538071304,
+          "captured_mass_pct": 2.0844972938889663
+        },
+        "Current": {
+          "added": 1639,
+          "coverage_pct": 29.39955050612403,
+          "captured_mass_pct": 2.1402129518053346
+        },
+        "FutureOnly": {
+          "added": 1069,
+          "coverage_pct": 29.521081131877125,
+          "captured_mass_pct": 2.0596971853518093
+        },
+        "NoPeers": {
+          "added": 1066,
+          "coverage_pct": 29.572859488039043,
+          "captured_mass_pct": 2.0532597886309314
+        },
+        "PRR": {
+          "added": 1272,
+          "coverage_pct": 28.989955595078104,
+          "captured_mass_pct": 2.019688328305761
+        },
+        "EMA8": {
+          "added": 940,
+          "coverage_pct": 29.56200643739184,
+          "captured_mass_pct": 2.0348890291610555
+        },
+        "H5": {
+          "added": 1402,
+          "coverage_pct": 29.90253387325884,
+          "captured_mass_pct": 2.129338349803188
+        },
+        "P20": {
+          "added": 1641,
+          "coverage_pct": 29.6958243124435,
+          "captured_mass_pct": 2.177880835509127
+        },
+        "Bonus": {
+          "added": 935,
+          "coverage_pct": 29.36738309435801,
+          "captured_mass_pct": 2.158304499107125
+        },
+        "Window_Current_matched": {
+          "added": 1098,
+          "coverage_pct": 29.609570626995417,
+          "captured_mass_pct": 2.078202142522171
+        },
+        "Current_matched": {
+          "added": 1098,
+          "coverage_pct": 29.785875726456055,
+          "captured_mass_pct": 2.139702628668202
+        },
+        "Window_FutureOnly_matched": {
+          "added": 1061,
+          "coverage_pct": 29.528421703139735,
+          "captured_mass_pct": 2.070163690335814
+        },
+        "FutureOnly_matched": {
+          "added": 1061,
+          "coverage_pct": 29.524378287824444,
+          "captured_mass_pct": 2.060005195389989
+        },
+        "Window_NoPeers_matched": {
+          "added": 1015,
+          "coverage_pct": 29.54336790093834,
+          "captured_mass_pct": 2.0671996923405818
+        },
+        "NoPeers_matched": {
+          "added": 1015,
+          "coverage_pct": 29.481175584940654,
+          "captured_mass_pct": 2.0387045599865403
+        },
+        "Window_PRR_matched": {
+          "added": 1042,
+          "coverage_pct": 29.613467942128498,
+          "captured_mass_pct": 2.0802066900078855
+        },
+        "PRR_matched": {
+          "added": 1042,
+          "coverage_pct": 28.83821773960124,
+          "captured_mass_pct": 1.9947646371689112
+        },
+        "Window_cap": {
+          "added": 466,
+          "coverage_pct": 27.809917560346765,
+          "captured_mass_pct": 1.76675882448093
+        },
+        "Current_cap": {
+          "added": 480,
+          "coverage_pct": 27.21302522553531,
+          "captured_mass_pct": 1.7406635397430623
+        },
+        "FutureOnly_cap": {
+          "added": 462,
+          "coverage_pct": 27.798443027564463,
+          "captured_mass_pct": 1.7631742220520845
+        },
+        "NoPeers_cap": {
+          "added": 466,
+          "coverage_pct": 28.0586914606401,
+          "captured_mass_pct": 1.7830828959034477
+        },
+        "PRR_cap": {
+          "added": 473,
+          "coverage_pct": 28.165514583445322,
+          "captured_mass_pct": 1.8154804754726328
+        },
+        "EMA8_cap": {
+          "added": 456,
+          "coverage_pct": 28.27637181924947,
+          "captured_mass_pct": 1.8042119462876671
+        },
+        "H5_cap": {
+          "added": 477,
+          "coverage_pct": 28.09976631072781,
+          "captured_mass_pct": 1.7782197809741471
+        },
+        "P20_cap": {
+          "added": 480,
+          "coverage_pct": 27.288340050361562,
+          "captured_mass_pct": 1.7321627559517956
+        },
+        "Bonus_cap": {
+          "added": 321,
+          "coverage_pct": 27.02944272478866,
+          "captured_mass_pct": 1.7202508955093925
+        }
+      }
+    },
+    {
+      "index": 72,
+      "row": 541,
+      "tokens": 179,
+      "k": 14,
+      "paper_sha256": "98243358ae3be057ecf83fa057e64536838ab1fb5724de1488d3bc1637fc650b",
+      "image_sha256": "0c447ea80e88c5621fb9e6c3507534a9fbf9d26a5fb76bae6af99cb939b94716",
+      "trace_sha256": "154296e453f81e4ef24d90cb7bc1b089496edb17e20e01e4027a157cb2aaac59",
+      "methods": {
+        "Window": {
+          "added": 1456,
+          "coverage_pct": 31.817253425957897,
+          "captured_mass_pct": 2.4870265132549076
+        },
+        "Current": {
+          "added": 2308,
+          "coverage_pct": 29.69866599725268,
+          "captured_mass_pct": 2.3968414639627103
+        },
+        "FutureOnly": {
+          "added": 1417,
+          "coverage_pct": 31.779789989389627,
+          "captured_mass_pct": 2.4817531238518638
+        },
+        "NoPeers": {
+          "added": 1440,
+          "coverage_pct": 31.74042736017606,
+          "captured_mass_pct": 2.459734830677566
+        },
+        "PRR": {
+          "added": 1758,
+          "coverage_pct": 30.90611812742944,
+          "captured_mass_pct": 2.4534299949602296
+        },
+        "EMA8": {
+          "added": 1218,
+          "coverage_pct": 31.858533873220477,
+          "captured_mass_pct": 2.4667323353773125
+        },
+        "H5": {
+          "added": 2023,
+          "coverage_pct": 30.920483289552518,
+          "captured_mass_pct": 2.4513092413343656
+        },
+        "P20": {
+          "added": 2352,
+          "coverage_pct": 29.87415072373342,
+          "captured_mass_pct": 2.3755570470140106
+        },
+        "Bonus": {
+          "added": 1349,
+          "coverage_pct": 29.89845727446373,
+          "captured_mass_pct": 2.357444267002574
+        },
+        "Window_Current_matched": {
+          "added": 1429,
+          "coverage_pct": 31.822206595014666,
+          "captured_mass_pct": 2.486069003496406
+        },
+        "Current_matched": {
+          "added": 1429,
+          "coverage_pct": 30.570759195606094,
+          "captured_mass_pct": 2.3767097233669
+        },
+        "Window_FutureOnly_matched": {
+          "added": 1382,
+          "coverage_pct": 31.828975304342606,
+          "captured_mass_pct": 2.480957290664436
+        },
+        "FutureOnly_matched": {
+          "added": 1382,
+          "coverage_pct": 31.777587292448526,
+          "captured_mass_pct": 2.4809628653513864
+        },
+        "Window_NoPeers_matched": {
+          "added": 1317,
+          "coverage_pct": 31.63599545240798,
+          "captured_mass_pct": 2.451100580938689
+        },
+        "NoPeers_matched": {
+          "added": 1317,
+          "coverage_pct": 31.729001308756988,
+          "captured_mass_pct": 2.447984703779913
+        },
+        "Window_PRR_matched": {
+          "added": 1362,
+          "coverage_pct": 31.819677159355624,
+          "captured_mass_pct": 2.4779112285787233
+        },
+        "PRR_matched": {
+          "added": 1362,
+          "coverage_pct": 31.04419507714543,
+          "captured_mass_pct": 2.4319162632763023
+        },
+        "Window_cap": {
+          "added": 739,
+          "coverage_pct": 30.337471321187838,
+          "captured_mass_pct": 2.224486077666877
+        },
+        "Current_cap": {
+          "added": 765,
+          "coverage_pct": 29.00611355405686,
+          "captured_mass_pct": 2.1666790524863693
+        },
+        "FutureOnly_cap": {
+          "added": 735,
+          "coverage_pct": 30.46517802478469,
+          "captured_mass_pct": 2.2491339467495415
+        },
+        "NoPeers_cap": {
+          "added": 741,
+          "coverage_pct": 30.599042761950383,
+          "captured_mass_pct": 2.259602745835233
+        },
+        "PRR_cap": {
+          "added": 760,
+          "coverage_pct": 29.94989090473829,
+          "captured_mass_pct": 2.24334959481557
+        },
+        "EMA8_cap": {
+          "added": 719,
+          "coverage_pct": 30.555549850608156,
+          "captured_mass_pct": 2.2552940768032284
+        },
+        "H5_cap": {
+          "added": 761,
+          "coverage_pct": 30.00605588690328,
+          "captured_mass_pct": 2.2149911669290634
+        },
+        "P20_cap": {
+          "added": 766,
+          "coverage_pct": 29.46845133758125,
+          "captured_mass_pct": 2.1912624388361013
+        },
+        "Bonus_cap": {
+          "added": 556,
+          "coverage_pct": 29.10270709881823,
+          "captured_mass_pct": 2.163313351671758
+        }
+      }
+    },
+    {
+      "index": 73,
+      "row": 528,
+      "tokens": 130,
+      "k": 16,
+      "paper_sha256": "87d7004413736d735f12bae5b5d517da793376155b15eb658d92367a8073dd7b",
+      "image_sha256": "518c78dd9e97b436050ab7bbe568c04a257dc0a48e3b1e445a446ae4b07f5a5b",
+      "trace_sha256": "daaa8dfd77efabacd746537ad235e5708faaeb9040789ef7c9214981bc128f5a",
+      "methods": {
+        "Window": {
+          "added": 1276,
+          "coverage_pct": 37.4047431734816,
+          "captured_mass_pct": 2.0038766227511506
+        },
+        "Current": {
+          "added": 1962,
+          "coverage_pct": 33.07638251837048,
+          "captured_mass_pct": 1.7230443645812255
+        },
+        "FutureOnly": {
+          "added": 1241,
+          "coverage_pct": 37.50338924021469,
+          "captured_mass_pct": 2.0146718874120046
+        },
+        "NoPeers": {
+          "added": 1276,
+          "coverage_pct": 37.07993389725936,
+          "captured_mass_pct": 1.9760362098467166
+        },
+        "PRR": {
+          "added": 1456,
+          "coverage_pct": 35.3896532519232,
+          "captured_mass_pct": 1.8880527812030476
+        },
+        "EMA8": {
+          "added": 1061,
+          "coverage_pct": 37.194363007474756,
+          "captured_mass_pct": 1.98605901139498
+        },
+        "H5": {
+          "added": 1610,
+          "coverage_pct": 34.87454651595887,
+          "captured_mass_pct": 1.81056246043259
+        },
+        "P20": {
+          "added": 1924,
+          "coverage_pct": 33.08863925851499,
+          "captured_mass_pct": 1.7021375570009551
+        },
+        "Bonus": {
+          "added": 898,
+          "coverage_pct": 32.73704100482672,
+          "captured_mass_pct": 1.7063265279330395
+        },
+        "Window_Current_matched": {
+          "added": 1253,
+          "coverage_pct": 37.434879045366365,
+          "captured_mass_pct": 2.00643873716097
+        },
+        "Current_matched": {
+          "added": 1253,
+          "coverage_pct": 34.58222453986328,
+          "captured_mass_pct": 1.7885698168453676
+        },
+        "Window_FutureOnly_matched": {
+          "added": 1216,
+          "coverage_pct": 37.46258607881549,
+          "captured_mass_pct": 2.0089922501183666
+        },
+        "FutureOnly_matched": {
+          "added": 1216,
+          "coverage_pct": 37.54770245642748,
+          "captured_mass_pct": 2.0156761861994443
+        },
+        "Window_NoPeers_matched": {
+          "added": 1167,
+          "coverage_pct": 37.500791227764076,
+          "captured_mass_pct": 2.009373972380609
+        },
+        "NoPeers_matched": {
+          "added": 1167,
+          "coverage_pct": 37.21607627074267,
+          "captured_mass_pct": 1.9887764664439933
+        },
+        "Window_PRR_matched": {
+          "added": 1152,
+          "coverage_pct": 37.30596162669579,
+          "captured_mass_pct": 1.9968335448511936
+        },
+        "PRR_matched": {
+          "added": 1152,
+          "coverage_pct": 36.110488228251455,
+          "captured_mass_pct": 1.9282227113005757
+        },
+        "Window_cap": {
+          "added": 726,
+          "coverage_pct": 35.619901118791,
+          "captured_mass_pct": 1.8247194200375398
+        },
+        "Current_cap": {
+          "added": 764,
+          "coverage_pct": 32.59352202651151,
+          "captured_mass_pct": 1.612507942386181
+        },
+        "FutureOnly_cap": {
+          "added": 722,
+          "coverage_pct": 35.65501380106489,
+          "captured_mass_pct": 1.8263943544243737
+        },
+        "NoPeers_cap": {
+          "added": 722,
+          "coverage_pct": 35.29301276918365,
+          "captured_mass_pct": 1.772272322919579
+        },
+        "PRR_cap": {
+          "added": 752,
+          "coverage_pct": 34.62524449159563,
+          "captured_mass_pct": 1.7804899006528858
+        },
+        "EMA8_cap": {
+          "added": 695,
+          "coverage_pct": 35.59029320535337,
+          "captured_mass_pct": 1.818562143332642
+        },
+        "H5_cap": {
+          "added": 752,
+          "coverage_pct": 34.76637341035566,
+          "captured_mass_pct": 1.7410268938443443
+        },
+        "P20_cap": {
+          "added": 762,
+          "coverage_pct": 32.798752796008664,
+          "captured_mass_pct": 1.622885298369174
+        },
+        "Bonus_cap": {
+          "added": 444,
+          "coverage_pct": 32.334162203787514,
+          "captured_mass_pct": 1.6065348104830879
+        }
+      }
+    },
+    {
+      "index": 74,
+      "row": 820,
+      "tokens": 512,
+      "k": 12,
+      "paper_sha256": "fbb692306b9fa489d0ba7679f25614e60763e1a59cba04db3e976472415706cb",
+      "image_sha256": "4808434e385d96f61ec99be17d2e0db5aec358c5b6e22b8fffb259a53d3ea4ed",
+      "trace_sha256": "b557905734ea834ec06d480f3f5da267340824fa7a40a7db580f3ef39eb42cdb",
+      "methods": {
+        "Window": {
+          "added": 3712,
+          "coverage_pct": 35.47076412676699,
+          "captured_mass_pct": 2.1748795285665734
+        },
+        "Current": {
+          "added": 6323,
+          "coverage_pct": 34.05545943525223,
+          "captured_mass_pct": 2.2009843205105084
+        },
+        "FutureOnly": {
+          "added": 3528,
+          "coverage_pct": 35.47887976372282,
+          "captured_mass_pct": 2.1713476129420695
+        },
+        "NoPeers": {
+          "added": 3579,
+          "coverage_pct": 35.58405880697138,
+          "captured_mass_pct": 2.197931175246892
+        },
+        "PRR": {
+          "added": 4345,
+          "coverage_pct": 35.00317078645631,
+          "captured_mass_pct": 2.1578886203306165
+        },
+        "EMA8": {
+          "added": 2786,
+          "coverage_pct": 35.335254395418495,
+          "captured_mass_pct": 2.1385613360991163
+        },
+        "H5": {
+          "added": 5091,
+          "coverage_pct": 35.13121188695397,
+          "captured_mass_pct": 2.224996731918493
+        },
+        "P20": {
+          "added": 6175,
+          "coverage_pct": 34.48671998716641,
+          "captured_mass_pct": 2.231927578445628
+        },
+        "Bonus": {
+          "added": 3251,
+          "coverage_pct": 34.78616630058751,
+          "captured_mass_pct": 2.226839068250772
+        },
+        "Window_Current_matched": {
+          "added": 3665,
+          "coverage_pct": 35.46808506577957,
+          "captured_mass_pct": 2.17807853685137
+        },
+        "Current_matched": {
+          "added": 3665,
+          "coverage_pct": 34.200595876850215,
+          "captured_mass_pct": 2.1565592498512953
+        },
+        "Window_FutureOnly_matched": {
+          "added": 3472,
+          "coverage_pct": 35.46541812184266,
+          "captured_mass_pct": 2.1698767206291714
+        },
+        "FutureOnly_matched": {
+          "added": 3472,
+          "coverage_pct": 35.47186484800206,
+          "captured_mass_pct": 2.1705745951512423
+        },
+        "Window_NoPeers_matched": {
+          "added": 3237,
+          "coverage_pct": 35.48699049585936,
+          "captured_mass_pct": 2.174598430616043
+        },
+        "NoPeers_matched": {
+          "added": 3237,
+          "coverage_pct": 35.54362237015509,
+          "captured_mass_pct": 2.183227606243731
+        },
+        "Window_PRR_matched": {
+          "added": 3349,
+          "coverage_pct": 35.46859448341129,
+          "captured_mass_pct": 2.1745976325115244
+        },
+        "PRR_matched": {
+          "added": 3349,
+          "coverage_pct": 34.97695713887597,
+          "captured_mass_pct": 2.1525902259982237
+        },
+        "Window_cap": {
+          "added": 2233,
+          "coverage_pct": 34.72975362847859,
+          "captured_mass_pct": 2.0357657318048568
+        },
+        "Current_cap": {
+          "added": 2392,
+          "coverage_pct": 32.998201603530845,
+          "captured_mass_pct": 1.9537010863530337
+        },
+        "FutureOnly_cap": {
+          "added": 2182,
+          "coverage_pct": 34.76773506768565,
+          "captured_mass_pct": 2.029054880067273
+        },
+        "NoPeers_cap": {
+          "added": 2176,
+          "coverage_pct": 34.77705702231192,
+          "captured_mass_pct": 2.0391839915183505
+        },
+        "PRR_cap": {
+          "added": 2333,
+          "coverage_pct": 34.19943064837387,
+          "captured_mass_pct": 1.9984336078706775
+        },
+        "EMA8_cap": {
+          "added": 2051,
+          "coverage_pct": 34.75477153126074,
+          "captured_mass_pct": 2.0257200891911986
+        },
+        "H5_cap": {
+          "added": 2362,
+          "coverage_pct": 34.35151633180945,
+          "captured_mass_pct": 2.0155165719353665
+        },
+        "P20_cap": {
+          "added": 2385,
+          "coverage_pct": 33.62821422607565,
+          "captured_mass_pct": 1.9971516186855336
+        },
+        "Bonus_cap": {
+          "added": 1496,
+          "coverage_pct": 33.70208906820354,
+          "captured_mass_pct": 2.0008504141279047
+        }
+      }
+    },
+    {
+      "index": 75,
+      "row": 320,
+      "tokens": 512,
+      "k": 16,
+      "paper_sha256": "c827ff30cd1a0421876a8c44de7f78709d3bc8edb1ff29ae4d1eb6533d0feee0",
+      "image_sha256": "5eea51669d5aa585ed69d15131237af8b97df810257cb1422fe3b46717438e2b",
+      "trace_sha256": "da3ce6dad794be4dabffd075209d066794fa89f3c0f06655bcd4a5d17e9b09fa",
+      "methods": {
+        "Window": {
+          "added": 4070,
+          "coverage_pct": 35.49572901508017,
+          "captured_mass_pct": 2.1725810778802015
+        },
+        "Current": {
+          "added": 7701,
+          "coverage_pct": 30.903121247848063,
+          "captured_mass_pct": 1.8376466787130583
+        },
+        "FutureOnly": {
+          "added": 3887,
+          "coverage_pct": 35.5403484467278,
+          "captured_mass_pct": 2.1760073078031072
+        },
+        "NoPeers": {
+          "added": 3993,
+          "coverage_pct": 35.36444371874071,
+          "captured_mass_pct": 2.1545899597666986
+        },
+        "PRR": {
+          "added": 5340,
+          "coverage_pct": 34.44874143529853,
+          "captured_mass_pct": 2.1120267005679283
+        },
+        "EMA8": {
+          "added": 3396,
+          "coverage_pct": 35.43040617841867,
+          "captured_mass_pct": 2.1652689387731368
+        },
+        "H5": {
+          "added": 6160,
+          "coverage_pct": 34.1349025218254,
+          "captured_mass_pct": 2.103160905016609
+        },
+        "P20": {
+          "added": 7690,
+          "coverage_pct": 31.222180975360263,
+          "captured_mass_pct": 1.8489774327810713
+        },
+        "Bonus": {
+          "added": 3484,
+          "coverage_pct": 32.29921933914597,
+          "captured_mass_pct": 1.9196388960787463
+        },
+        "Window_Current_matched": {
+          "added": 4024,
+          "coverage_pct": 35.503891798860955,
+          "captured_mass_pct": 2.1727568547706153
+        },
+        "Current_matched": {
+          "added": 4024,
+          "coverage_pct": 32.69896034668391,
+          "captured_mass_pct": 1.936888498931466
+        },
+        "Window_FutureOnly_matched": {
+          "added": 3790,
+          "coverage_pct": 35.530929696257836,
+          "captured_mass_pct": 2.1737281022947967
+        },
+        "FutureOnly_matched": {
+          "added": 3790,
+          "coverage_pct": 35.56176668634278,
+          "captured_mass_pct": 2.17579008479325
+        },
+        "Window_NoPeers_matched": {
+          "added": 3622,
+          "coverage_pct": 35.568240086288064,
+          "captured_mass_pct": 2.1765227083959586
+        },
+        "NoPeers_matched": {
+          "added": 3622,
+          "coverage_pct": 35.40351092441142,
+          "captured_mass_pct": 2.1548512506449744
+        },
+        "Window_PRR_matched": {
+          "added": 3818,
+          "coverage_pct": 35.50533801065224,
+          "captured_mass_pct": 2.1704785403056976
+        },
+        "PRR_matched": {
+          "added": 3818,
+          "coverage_pct": 34.792309582553976,
+          "captured_mass_pct": 2.1252200026859245
+        },
+        "Window_cap": {
+          "added": 2778,
+          "coverage_pct": 35.2992984339578,
+          "captured_mass_pct": 2.1366619764548793
+        },
+        "Current_cap": {
+          "added": 3185,
+          "coverage_pct": 31.905904807740093,
+          "captured_mass_pct": 1.8415653815994086
+        },
+        "FutureOnly_cap": {
+          "added": 2719,
+          "coverage_pct": 35.31111387734003,
+          "captured_mass_pct": 2.1377422567217854
+        },
+        "NoPeers_cap": {
+          "added": 2775,
+          "coverage_pct": 35.058241714567856,
+          "captured_mass_pct": 2.1170137731829666
+        },
+        "PRR_cap": {
+          "added": 3060,
+          "coverage_pct": 34.09620665790782,
+          "captured_mass_pct": 2.0466883540257506
+        },
+        "EMA8_cap": {
+          "added": 2613,
+          "coverage_pct": 35.17446235593861,
+          "captured_mass_pct": 2.1343304426475993
+        },
+        "H5_cap": {
+          "added": 3131,
+          "coverage_pct": 34.633025977284085,
+          "captured_mass_pct": 2.105248109640577
+        },
+        "P20_cap": {
+          "added": 3183,
+          "coverage_pct": 32.82111325787196,
+          "captured_mass_pct": 1.9184153623829086
+        },
+        "Bonus_cap": {
+          "added": 1846,
+          "coverage_pct": 32.852607639641676,
+          "captured_mass_pct": 1.9327247519825144
+        }
+      }
+    },
+    {
+      "index": 76,
+      "row": 559,
+      "tokens": 512,
+      "k": 12,
+      "paper_sha256": "1abae8976bc4e62efefbb658909ac5ccc35e75d4a6cc050e22dc504dc98b63f1",
+      "image_sha256": "adeef10919dbbbac2538419c8e03cabede271bee77ac0a01ba861c1622d7187d",
+      "trace_sha256": "4e24e4ad15e45a6f4e87c9a9bacdeda10ce3868d692f09bee7335893dd53e2ac",
+      "methods": {
+        "Window": {
+          "added": 3638,
+          "coverage_pct": 28.828750148554693,
+          "captured_mass_pct": 1.4741440359535525
+        },
+        "Current": {
+          "added": 6265,
+          "coverage_pct": 26.220636833498677,
+          "captured_mass_pct": 1.3259623424196954
+        },
+        "FutureOnly": {
+          "added": 3444,
+          "coverage_pct": 29.007270443591835,
+          "captured_mass_pct": 1.4875482175098877
+        },
+        "NoPeers": {
+          "added": 3414,
+          "coverage_pct": 29.011892371725384,
+          "captured_mass_pct": 1.4797631365556372
+        },
+        "PRR": {
+          "added": 4637,
+          "coverage_pct": 27.7401092267571,
+          "captured_mass_pct": 1.4058688738283902
+        },
+        "EMA8": {
+          "added": 2964,
+          "coverage_pct": 28.979233959344658,
+          "captured_mass_pct": 1.4728238443226067
+        },
+        "H5": {
+          "added": 5355,
+          "coverage_pct": 27.654983972078266,
+          "captured_mass_pct": 1.4186211382752754
+        },
+        "P20": {
+          "added": 6213,
+          "coverage_pct": 26.296024138811852,
+          "captured_mass_pct": 1.341651057744108
+        },
+        "Bonus": {
+          "added": 2870,
+          "coverage_pct": 27.07750324656474,
+          "captured_mass_pct": 1.3649681361890342
+        },
+        "Window_Current_matched": {
+          "added": 3592,
+          "coverage_pct": 28.837247818358353,
+          "captured_mass_pct": 1.4755379182564248
+        },
+        "Current_matched": {
+          "added": 3592,
+          "coverage_pct": 27.35663962748728,
+          "captured_mass_pct": 1.3752022751485196
+        },
+        "Window_FutureOnly_matched": {
+          "added": 3372,
+          "coverage_pct": 28.936208488335286,
+          "captured_mass_pct": 1.4787220054544148
+        },
+        "FutureOnly_matched": {
+          "added": 3372,
+          "coverage_pct": 28.99083184640054,
+          "captured_mass_pct": 1.4846994871121821
+        },
+        "Window_NoPeers_matched": {
+          "added": 3154,
+          "coverage_pct": 28.84840228170929,
+          "captured_mass_pct": 1.4745614275177765
+        },
+        "NoPeers_matched": {
+          "added": 3154,
+          "coverage_pct": 29.035080588783263,
+          "captured_mass_pct": 1.4826034337744944
+        },
+        "Window_PRR_matched": {
+          "added": 3413,
+          "coverage_pct": 28.87775215507155,
+          "captured_mass_pct": 1.4787303084327605
+        },
+        "PRR_matched": {
+          "added": 3413,
+          "coverage_pct": 28.280211520821258,
+          "captured_mass_pct": 1.4353347237614666
+        },
+        "Window_cap": {
+          "added": 2245,
+          "coverage_pct": 28.60806488409125,
+          "captured_mass_pct": 1.442395987514581
+        },
+        "Current_cap": {
+          "added": 2395,
+          "coverage_pct": 26.556029772841523,
+          "captured_mass_pct": 1.3103397852852734
+        },
+        "FutureOnly_cap": {
+          "added": 2213,
+          "coverage_pct": 28.722117880869046,
+          "captured_mass_pct": 1.4481954244096924
+        },
+        "NoPeers_cap": {
+          "added": 2193,
+          "coverage_pct": 28.739775211348707,
+          "captured_mass_pct": 1.4402034711173632
+        },
+        "PRR_cap": {
+          "added": 2347,
+          "coverage_pct": 27.923468833465883,
+          "captured_mass_pct": 1.3980020006360319
+        },
+        "EMA8_cap": {
+          "added": 2105,
+          "coverage_pct": 28.666576088143398,
+          "captured_mass_pct": 1.4382115901329973
+        },
+        "H5_cap": {
+          "added": 2369,
+          "coverage_pct": 28.01656507523072,
+          "captured_mass_pct": 1.3836800476938742
+        },
+        "P20_cap": {
+          "added": 2396,
+          "coverage_pct": 27.181888793970117,
+          "captured_mass_pct": 1.3402440518931116
+        },
+        "Bonus_cap": {
+          "added": 1456,
+          "coverage_pct": 27.145784457509798,
+          "captured_mass_pct": 1.3371043445335007
+        }
+      }
+    },
+    {
+      "index": 77,
+      "row": 19,
+      "tokens": 224,
+      "k": 16,
+      "paper_sha256": "67c69535134f8509df370755f0183c01c63c75c63b28175f7bf7d30a1f059c77",
+      "image_sha256": "80f430a5a58ea3e7450b126a1ad8111b4a64f98a56bd861a64c1d796bef7f5b9",
+      "trace_sha256": "c6e8c0db55222a74924717a851de5c9256f5fbb8e8449473ac2ee88cba5cade3",
+      "methods": {
+        "Window": {
+          "added": 2478,
+          "coverage_pct": 26.27695440571477,
+          "captured_mass_pct": 1.889505453997361
+        },
+        "Current": {
+          "added": 3938,
+          "coverage_pct": 24.244337802075364,
+          "captured_mass_pct": 1.8229072660286836
+        },
+        "FutureOnly": {
+          "added": 2371,
+          "coverage_pct": 26.40038530893248,
+          "captured_mass_pct": 1.8987618380478282
+        },
+        "NoPeers": {
+          "added": 2233,
+          "coverage_pct": 26.419760722491016,
+          "captured_mass_pct": 1.9373612670917584
+        },
+        "PRR": {
+          "added": 2795,
+          "coverage_pct": 25.791020727356756,
+          "captured_mass_pct": 1.8726978036930633
+        },
+        "EMA8": {
+          "added": 1890,
+          "coverage_pct": 26.192644146885478,
+          "captured_mass_pct": 1.8557752572280055
+        },
+        "H5": {
+          "added": 3288,
+          "coverage_pct": 25.825309283687975,
+          "captured_mass_pct": 1.9140074162007803
+        },
+        "P20": {
+          "added": 3967,
+          "coverage_pct": 24.423459430444325,
+          "captured_mass_pct": 1.8319902801861343
+        },
+        "Bonus": {
+          "added": 2146,
+          "coverage_pct": 24.388211016832404,
+          "captured_mass_pct": 1.8494394487133465
+        },
+        "Window_Current_matched": {
+          "added": 2457,
+          "coverage_pct": 26.28331319611766,
+          "captured_mass_pct": 1.8895166847550477
+        },
+        "Current_matched": {
+          "added": 2457,
+          "coverage_pct": 24.49284855192848,
+          "captured_mass_pct": 1.775603099449952
+        },
+        "Window_FutureOnly_matched": {
+          "added": 2320,
+          "coverage_pct": 26.33226788832211,
+          "captured_mass_pct": 1.8943914765876657
+        },
+        "FutureOnly_matched": {
+          "added": 2320,
+          "coverage_pct": 26.42980086953986,
+          "captured_mass_pct": 1.90087352083308
+        },
+        "Window_NoPeers_matched": {
+          "added": 2129,
+          "coverage_pct": 26.158412254681217,
+          "captured_mass_pct": 1.8672382241795777
+        },
+        "NoPeers_matched": {
+          "added": 2129,
+          "coverage_pct": 26.271260591532556,
+          "captured_mass_pct": 1.916156179551882
+        },
+        "Window_PRR_matched": {
+          "added": 2293,
+          "coverage_pct": 26.276410790709246,
+          "captured_mass_pct": 1.882470116461896
+        },
+        "PRR_matched": {
+          "added": 2293,
+          "coverage_pct": 25.762518879824317,
+          "captured_mass_pct": 1.870481434719942
+        },
+        "Window_cap": {
+          "added": 1344,
+          "coverage_pct": 25.66122763410453,
+          "captured_mass_pct": 1.7800472965791747
+        },
+        "Current_cap": {
+          "added": 1407,
+          "coverage_pct": 24.012673579547048,
+          "captured_mass_pct": 1.6571219018662309
+        },
+        "FutureOnly_cap": {
+          "added": 1337,
+          "coverage_pct": 25.702094652994152,
+          "captured_mass_pct": 1.7867967567214225
+        },
+        "NoPeers_cap": {
+          "added": 1315,
+          "coverage_pct": 25.894260736563172,
+          "captured_mass_pct": 1.8378180568235878
+        },
+        "PRR_cap": {
+          "added": 1385,
+          "coverage_pct": 25.361372080486554,
+          "captured_mass_pct": 1.782123286022587
+        },
+        "EMA8_cap": {
+          "added": 1301,
+          "coverage_pct": 25.64359574417105,
+          "captured_mass_pct": 1.7842608665840316
+        },
+        "H5_cap": {
+          "added": 1399,
+          "coverage_pct": 25.691142697989328,
+          "captured_mass_pct": 1.8313064870421418
+        },
+        "P20_cap": {
+          "added": 1407,
+          "coverage_pct": 24.429817504646497,
+          "captured_mass_pct": 1.704980068899316
+        },
+        "Bonus_cap": {
+          "added": 935,
+          "coverage_pct": 24.12782428110769,
+          "captured_mass_pct": 1.6936431538422545
+        }
+      }
+    },
+    {
+      "index": 78,
+      "row": 969,
+      "tokens": 512,
+      "k": 16,
+      "paper_sha256": "6fc095d876fa08bf0d91551023e869c61da5f0b917abcc6907a09ec8a166da97",
+      "image_sha256": "c8a7772b282e2a3f60bfa4e9994f6ab2fe9f3ced082471aa90f53880acac2be1",
+      "trace_sha256": "3c46d72fb8b320c7a8133814d70a9e2ecc0ee68ea48b6ba500c5eaebbb1120d4",
+      "methods": {
+        "Window": {
+          "added": 5042,
+          "coverage_pct": 31.16970176941435,
+          "captured_mass_pct": 1.6187693725372887
+        },
+        "Current": {
+          "added": 8238,
+          "coverage_pct": 28.8264110485897,
+          "captured_mass_pct": 1.5581327883042115
+        },
+        "FutureOnly": {
+          "added": 4818,
+          "coverage_pct": 31.152898933279303,
+          "captured_mass_pct": 1.608221380556736
+        },
+        "NoPeers": {
+          "added": 4693,
+          "coverage_pct": 31.149534275146518,
+          "captured_mass_pct": 1.6205066663916659
+        },
+        "PRR": {
+          "added": 5967,
+          "coverage_pct": 30.229340836510808,
+          "captured_mass_pct": 1.5845180620587536
+        },
+        "EMA8": {
+          "added": 3884,
+          "coverage_pct": 30.936813744136803,
+          "captured_mass_pct": 1.5809598963693283
+        },
+        "H5": {
+          "added": 6897,
+          "coverage_pct": 30.315424847018395,
+          "captured_mass_pct": 1.604481196653515
+        },
+        "P20": {
+          "added": 8107,
+          "coverage_pct": 28.45637686458665,
+          "captured_mass_pct": 1.5434907291080513
+        },
+        "Bonus": {
+          "added": 4242,
+          "coverage_pct": 28.920733565460115,
+          "captured_mass_pct": 1.5633580769017767
+        },
+        "Window_Current_matched": {
+          "added": 4964,
+          "coverage_pct": 31.17058924790524,
+          "captured_mass_pct": 1.6185578493375041
+        },
+        "Current_matched": {
+          "added": 4964,
+          "coverage_pct": 29.46684655192291,
+          "captured_mass_pct": 1.5714798934978509
+        },
+        "Window_FutureOnly_matched": {
+          "added": 4724,
+          "coverage_pct": 31.15505651053216,
+          "captured_mass_pct": 1.6137712830997737
+        },
+        "FutureOnly_matched": {
+          "added": 4724,
+          "coverage_pct": 31.154066582356275,
+          "captured_mass_pct": 1.6084389563978685
+        },
+        "Window_NoPeers_matched": {
+          "added": 4367,
+          "coverage_pct": 31.265466929313774,
+          "captured_mass_pct": 1.622237266593394
+        },
+        "NoPeers_matched": {
+          "added": 4367,
+          "coverage_pct": 31.191077430780993,
+          "captured_mass_pct": 1.6223754123138596
+        },
+        "Window_PRR_matched": {
+          "added": 4658,
+          "coverage_pct": 31.198890497285397,
+          "captured_mass_pct": 1.620125126321338
+        },
+        "PRR_matched": {
+          "added": 4658,
+          "coverage_pct": 30.44427273116416,
+          "captured_mass_pct": 1.5841285833257768
+        },
+        "Window_cap": {
+          "added": 2901,
+          "coverage_pct": 30.801218728714,
+          "captured_mass_pct": 1.5328112576137805
+        },
+        "Current_cap": {
+          "added": 3179,
+          "coverage_pct": 29.278264345501327,
+          "captured_mass_pct": 1.4939475363730708
+        },
+        "FutureOnly_cap": {
+          "added": 2857,
+          "coverage_pct": 30.78278215462507,
+          "captured_mass_pct": 1.5257683843744834
+        },
+        "NoPeers_cap": {
+          "added": 2871,
+          "coverage_pct": 30.701559848743297,
+          "captured_mass_pct": 1.5287196036220154
+        },
+        "PRR_cap": {
+          "added": 3099,
+          "coverage_pct": 29.97121027117186,
+          "captured_mass_pct": 1.485756849134515
+        },
+        "EMA8_cap": {
+          "added": 2754,
+          "coverage_pct": 30.53888530050331,
+          "captured_mass_pct": 1.5077946004164147
+        },
+        "H5_cap": {
+          "added": 3113,
+          "coverage_pct": 30.2943374044035,
+          "captured_mass_pct": 1.5260765523338107
+        },
+        "P20_cap": {
+          "added": 3166,
+          "coverage_pct": 29.52007628197225,
+          "captured_mass_pct": 1.5058712498973477
+        },
+        "Bonus_cap": {
+          "added": 1969,
+          "coverage_pct": 29.519967837516724,
+          "captured_mass_pct": 1.5031805831439804
+        }
+      }
+    },
+    {
+      "index": 79,
+      "row": 860,
+      "tokens": 510,
+      "k": 12,
+      "paper_sha256": "59fb7dd5b89868bcb8f7ecc66c96ebe4cc90fb79b660433bc8e824dcfe06b3f7",
+      "image_sha256": "fea753b065a7fb6f7e109625dd5502cb0111980bd143a2a5a0d2a4a8129461ed",
+      "trace_sha256": "de24c0bab7f971b41e8011be241d056ca0de15350f5db5d5677143b7bc703bfd",
+      "methods": {
+        "Window": {
+          "added": 3494,
+          "coverage_pct": 45.09343447068657,
+          "captured_mass_pct": 3.4257009961420235
+        },
+        "Current": {
+          "added": 5982,
+          "coverage_pct": 42.69877482323447,
+          "captured_mass_pct": 3.27577757987342
+        },
+        "FutureOnly": {
+          "added": 3303,
+          "coverage_pct": 45.07992199491027,
+          "captured_mass_pct": 3.4179837704211233
+        },
+        "NoPeers": {
+          "added": 3368,
+          "coverage_pct": 45.27795051272527,
+          "captured_mass_pct": 3.4491020039740836
+        },
+        "PRR": {
+          "added": 4140,
+          "coverage_pct": 44.654918519744506,
+          "captured_mass_pct": 3.4165706693396807
+        },
+        "EMA8": {
+          "added": 2743,
+          "coverage_pct": 44.99067396565303,
+          "captured_mass_pct": 3.3866834553209593
+        },
+        "H5": {
+          "added": 4951,
+          "coverage_pct": 44.38691362263328,
+          "captured_mass_pct": 3.402114250132434
+        },
+        "P20": {
+          "added": 6202,
+          "coverage_pct": 42.9344748184219,
+          "captured_mass_pct": 3.291133615522875
+        },
+        "Bonus": {
+          "added": 3285,
+          "coverage_pct": 43.42244106691476,
+          "captured_mass_pct": 3.316981026255057
+        },
+        "Window_Current_matched": {
+          "added": 3440,
+          "coverage_pct": 45.09127578320166,
+          "captured_mass_pct": 3.425142835225743
+        },
+        "Current_matched": {
+          "added": 3440,
+          "coverage_pct": 43.53212904055409,
+          "captured_mass_pct": 3.317493419648239
+        },
+        "Window_FutureOnly_matched": {
+          "added": 3244,
+          "coverage_pct": 45.13141060078475,
+          "captured_mass_pct": 3.4240106276808118
+        },
+        "FutureOnly_matched": {
+          "added": 3244,
+          "coverage_pct": 45.07381151390167,
+          "captured_mass_pct": 3.417671734586142
+        },
+        "Window_NoPeers_matched": {
+          "added": 3042,
+          "coverage_pct": 45.16771960216889,
+          "captured_mass_pct": 3.4220273569860202
+        },
+        "NoPeers_matched": {
+          "added": 3042,
+          "coverage_pct": 45.27938894875994,
+          "captured_mass_pct": 3.44283007562351
+        },
+        "Window_PRR_matched": {
+          "added": 3182,
+          "coverage_pct": 45.101784640730635,
+          "captured_mass_pct": 3.4118503670940705
+        },
+        "PRR_matched": {
+          "added": 3182,
+          "coverage_pct": 44.88017906650037,
+          "captured_mass_pct": 3.4215695981312813
+        },
+        "Window_cap": {
+          "added": 2177,
+          "coverage_pct": 44.67360917592817,
+          "captured_mass_pct": 3.3128435879302276
+        },
+        "Current_cap": {
+          "added": 2375,
+          "coverage_pct": 42.69109207564326,
+          "captured_mass_pct": 3.1781673249959637
+        },
+        "FutureOnly_cap": {
+          "added": 2145,
+          "coverage_pct": 44.61073169730872,
+          "captured_mass_pct": 3.3088748227580687
+        },
+        "NoPeers_cap": {
+          "added": 2136,
+          "coverage_pct": 44.625678104246646,
+          "captured_mass_pct": 3.315826806818621
+        },
+        "PRR_cap": {
+          "added": 2306,
+          "coverage_pct": 44.45466440986144,
+          "captured_mass_pct": 3.320057944288133
+        },
+        "EMA8_cap": {
+          "added": 2024,
+          "coverage_pct": 44.351113112328385,
+          "captured_mass_pct": 3.253806131600245
+        },
+        "H5_cap": {
+          "added": 2354,
+          "coverage_pct": 44.32996126474757,
+          "captured_mass_pct": 3.2954637112349983
+        },
+        "P20_cap": {
+          "added": 2378,
+          "coverage_pct": 43.47416687191449,
+          "captured_mass_pct": 3.242202828018428
+        },
+        "Bonus_cap": {
+          "added": 1687,
+          "coverage_pct": 43.590021596277346,
+          "captured_mass_pct": 3.2464602623011958
+        }
+      }
+    },
+    {
+      "index": 80,
+      "row": 416,
+      "tokens": 60,
+      "k": 16,
+      "paper_sha256": "38cbb2f5008734c3370f7ee15aa453838a2ad317303923b70ee84cee3aee66e0",
+      "image_sha256": "550d482d8ab728c6c02b30318c42394788b50e534e5f3d042e8850df55a668c0",
+      "trace_sha256": "fca418c1a1edb13c2395fc0b494243955cdd3e15f8d8223c02be178b055211d8",
+      "methods": {
+        "Window": {
+          "added": 821,
+          "coverage_pct": 33.38290576046059,
+          "captured_mass_pct": 1.921694850699871
+        },
+        "Current": {
+          "added": 1036,
+          "coverage_pct": 32.88760796353695,
+          "captured_mass_pct": 1.9270594952595994
+        },
+        "FutureOnly": {
+          "added": 805,
+          "coverage_pct": 33.409657039431096,
+          "captured_mass_pct": 1.923413649980111
+        },
+        "NoPeers": {
+          "added": 810,
+          "coverage_pct": 33.11924095497545,
+          "captured_mass_pct": 1.9296394439411209
+        },
+        "PRR": {
+          "added": 812,
+          "coverage_pct": 32.44842759597667,
+          "captured_mass_pct": 1.9369881638216149
+        },
+        "EMA8": {
+          "added": 686,
+          "coverage_pct": 33.31371572843095,
+          "captured_mass_pct": 1.9366773718369068
+        },
+        "H5": {
+          "added": 880,
+          "coverage_pct": 33.539318343332326,
+          "captured_mass_pct": 1.9660253066552942
+        },
+        "P20": {
+          "added": 1018,
+          "coverage_pct": 32.866245029230335,
+          "captured_mass_pct": 1.9179743811321168
+        },
+        "Bonus": {
+          "added": 486,
+          "coverage_pct": 32.729915847171995,
+          "captured_mass_pct": 1.9012945039504325
+        },
+        "Window_Current_matched": {
+          "added": 808,
+          "coverage_pct": 33.33938983137975,
+          "captured_mass_pct": 1.9174934575148739
+        },
+        "Current_matched": {
+          "added": 808,
+          "coverage_pct": 32.9923811559107,
+          "captured_mass_pct": 1.911985957383068
+        },
+        "Window_FutureOnly_matched": {
+          "added": 800,
+          "coverage_pct": 33.35515988978705,
+          "captured_mass_pct": 1.9187921222137096
+        },
+        "FutureOnly_matched": {
+          "added": 800,
+          "coverage_pct": 33.329003491932426,
+          "captured_mass_pct": 1.916546676123564
+        },
+        "Window_NoPeers_matched": {
+          "added": 765,
+          "coverage_pct": 33.284614936458794,
+          "captured_mass_pct": 1.910524342443803
+        },
+        "NoPeers_matched": {
+          "added": 765,
+          "coverage_pct": 33.02748869242416,
+          "captured_mass_pct": 1.9186849563836545
+        },
+        "Window_PRR_matched": {
+          "added": 732,
+          "coverage_pct": 33.32562829909658,
+          "captured_mass_pct": 1.9063447780573355
+        },
+        "PRR_matched": {
+          "added": 732,
+          "coverage_pct": 32.34808074865468,
+          "captured_mass_pct": 1.9266059791532146
+        },
+        "Window_cap": {
+          "added": 380,
+          "coverage_pct": 31.41496842164991,
+          "captured_mass_pct": 1.724570719943585
+        },
+        "Current_cap": {
+          "added": 384,
+          "coverage_pct": 31.08724626588947,
+          "captured_mass_pct": 1.698881635873056
+        },
+        "FutureOnly_cap": {
+          "added": 379,
+          "coverage_pct": 31.416136359913057,
+          "captured_mass_pct": 1.724168737207442
+        },
+        "NoPeers_cap": {
+          "added": 380,
+          "coverage_pct": 31.36481346310367,
+          "captured_mass_pct": 1.7170969344431224
+        },
+        "PRR_cap": {
+          "added": 378,
+          "coverage_pct": 31.154679597303687,
+          "captured_mass_pct": 1.7373474753291809
+        },
+        "EMA8_cap": {
+          "added": 374,
+          "coverage_pct": 31.79051094005468,
+          "captured_mass_pct": 1.7512673709876696
+        },
+        "H5_cap": {
+          "added": 382,
+          "coverage_pct": 31.640127656969465,
+          "captured_mass_pct": 1.741889683247406
+        },
+        "P20_cap": {
+          "added": 384,
+          "coverage_pct": 31.38213864656807,
+          "captured_mass_pct": 1.7037455270614918
+        },
+        "Bonus_cap": {
+          "added": 233,
+          "coverage_pct": 31.204891100801213,
+          "captured_mass_pct": 1.6985412330788188
+        }
+      }
+    },
+    {
+      "index": 81,
+      "row": 675,
+      "tokens": 512,
+      "k": 10,
+      "paper_sha256": "ee0b525b5c2ed7e1e0b9b24e306d0a0ac22217f408214c5c2bbbe2ec9b543465",
+      "image_sha256": "da608c5f2a31def72fe4ec2cfa1aade4c06d608dc9fe0d82fcffb5d443a1ec7d",
+      "trace_sha256": "eff071c26a02a9f0b21d4718771cd91442180be7432df1f6d1401f3d606abedf",
+      "methods": {
+        "Window": {
+          "added": 3065,
+          "coverage_pct": 32.76001905229982,
+          "captured_mass_pct": 1.8135067957800566
+        },
+        "Current": {
+          "added": 4984,
+          "coverage_pct": 31.294389903405666,
+          "captured_mass_pct": 1.7702051255971956
+        },
+        "FutureOnly": {
+          "added": 2920,
+          "coverage_pct": 32.58566266371272,
+          "captured_mass_pct": 1.8002918251019548
+        },
+        "NoPeers": {
+          "added": 2982,
+          "coverage_pct": 32.79881952535105,
+          "captured_mass_pct": 1.8214208114347166
+        },
+        "PRR": {
+          "added": 3759,
+          "coverage_pct": 32.142155096331926,
+          "captured_mass_pct": 1.8066075197385159
+        },
+        "EMA8": {
+          "added": 2493,
+          "coverage_pct": 32.63142047403682,
+          "captured_mass_pct": 1.8005117988632309
+        },
+        "H5": {
+          "added": 4245,
+          "coverage_pct": 32.30665342551039,
+          "captured_mass_pct": 1.8089622716774598
+        },
+        "P20": {
+          "added": 4916,
+          "coverage_pct": 31.42228018534722,
+          "captured_mass_pct": 1.7716956916384912
+        },
+        "Bonus": {
+          "added": 2533,
+          "coverage_pct": 31.3092976389288,
+          "captured_mass_pct": 1.7718576651088371
+        },
+        "Window_Current_matched": {
+          "added": 3006,
+          "coverage_pct": 32.74385460917274,
+          "captured_mass_pct": 1.8116445937413623
+        },
+        "Current_matched": {
+          "added": 3006,
+          "coverage_pct": 31.760450743896318,
+          "captured_mass_pct": 1.7850188512125036
+        },
+        "Window_FutureOnly_matched": {
+          "added": 2854,
+          "coverage_pct": 32.69579222813334,
+          "captured_mass_pct": 1.8062044524097087
+        },
+        "FutureOnly_matched": {
+          "added": 2854,
+          "coverage_pct": 32.61741418667836,
+          "captured_mass_pct": 1.80183801882794
+        },
+        "Window_NoPeers_matched": {
+          "added": 2688,
+          "coverage_pct": 32.73082151573185,
+          "captured_mass_pct": 1.8133692832411212
+        },
+        "NoPeers_matched": {
+          "added": 2688,
+          "coverage_pct": 32.7926146058714,
+          "captured_mass_pct": 1.823038945049132
+        },
+        "Window_PRR_matched": {
+          "added": 2825,
+          "coverage_pct": 32.78806635203323,
+          "captured_mass_pct": 1.8170979901240218
+        },
+        "PRR_matched": {
+          "added": 2825,
+          "coverage_pct": 32.06288140774609,
+          "captured_mass_pct": 1.7871311062024047
+        },
+        "Window_cap": {
+          "added": 1531,
+          "coverage_pct": 32.391632688033965,
+          "captured_mass_pct": 1.7553320940416717
+        },
+        "Current_cap": {
+          "added": 1594,
+          "coverage_pct": 31.433172236693817,
+          "captured_mass_pct": 1.7422021977085655
+        },
+        "FutureOnly_cap": {
+          "added": 1519,
+          "coverage_pct": 32.26998531851729,
+          "captured_mass_pct": 1.7479684212151478
+        },
+        "NoPeers_cap": {
+          "added": 1496,
+          "coverage_pct": 32.47755952633454,
+          "captured_mass_pct": 1.7656405997360525
+        },
+        "PRR_cap": {
+          "added": 1568,
+          "coverage_pct": 31.904697685455492,
+          "captured_mass_pct": 1.7276805121663847
+        },
+        "EMA8_cap": {
+          "added": 1471,
+          "coverage_pct": 32.300507259281844,
+          "captured_mass_pct": 1.7515507951824538
+        },
+        "H5_cap": {
+          "added": 1587,
+          "coverage_pct": 32.3742483169714,
+          "captured_mass_pct": 1.754766470450153
+        },
+        "P20_cap": {
+          "added": 1594,
+          "coverage_pct": 31.911596156628498,
+          "captured_mass_pct": 1.747386027817744
+        },
+        "Bonus_cap": {
+          "added": 1055,
+          "coverage_pct": 31.851045678015833,
+          "captured_mass_pct": 1.7451983829143072
+        }
+      }
+    },
+    {
+      "index": 82,
+      "row": 741,
+      "tokens": 512,
+      "k": 8,
+      "paper_sha256": "841b1d0803ed1ffb7fa26b5baa5381adaa9dfb073117cbb5acc6d604e4b26fcb",
+      "image_sha256": "96e04a35129524a3bfb50ea33def635350f3c168512eafc7e65458a1bdfc7250",
+      "trace_sha256": "e2b3c4436b24b05f89951d9eab26a54f7d96ce17658c9fc92c22328286c91bdc",
+      "methods": {
+        "Window": {
+          "added": 2335,
+          "coverage_pct": 28.980635866442807,
+          "captured_mass_pct": 1.8408394889119841
+        },
+        "Current": {
+          "added": 4025,
+          "coverage_pct": 27.905349715184347,
+          "captured_mass_pct": 1.8224664219325755
+        },
+        "FutureOnly": {
+          "added": 2230,
+          "coverage_pct": 28.865158810302187,
+          "captured_mass_pct": 1.8269204588383194
+        },
+        "NoPeers": {
+          "added": 2281,
+          "coverage_pct": 28.955872217172608,
+          "captured_mass_pct": 1.8289722182172463
+        },
+        "PRR": {
+          "added": 3125,
+          "coverage_pct": 28.114983864064445,
+          "captured_mass_pct": 1.794114004201257
+        },
+        "EMA8": {
+          "added": 2050,
+          "coverage_pct": 28.37472705344362,
+          "captured_mass_pct": 1.7798845273484667
+        },
+        "H5": {
+          "added": 3526,
+          "coverage_pct": 28.49422508553544,
+          "captured_mass_pct": 1.8319781724034077
+        },
+        "P20": {
+          "added": 4075,
+          "coverage_pct": 28.250262938053,
+          "captured_mass_pct": 1.8451155339902734
+        },
+        "Bonus": {
+          "added": 2435,
+          "coverage_pct": 28.060349568412068,
+          "captured_mass_pct": 1.838509358868717
+        },
+        "Window_Current_matched": {
+          "added": 2290,
+          "coverage_pct": 28.98189578032206,
+          "captured_mass_pct": 1.8403738649874082
+        },
+        "Current_matched": {
+          "added": 2290,
+          "coverage_pct": 27.838853055962627,
+          "captured_mass_pct": 1.8064026234272508
+        },
+        "Window_FutureOnly_matched": {
+          "added": 2190,
+          "coverage_pct": 28.9059499533923,
+          "captured_mass_pct": 1.829701462424554
+        },
+        "FutureOnly_matched": {
+          "added": 2190,
+          "coverage_pct": 28.873221924894192,
+          "captured_mass_pct": 1.8271492112695793
+        },
+        "Window_NoPeers_matched": {
+          "added": 2027,
+          "coverage_pct": 28.753275071667577,
+          "captured_mass_pct": 1.8212993517565845
+        },
+        "NoPeers_matched": {
+          "added": 2027,
+          "coverage_pct": 28.92350451224936,
+          "captured_mass_pct": 1.8259503408466615
+        },
+        "Window_PRR_matched": {
+          "added": 2220,
+          "coverage_pct": 28.885214997374035,
+          "captured_mass_pct": 1.8299355464778868
+        },
+        "PRR_matched": {
+          "added": 2220,
+          "coverage_pct": 28.096429771427882,
+          "captured_mass_pct": 1.7716285639729161
+        },
+        "Window_cap": {
+          "added": 1449,
+          "coverage_pct": 27.25611033841752,
+          "captured_mass_pct": 1.6341626178279962
+        },
+        "Current_cap": {
+          "added": 1581,
+          "coverage_pct": 26.375327289724442,
+          "captured_mass_pct": 1.6052800067500297
+        },
+        "FutureOnly_cap": {
+          "added": 1426,
+          "coverage_pct": 27.230628042111316,
+          "captured_mass_pct": 1.6303047261946118
+        },
+        "NoPeers_cap": {
+          "added": 1435,
+          "coverage_pct": 27.602215529291023,
+          "captured_mass_pct": 1.6622754561625472
+        },
+        "PRR_cap": {
+          "added": 1563,
+          "coverage_pct": 26.506072217022336,
+          "captured_mass_pct": 1.5813504131715357
+        },
+        "EMA8_cap": {
+          "added": 1426,
+          "coverage_pct": 26.95739627612544,
+          "captured_mass_pct": 1.602393269396092
+        },
+        "H5_cap": {
+          "added": 1564,
+          "coverage_pct": 26.981419523850782,
+          "captured_mass_pct": 1.6194936481106474
+        },
+        "P20_cap": {
+          "added": 1585,
+          "coverage_pct": 26.87820826570278,
+          "captured_mass_pct": 1.61796354632908
+        },
+        "Bonus_cap": {
+          "added": 1123,
+          "coverage_pct": 26.839971361302737,
+          "captured_mass_pct": 1.6178694955459025
+        }
+      }
+    },
+    {
+      "index": 83,
+      "row": 60,
+      "tokens": 221,
+      "k": 9,
+      "paper_sha256": "00d76e353904251cbc3d6eb7083adb2f136d7026c4444a461f841efef065b4a4",
+      "image_sha256": "682831d2e5c275aab88f2a05b19ab6cf6abe3ae4572281d16c7512ce51780987",
+      "trace_sha256": "9ad22f9704d326a7d0b1f0b200babb667597299f0f8a5844185a697ef8350b49",
+      "methods": {
+        "Window": {
+          "added": 1137,
+          "coverage_pct": 32.630155301166674,
+          "captured_mass_pct": 2.334759887822653
+        },
+        "Current": {
+          "added": 1886,
+          "coverage_pct": 30.728965625273517,
+          "captured_mass_pct": 2.2784147160547015
+        },
+        "FutureOnly": {
+          "added": 1093,
+          "coverage_pct": 32.58965710255979,
+          "captured_mass_pct": 2.322392740148148
+        },
+        "NoPeers": {
+          "added": 1148,
+          "coverage_pct": 32.56941029234645,
+          "captured_mass_pct": 2.334015312252781
+        },
+        "PRR": {
+          "added": 1452,
+          "coverage_pct": 31.893828385880635,
+          "captured_mass_pct": 2.3072361023274626
+        },
+        "EMA8": {
+          "added": 1023,
+          "coverage_pct": 32.56308097136689,
+          "captured_mass_pct": 2.31849420314837
+        },
+        "H5": {
+          "added": 1602,
+          "coverage_pct": 31.945272722845097,
+          "captured_mass_pct": 2.331616976498805
+        },
+        "P20": {
+          "added": 1873,
+          "coverage_pct": 30.35722970869213,
+          "captured_mass_pct": 2.2601926754039328
+        },
+        "Bonus": {
+          "added": 1115,
+          "coverage_pct": 30.790206760444274,
+          "captured_mass_pct": 2.295880459983822
+        },
+        "Window_Current_matched": {
+          "added": 1114,
+          "coverage_pct": 32.59918972592305,
+          "captured_mass_pct": 2.3313184922302974
+        },
+        "Current_matched": {
+          "added": 1114,
+          "coverage_pct": 31.472658823150834,
+          "captured_mass_pct": 2.2739192031926287
+        },
+        "Window_FutureOnly_matched": {
+          "added": 1077,
+          "coverage_pct": 32.54439995180408,
+          "captured_mass_pct": 2.3218174189158782
+        },
+        "FutureOnly_matched": {
+          "added": 1077,
+          "coverage_pct": 32.56821906197016,
+          "captured_mass_pct": 2.3218416968687876
+        },
+        "Window_NoPeers_matched": {
+          "added": 1015,
+          "coverage_pct": 32.63731205316795,
+          "captured_mass_pct": 2.322698233482612
+        },
+        "NoPeers_matched": {
+          "added": 1015,
+          "coverage_pct": 32.60846250533779,
+          "captured_mass_pct": 2.337788268011129
+        },
+        "Window_PRR_matched": {
+          "added": 1060,
+          "coverage_pct": 32.5813353008007,
+          "captured_mass_pct": 2.328730518876397
+        },
+        "PRR_matched": {
+          "added": 1060,
+          "coverage_pct": 31.898747569878857,
+          "captured_mass_pct": 2.287066441632594
+        },
+        "Window_cap": {
+          "added": 650,
+          "coverage_pct": 31.932784836640135,
+          "captured_mass_pct": 2.201828309595132
+        },
+        "Current_cap": {
+          "added": 700,
+          "coverage_pct": 30.447300206264536,
+          "captured_mass_pct": 2.076250240973741
+        },
+        "FutureOnly_cap": {
+          "added": 643,
+          "coverage_pct": 31.876673813637655,
+          "captured_mass_pct": 2.190855339154134
+        },
+        "NoPeers_cap": {
+          "added": 648,
+          "coverage_pct": 31.787057543812473,
+          "captured_mass_pct": 2.1695085057001684
+        },
+        "PRR_cap": {
+          "added": 690,
+          "coverage_pct": 31.394498646484674,
+          "captured_mass_pct": 2.164777415140907
+        },
+        "EMA8_cap": {
+          "added": 639,
+          "coverage_pct": 31.79602105350946,
+          "captured_mass_pct": 2.1863414993702466
+        },
+        "H5_cap": {
+          "added": 692,
+          "coverage_pct": 31.231846572771786,
+          "captured_mass_pct": 2.1404231359725276
+        },
+        "P20_cap": {
+          "added": 698,
+          "coverage_pct": 30.339346270615664,
+          "captured_mass_pct": 2.066254281258104
+        },
+        "Bonus_cap": {
+          "added": 505,
+          "coverage_pct": 30.159525087632616,
+          "captured_mass_pct": 2.0567856050261697
+        }
+      }
+    },
+    {
+      "index": 84,
+      "row": 163,
+      "tokens": 512,
+      "k": 10,
+      "paper_sha256": "b16b20fb983dea5c51ef8ab23ddf5bf7962df84c5a4498e4ca346e8d4e80b2b7",
+      "image_sha256": "0522ee2d8d368e12f2af4b5928619e3d7b4840a5758bcca3b08581c5c24c82f8",
+      "trace_sha256": "b5ccbf257c1eabdfa287dd6a2e28fc76c52c6b2f7fccd458ca3af7126e1b8f89",
+      "methods": {
+        "Window": {
+          "added": 3087,
+          "coverage_pct": 24.976510655706825,
+          "captured_mass_pct": 1.5314475333088555
+        },
+        "Current": {
+          "added": 5176,
+          "coverage_pct": 23.51557119190984,
+          "captured_mass_pct": 1.4829412090101308
+        },
+        "FutureOnly": {
+          "added": 2922,
+          "coverage_pct": 24.9350504950773,
+          "captured_mass_pct": 1.5256666708105442
+        },
+        "NoPeers": {
+          "added": 2942,
+          "coverage_pct": 24.89184193255257,
+          "captured_mass_pct": 1.5277309984043201
+        },
+        "PRR": {
+          "added": 3931,
+          "coverage_pct": 23.708833761465726,
+          "captured_mass_pct": 1.455859786631513
+        },
+        "EMA8": {
+          "added": 2526,
+          "coverage_pct": 24.78386359843532,
+          "captured_mass_pct": 1.5072289858259889
+        },
+        "H5": {
+          "added": 4485,
+          "coverage_pct": 24.074206219709353,
+          "captured_mass_pct": 1.4974141217467258
+        },
+        "P20": {
+          "added": 5256,
+          "coverage_pct": 23.511831058956076,
+          "captured_mass_pct": 1.4836807881449918
+        },
+        "Bonus": {
+          "added": 3111,
+          "coverage_pct": 23.613869109182055,
+          "captured_mass_pct": 1.4961679464681654
+        },
+        "Window_Current_matched": {
+          "added": 3037,
+          "coverage_pct": 24.99176495950794,
+          "captured_mass_pct": 1.5329754679330794
+        },
+        "Current_matched": {
+          "added": 3037,
+          "coverage_pct": 23.94770183800063,
+          "captured_mass_pct": 1.4765182111633426
+        },
+        "Window_FutureOnly_matched": {
+          "added": 2846,
+          "coverage_pct": 24.946798648585517,
+          "captured_mass_pct": 1.5257866894696168
+        },
+        "FutureOnly_matched": {
+          "added": 2846,
+          "coverage_pct": 24.9347700891333,
+          "captured_mass_pct": 1.524934016282418
+        },
+        "Window_NoPeers_matched": {
+          "added": 2684,
+          "coverage_pct": 24.954125998976462,
+          "captured_mass_pct": 1.5279734323237728
+        },
+        "NoPeers_matched": {
+          "added": 2684,
+          "coverage_pct": 24.88544528507482,
+          "captured_mass_pct": 1.5267353552013263
+        },
+        "Window_PRR_matched": {
+          "added": 2911,
+          "coverage_pct": 24.951911888273948,
+          "captured_mass_pct": 1.5283208300196693
+        },
+        "PRR_matched": {
+          "added": 2911,
+          "coverage_pct": 23.86088305929398,
+          "captured_mass_pct": 1.4619771244727116
+        },
+        "Window_cap": {
+          "added": 1537,
+          "coverage_pct": 24.627320806553442,
+          "captured_mass_pct": 1.4576249007598732
+        },
+        "Current_cap": {
+          "added": 1599,
+          "coverage_pct": 23.55558509152051,
+          "captured_mass_pct": 1.4006061381145143
+        },
+        "FutureOnly_cap": {
+          "added": 1516,
+          "coverage_pct": 24.661394342430057,
+          "captured_mass_pct": 1.4575525609020634
+        },
+        "NoPeers_cap": {
+          "added": 1512,
+          "coverage_pct": 24.780720616092662,
+          "captured_mass_pct": 1.465104347042693
+        },
+        "PRR_cap": {
+          "added": 1586,
+          "coverage_pct": 23.883581386928356,
+          "captured_mass_pct": 1.4039514210099806
+        },
+        "EMA8_cap": {
+          "added": 1489,
+          "coverage_pct": 24.69661100789311,
+          "captured_mass_pct": 1.4619372096795573
+        },
+        "H5_cap": {
+          "added": 1588,
+          "coverage_pct": 24.441176259807587,
+          "captured_mass_pct": 1.4430399172716986
+        },
+        "P20_cap": {
+          "added": 1597,
+          "coverage_pct": 23.802651348526062,
+          "captured_mass_pct": 1.4051036086361566
+        },
+        "Bonus_cap": {
+          "added": 1182,
+          "coverage_pct": 23.7913181654562,
+          "captured_mass_pct": 1.4140336294522038
+        }
+      }
+    },
+    {
+      "index": 85,
+      "row": 389,
+      "tokens": 89,
+      "k": 7,
+      "paper_sha256": "2b9399de3a7ecdb64f48a7c7954bc1992fd9d598bfdc226981dcedff3844ffce",
+      "image_sha256": "143c071f1dfda5f86d62998a4f2f0db4730decf38c1215f4d8ea5e77c7caf806",
+      "trace_sha256": "247e20cc725252b3fe9d901e1cb0db4705a4dfdcbbe1b5562c2e5c7de81e7d70",
+      "methods": {
+        "Window": {
+          "added": 332,
+          "coverage_pct": 31.70962315908854,
+          "captured_mass_pct": 1.788578297932551
+        },
+        "Current": {
+          "added": 565,
+          "coverage_pct": 28.838708716854537,
+          "captured_mass_pct": 1.6186829181773097
+        },
+        "FutureOnly": {
+          "added": 315,
+          "coverage_pct": 31.68735160318711,
+          "captured_mass_pct": 1.786405736500623
+        },
+        "NoPeers": {
+          "added": 345,
+          "coverage_pct": 31.695418667830612,
+          "captured_mass_pct": 1.7834513584164593
+        },
+        "PRR": {
+          "added": 392,
+          "coverage_pct": 31.3670806743495,
+          "captured_mass_pct": 1.7552037486200385
+        },
+        "EMA8": {
+          "added": 297,
+          "coverage_pct": 32.044258769233046,
+          "captured_mass_pct": 1.8144614137576258
+        },
+        "H5": {
+          "added": 461,
+          "coverage_pct": 30.85415111331714,
+          "captured_mass_pct": 1.724920016922597
+        },
+        "P20": {
+          "added": 569,
+          "coverage_pct": 28.83866376847449,
+          "captured_mass_pct": 1.6091110278160792
+        },
+        "Bonus": {
+          "added": 339,
+          "coverage_pct": 29.662850342990485,
+          "captured_mass_pct": 1.6734624961068876
+        },
+        "Window_Current_matched": {
+          "added": 323,
+          "coverage_pct": 31.631664243106595,
+          "captured_mass_pct": 1.7805084929377195
+        },
+        "Current_matched": {
+          "added": 323,
+          "coverage_pct": 29.883686867423744,
+          "captured_mass_pct": 1.677278038290278
+        },
+        "Window_FutureOnly_matched": {
+          "added": 308,
+          "coverage_pct": 31.705972928348352,
+          "captured_mass_pct": 1.7849391150039506
+        },
+        "FutureOnly_matched": {
+          "added": 308,
+          "coverage_pct": 31.54103375552868,
+          "captured_mass_pct": 1.7820456964797584
+        },
+        "Window_NoPeers_matched": {
+          "added": 302,
+          "coverage_pct": 31.730051587770856,
+          "captured_mass_pct": 1.7930506296722863
+        },
+        "NoPeers_matched": {
+          "added": 302,
+          "coverage_pct": 31.750174179776295,
+          "captured_mass_pct": 1.786660400292587
+        },
+        "Window_PRR_matched": {
+          "added": 299,
+          "coverage_pct": 31.845119663637632,
+          "captured_mass_pct": 1.7965820782069075
+        },
+        "PRR_matched": {
+          "added": 299,
+          "coverage_pct": 31.81388060939914,
+          "captured_mass_pct": 1.7988872544453687
+        },
+        "Window_cap": {
+          "added": 124,
+          "coverage_pct": 28.337519933568952,
+          "captured_mass_pct": 1.4546316181452221
+        },
+        "Current_cap": {
+          "added": 126,
+          "coverage_pct": 25.732309419537838,
+          "captured_mass_pct": 1.267087910010978
+        },
+        "FutureOnly_cap": {
+          "added": 124,
+          "coverage_pct": 28.39445593331878,
+          "captured_mass_pct": 1.4609132003340384
+        },
+        "NoPeers_cap": {
+          "added": 126,
+          "coverage_pct": 28.465225969627856,
+          "captured_mass_pct": 1.4641279576027615
+        },
+        "PRR_cap": {
+          "added": 128,
+          "coverage_pct": 28.06856841977597,
+          "captured_mass_pct": 1.4322406395040879
+        },
+        "EMA8_cap": {
+          "added": 121,
+          "coverage_pct": 28.27295395819879,
+          "captured_mass_pct": 1.451432113027208
+        },
+        "H5_cap": {
+          "added": 126,
+          "coverage_pct": 27.58327256172597,
+          "captured_mass_pct": 1.3999110599159237
+        },
+        "P20_cap": {
+          "added": 127,
+          "coverage_pct": 26.311484358341797,
+          "captured_mass_pct": 1.293410538254709
+        },
+        "Bonus_cap": {
+          "added": 90,
+          "coverage_pct": 26.409961084661077,
+          "captured_mass_pct": 1.2896978195072522
+        }
+      }
+    },
+    {
+      "index": 86,
+      "row": 514,
+      "tokens": 512,
+      "k": 9,
+      "paper_sha256": "4b5d474446a709a3d74eb171530a1460d40d8be4fa2fbe16fb58141e59eed899",
+      "image_sha256": "5d2650b01fff32592410c4a883748bc4edce72a43930120a249044f3c19095f2",
+      "trace_sha256": "7f38d5b326c1b0e6b8c4bc43636856fec9d80a1ec23e607881d96ceac35902ae",
+      "methods": {
+        "Window": {
+          "added": 2412,
+          "coverage_pct": 31.65975235760541,
+          "captured_mass_pct": 1.177291009633002
+        },
+        "Current": {
+          "added": 4161,
+          "coverage_pct": 30.60029418953442,
+          "captured_mass_pct": 1.1763724830843931
+        },
+        "FutureOnly": {
+          "added": 2308,
+          "coverage_pct": 31.63256301770082,
+          "captured_mass_pct": 1.175206329183924
+        },
+        "NoPeers": {
+          "added": 2276,
+          "coverage_pct": 31.781587718054066,
+          "captured_mass_pct": 1.1826039452789352
+        },
+        "PRR": {
+          "added": 2905,
+          "coverage_pct": 31.41229788872128,
+          "captured_mass_pct": 1.173576638128159
+        },
+        "EMA8": {
+          "added": 1950,
+          "coverage_pct": 31.415015893479225,
+          "captured_mass_pct": 1.1514491225227093
+        },
+        "H5": {
+          "added": 3402,
+          "coverage_pct": 31.410850649904,
+          "captured_mass_pct": 1.1810200565395261
+        },
+        "P20": {
+          "added": 4072,
+          "coverage_pct": 30.74939976453772,
+          "captured_mass_pct": 1.1818271252261923
+        },
+        "Bonus": {
+          "added": 2235,
+          "coverage_pct": 31.045386280187024,
+          "captured_mass_pct": 1.1884764102435854
+        },
+        "Window_Current_matched": {
+          "added": 2380,
+          "coverage_pct": 31.645499974899987,
+          "captured_mass_pct": 1.1764503972148945
+        },
+        "Current_matched": {
+          "added": 2380,
+          "coverage_pct": 30.963758979276985,
+          "captured_mass_pct": 1.1633505599567715
+        },
+        "Window_FutureOnly_matched": {
+          "added": 2250,
+          "coverage_pct": 31.637611282872278,
+          "captured_mass_pct": 1.1750268045797423
+        },
+        "FutureOnly_matched": {
+          "added": 2250,
+          "coverage_pct": 31.63266952806162,
+          "captured_mass_pct": 1.1753666109128993
+        },
+        "Window_NoPeers_matched": {
+          "added": 2058,
+          "coverage_pct": 31.644696723897432,
+          "captured_mass_pct": 1.1674981385735166
+        },
+        "NoPeers_matched": {
+          "added": 2058,
+          "coverage_pct": 31.7362272754223,
+          "captured_mass_pct": 1.1781493472958244
+        },
+        "Window_PRR_matched": {
+          "added": 2198,
+          "coverage_pct": 31.59689883239366,
+          "captured_mass_pct": 1.1707663531493975
+        },
+        "PRR_matched": {
+          "added": 2198,
+          "coverage_pct": 31.413925398132953,
+          "captured_mass_pct": 1.1621446971328406
+        },
+        "Window_cap": {
+          "added": 1392,
+          "coverage_pct": 30.63812002484268,
+          "captured_mass_pct": 1.0553427178262889
+        },
+        "Current_cap": {
+          "added": 1575,
+          "coverage_pct": 29.500703545242672,
+          "captured_mass_pct": 1.0067577151297684
+        },
+        "FutureOnly_cap": {
+          "added": 1364,
+          "coverage_pct": 30.545983270870085,
+          "captured_mass_pct": 1.0522677928838982
+        },
+        "NoPeers_cap": {
+          "added": 1365,
+          "coverage_pct": 30.693719619461806,
+          "captured_mass_pct": 1.0629045285589414
+        },
+        "PRR_cap": {
+          "added": 1505,
+          "coverage_pct": 30.234922826896398,
+          "captured_mass_pct": 1.0300895648051904
+        },
+        "EMA8_cap": {
+          "added": 1310,
+          "coverage_pct": 30.298585777855987,
+          "captured_mass_pct": 1.031064612483764
+        },
+        "H5_cap": {
+          "added": 1548,
+          "coverage_pct": 30.325233721408658,
+          "captured_mass_pct": 1.0373871656961833
+        },
+        "P20_cap": {
+          "added": 1569,
+          "coverage_pct": 30.04784026584183,
+          "captured_mass_pct": 1.0278924586090705
+        },
+        "Bonus_cap": {
+          "added": 974,
+          "coverage_pct": 30.058792071334505,
+          "captured_mass_pct": 1.033546875443967
+        }
+      }
+    },
+    {
+      "index": 87,
+      "row": 988,
+      "tokens": 512,
+      "k": 13,
+      "paper_sha256": "0172bb3cdda991f8d92377ca0332a00b0740b4cf3e4108f5a9a6d834faa2529d",
+      "image_sha256": "7ddfaa20fd0d0ea360d81fe29025a71d36a5e30846ad4a1133fdb7c53757c2e1",
+      "trace_sha256": "5472d2d92d89bc9e4c69189bb1acb121d6f32ee0ff05c1c57d3be6cbd8cd42ad",
+      "methods": {
+        "Window": {
+          "added": 4100,
+          "coverage_pct": 34.951908273919955,
+          "captured_mass_pct": 2.8131034019436356
+        },
+        "Current": {
+          "added": 6672,
+          "coverage_pct": 32.879968620339675,
+          "captured_mass_pct": 2.7057963851632727
+        },
+        "FutureOnly": {
+          "added": 3949,
+          "coverage_pct": 34.9594685083458,
+          "captured_mass_pct": 2.8115675162565017
+        },
+        "NoPeers": {
+          "added": 4045,
+          "coverage_pct": 34.885964968942716,
+          "captured_mass_pct": 2.814575681340476
+        },
+        "PRR": {
+          "added": 4826,
+          "coverage_pct": 34.37132153076924,
+          "captured_mass_pct": 2.7996660185966635
+        },
+        "EMA8": {
+          "added": 3292,
+          "coverage_pct": 34.76007947445685,
+          "captured_mass_pct": 2.7735663214197444
+        },
+        "H5": {
+          "added": 5570,
+          "coverage_pct": 34.42979577288433,
+          "captured_mass_pct": 2.823567248838943
+        },
+        "P20": {
+          "added": 6661,
+          "coverage_pct": 32.932730487343264,
+          "captured_mass_pct": 2.685043731603025
+        },
+        "Bonus": {
+          "added": 4139,
+          "coverage_pct": 32.95179969829799,
+          "captured_mass_pct": 2.691695460015568
+        },
+        "Window_Current_matched": {
+          "added": 4034,
+          "coverage_pct": 34.957206145859296,
+          "captured_mass_pct": 2.8122589407095875
+        },
+        "Current_matched": {
+          "added": 4034,
+          "coverage_pct": 33.21487740167293,
+          "captured_mass_pct": 2.712117515482616
+        },
+        "Window_FutureOnly_matched": {
+          "added": 3873,
+          "coverage_pct": 34.924045422594524,
+          "captured_mass_pct": 2.8077502475901865
+        },
+        "FutureOnly_matched": {
+          "added": 3873,
+          "coverage_pct": 34.9542531904511,
+          "captured_mass_pct": 2.8121997374338554
+        },
+        "Window_NoPeers_matched": {
+          "added": 3661,
+          "coverage_pct": 34.85692782315687,
+          "captured_mass_pct": 2.797323086436152
+        },
+        "NoPeers_matched": {
+          "added": 3661,
+          "coverage_pct": 34.871126690398214,
+          "captured_mass_pct": 2.8057680492800543
+        },
+        "Window_PRR_matched": {
+          "added": 3798,
+          "coverage_pct": 34.935317979011515,
+          "captured_mass_pct": 2.812182256989787
+        },
+        "PRR_matched": {
+          "added": 3798,
+          "coverage_pct": 34.385585777993384,
+          "captured_mass_pct": 2.7832871989348877
+        },
+        "Window_cap": {
+          "added": 2277,
+          "coverage_pct": 34.2364607395104,
+          "captured_mass_pct": 2.680948773084359
+        },
+        "Current_cap": {
+          "added": 2393,
+          "coverage_pct": 32.77222027159314,
+          "captured_mass_pct": 2.5805297351568606
+        },
+        "FutureOnly_cap": {
+          "added": 2265,
+          "coverage_pct": 34.23813737089757,
+          "captured_mass_pct": 2.6765117589218854
+        },
+        "NoPeers_cap": {
+          "added": 2255,
+          "coverage_pct": 34.17265857946346,
+          "captured_mass_pct": 2.662690588989223
+        },
+        "PRR_cap": {
+          "added": 2350,
+          "coverage_pct": 33.90906582281253,
+          "captured_mass_pct": 2.6571024415609923
+        },
+        "EMA8_cap": {
+          "added": 2163,
+          "coverage_pct": 34.280584921512116,
+          "captured_mass_pct": 2.670079533465019
+        },
+        "H5_cap": {
+          "added": 2374,
+          "coverage_pct": 34.16302140880221,
+          "captured_mass_pct": 2.7103109188316985
+        },
+        "P20_cap": {
+          "added": 2389,
+          "coverage_pct": 32.92403938439168,
+          "captured_mass_pct": 2.622802493766881
+        },
+        "Bonus_cap": {
+          "added": 1762,
+          "coverage_pct": 32.84040793875811,
+          "captured_mass_pct": 2.618518072757469
+        }
+      }
+    },
+    {
+      "index": 88,
+      "row": 340,
+      "tokens": 133,
+      "k": 10,
+      "paper_sha256": "551a4b2ac276cd1d6412033bfbc4f47d1a966420df5002235c5e7712b30353fd",
+      "image_sha256": "10402bdce95fe19e258ed853bc33293da016f08182527d94b7bce6b8d381a809",
+      "trace_sha256": "6d902b19e10b2d4d71edb5acf89c858cf50f056f36bd0c5bf65bf56e636e9628",
+      "methods": {
+        "Window": {
+          "added": 908,
+          "coverage_pct": 31.086637840556463,
+          "captured_mass_pct": 2.3214812540743592
+        },
+        "Current": {
+          "added": 1337,
+          "coverage_pct": 29.996203747682507,
+          "captured_mass_pct": 2.306223760483776
+        },
+        "FutureOnly": {
+          "added": 853,
+          "coverage_pct": 31.070721031237014,
+          "captured_mass_pct": 2.308251088952928
+        },
+        "NoPeers": {
+          "added": 830,
+          "coverage_pct": 31.380440962640343,
+          "captured_mass_pct": 2.3484035640326857
+        },
+        "PRR": {
+          "added": 953,
+          "coverage_pct": 31.274755156314647,
+          "captured_mass_pct": 2.3696422631934113
+        },
+        "EMA8": {
+          "added": 682,
+          "coverage_pct": 31.489276788183187,
+          "captured_mass_pct": 2.3494273648179895
+        },
+        "H5": {
+          "added": 1158,
+          "coverage_pct": 30.798330109890557,
+          "captured_mass_pct": 2.3281902291898104
+        },
+        "P20": {
+          "added": 1313,
+          "coverage_pct": 30.256827216627993,
+          "captured_mass_pct": 2.3292470065881665
+        },
+        "Bonus": {
+          "added": 951,
+          "coverage_pct": 30.734225084885384,
+          "captured_mass_pct": 2.349380481123463
+        },
+        "Window_Current_matched": {
+          "added": 897,
+          "coverage_pct": 31.092387756789197,
+          "captured_mass_pct": 2.3200285744323255
+        },
+        "Current_matched": {
+          "added": 897,
+          "coverage_pct": 30.674157377297227,
+          "captured_mass_pct": 2.3286925751269827
+        },
+        "Window_FutureOnly_matched": {
+          "added": 847,
+          "coverage_pct": 31.169201277814132,
+          "captured_mass_pct": 2.3245017851875844
+        },
+        "FutureOnly_matched": {
+          "added": 847,
+          "coverage_pct": 31.061115614778252,
+          "captured_mass_pct": 2.307877441681505
+        },
+        "Window_NoPeers_matched": {
+          "added": 784,
+          "coverage_pct": 31.18943944339899,
+          "captured_mass_pct": 2.327059437493555
+        },
+        "NoPeers_matched": {
+          "added": 784,
+          "coverage_pct": 31.407488775417317,
+          "captured_mass_pct": 2.351648358358558
+        },
+        "Window_PRR_matched": {
+          "added": 805,
+          "coverage_pct": 31.276622346347285,
+          "captured_mass_pct": 2.340920958842341
+        },
+        "PRR_matched": {
+          "added": 805,
+          "coverage_pct": 31.33794967696921,
+          "captured_mass_pct": 2.3679795592139032
+        },
+        "Window_cap": {
+          "added": 379,
+          "coverage_pct": 30.56057209799779,
+          "captured_mass_pct": 2.200644237304164
+        },
+        "Current_cap": {
+          "added": 383,
+          "coverage_pct": 29.78007700001598,
+          "captured_mass_pct": 2.1631621337395113
+        },
+        "FutureOnly_cap": {
+          "added": 376,
+          "coverage_pct": 30.561638777494046,
+          "captured_mass_pct": 2.198229459585098
+        },
+        "NoPeers_cap": {
+          "added": 375,
+          "coverage_pct": 30.755540225571153,
+          "captured_mass_pct": 2.2147357372405736
+        },
+        "PRR_cap": {
+          "added": 381,
+          "coverage_pct": 30.502475839987238,
+          "captured_mass_pct": 2.2170762102041652
+        },
+        "EMA8_cap": {
+          "added": 371,
+          "coverage_pct": 30.75668351654286,
+          "captured_mass_pct": 2.2135122142475994
+        },
+        "H5_cap": {
+          "added": 382,
+          "coverage_pct": 30.327599088963026,
+          "captured_mass_pct": 2.19905383397305
+        },
+        "P20_cap": {
+          "added": 384,
+          "coverage_pct": 29.902452041781476,
+          "captured_mass_pct": 2.169559617925906
+        },
+        "Bonus_cap": {
+          "added": 312,
+          "coverage_pct": 29.89036001528486,
+          "captured_mass_pct": 2.1740436187644696
+        }
+      }
+    },
+    {
+      "index": 89,
+      "row": 399,
+      "tokens": 512,
+      "k": 14,
+      "paper_sha256": "da54e173b9ae56fc47f4a5315554256c78778817bde02b4f45f47e8dff8fa4ae",
+      "image_sha256": "cad336a20d0173f4535b87f080709304bfdf8cc56f19fda84d6ddb0409bc5b0d",
+      "trace_sha256": "b4671823318e34aa86e0dcd092eb85c67b08e894689a50f76535edff723a4083",
+      "methods": {
+        "Window": {
+          "added": 4394,
+          "coverage_pct": 37.93105116679416,
+          "captured_mass_pct": 2.513575360327659
+        },
+        "Current": {
+          "added": 7379,
+          "coverage_pct": 35.57970482751395,
+          "captured_mass_pct": 2.4221884177443584
+        },
+        "FutureOnly": {
+          "added": 4165,
+          "coverage_pct": 37.94837980567542,
+          "captured_mass_pct": 2.5104148732203115
+        },
+        "NoPeers": {
+          "added": 4283,
+          "coverage_pct": 37.9516029793381,
+          "captured_mass_pct": 2.5296994755045614
+        },
+        "PRR": {
+          "added": 5371,
+          "coverage_pct": 36.84080639095568,
+          "captured_mass_pct": 2.459750036760431
+        },
+        "EMA8": {
+          "added": 3478,
+          "coverage_pct": 37.796417369443866,
+          "captured_mass_pct": 2.4959701083392254
+        },
+        "H5": {
+          "added": 6106,
+          "coverage_pct": 37.07489362539875,
+          "captured_mass_pct": 2.494204109522539
+        },
+        "P20": {
+          "added": 7371,
+          "coverage_pct": 35.398883328368505,
+          "captured_mass_pct": 2.4056245344825684
+        },
+        "Bonus": {
+          "added": 3692,
+          "coverage_pct": 36.46479563128239,
+          "captured_mass_pct": 2.4544974486160607
+        },
+        "Window_Current_matched": {
+          "added": 4336,
+          "coverage_pct": 37.981147385280615,
+          "captured_mass_pct": 2.5187899078028524
+        },
+        "Current_matched": {
+          "added": 4336,
+          "coverage_pct": 36.415571107536564,
+          "captured_mass_pct": 2.433662582521842
+        },
+        "Window_FutureOnly_matched": {
+          "added": 4098,
+          "coverage_pct": 37.94826840305519,
+          "captured_mass_pct": 2.5126705883645304
+        },
+        "FutureOnly_matched": {
+          "added": 4098,
+          "coverage_pct": 37.93274072705538,
+          "captured_mass_pct": 2.5093960737230967
+        },
+        "Window_NoPeers_matched": {
+          "added": 3883,
+          "coverage_pct": 37.93130812685404,
+          "captured_mass_pct": 2.508833288745263
+        },
+        "NoPeers_matched": {
+          "added": 3883,
+          "coverage_pct": 37.95474456197658,
+          "captured_mass_pct": 2.526794921361954
+        },
+        "Window_PRR_matched": {
+          "added": 4093,
+          "coverage_pct": 37.91257593589429,
+          "captured_mass_pct": 2.5079061032390206
+        },
+        "PRR_matched": {
+          "added": 4093,
+          "coverage_pct": 37.23735092134588,
+          "captured_mass_pct": 2.4829909405000454
+        },
+        "Window_cap": {
+          "added": 2248,
+          "coverage_pct": 37.34400786830654,
+          "captured_mass_pct": 2.4006360295060607
+        },
+        "Current_cap": {
+          "added": 2396,
+          "coverage_pct": 35.34988492628741,
+          "captured_mass_pct": 2.268423839678702
+        },
+        "FutureOnly_cap": {
+          "added": 2221,
+          "coverage_pct": 37.32895160874957,
+          "captured_mass_pct": 2.395580373548487
+        },
+        "NoPeers_cap": {
+          "added": 2236,
+          "coverage_pct": 37.309770777341704,
+          "captured_mass_pct": 2.402512772273669
+        },
+        "PRR_cap": {
+          "added": 2365,
+          "coverage_pct": 36.57132883203767,
+          "captured_mass_pct": 2.357942513929219
+        },
+        "EMA8_cap": {
+          "added": 2165,
+          "coverage_pct": 37.269459877462275,
+          "captured_mass_pct": 2.3940060063138353
+        },
+        "H5_cap": {
+          "added": 2378,
+          "coverage_pct": 37.09937671249747,
+          "captured_mass_pct": 2.3939563595806423
+        },
+        "P20_cap": {
+          "added": 2392,
+          "coverage_pct": 36.17550366597042,
+          "captured_mass_pct": 2.2987374133633525
+        },
+        "Bonus_cap": {
+          "added": 1473,
+          "coverage_pct": 36.3830497790692,
+          "captured_mass_pct": 2.313287054486284
+        }
+      }
+    },
+    {
+      "index": 90,
+      "row": 174,
+      "tokens": 512,
+      "k": 12,
+      "paper_sha256": "667700860a5e446b86ca45136446a5f2bb6fe038a74f5408a0f5f0d75a330c76",
+      "image_sha256": "e98188c3b7882bc1a2be09af9581a71d2cd9c420ed68b87b819b5055bb92d674",
+      "trace_sha256": "17681a331b685c2e1f6338b93279637f851de9ed36797cfa947f4d965ff163a9",
+      "methods": {
+        "Window": {
+          "added": 2801,
+          "coverage_pct": 35.80790333191663,
+          "captured_mass_pct": 1.910106165768451
+        },
+        "Current": {
+          "added": 5403,
+          "coverage_pct": 34.4852647044321,
+          "captured_mass_pct": 1.941220269168977
+        },
+        "FutureOnly": {
+          "added": 2669,
+          "coverage_pct": 35.798271021127384,
+          "captured_mass_pct": 1.910726063497771
+        },
+        "NoPeers": {
+          "added": 2865,
+          "coverage_pct": 35.43883733981235,
+          "captured_mass_pct": 1.8815017848055382
+        },
+        "PRR": {
+          "added": 3887,
+          "coverage_pct": 34.53194372400022,
+          "captured_mass_pct": 1.8257081451661314
+        },
+        "EMA8": {
+          "added": 2527,
+          "coverage_pct": 34.73809405796305,
+          "captured_mass_pct": 1.7896803460737403
+        },
+        "H5": {
+          "added": 4524,
+          "coverage_pct": 35.43170477894401,
+          "captured_mass_pct": 1.9326652322988223
+        },
+        "P20": {
+          "added": 5480,
+          "coverage_pct": 34.49423065416381,
+          "captured_mass_pct": 1.9452015520864292
+        },
+        "Bonus": {
+          "added": 3193,
+          "coverage_pct": 34.60158594717043,
+          "captured_mass_pct": 1.9535908992725153
+        },
+        "Window_Current_matched": {
+          "added": 2765,
+          "coverage_pct": 35.80950592335422,
+          "captured_mass_pct": 1.909578173469443
+        },
+        "Current_matched": {
+          "added": 2765,
+          "coverage_pct": 34.591830732252006,
+          "captured_mass_pct": 1.9078878778757118
+        },
+        "Window_FutureOnly_matched": {
+          "added": 2612,
+          "coverage_pct": 35.79414882373509,
+          "captured_mass_pct": 1.910325271626754
+        },
+        "FutureOnly_matched": {
+          "added": 2612,
+          "coverage_pct": 35.76488494552355,
+          "captured_mass_pct": 1.902747647954898
+        },
+        "Window_NoPeers_matched": {
+          "added": 2520,
+          "coverage_pct": 35.73014391469423,
+          "captured_mass_pct": 1.9010523436798357
+        },
+        "NoPeers_matched": {
+          "added": 2520,
+          "coverage_pct": 35.357513733568716,
+          "captured_mass_pct": 1.8778112461544654
+        },
+        "Window_PRR_matched": {
+          "added": 2685,
+          "coverage_pct": 35.67297643138891,
+          "captured_mass_pct": 1.8935493363473825
+        },
+        "PRR_matched": {
+          "added": 2685,
+          "coverage_pct": 34.54500066132669,
+          "captured_mass_pct": 1.8270759353403017
+        },
+        "Window_cap": {
+          "added": 1959,
+          "coverage_pct": 34.14910506483904,
+          "captured_mass_pct": 1.6739322534455296
+        },
+        "Current_cap": {
+          "added": 2352,
+          "coverage_pct": 32.53720908297507,
+          "captured_mass_pct": 1.617283362651577
+        },
+        "FutureOnly_cap": {
+          "added": 1919,
+          "coverage_pct": 34.187465325293786,
+          "captured_mass_pct": 1.6794014045269547
+        },
+        "NoPeers_cap": {
+          "added": 1993,
+          "coverage_pct": 34.02013611576849,
+          "captured_mass_pct": 1.6773307042469032
+        },
+        "PRR_cap": {
+          "added": 2241,
+          "coverage_pct": 32.7886171337321,
+          "captured_mass_pct": 1.5872757429893511
+        },
+        "EMA8_cap": {
+          "added": 1927,
+          "coverage_pct": 33.35556776446636,
+          "captured_mass_pct": 1.6075072100386882
+        },
+        "H5_cap": {
+          "added": 2278,
+          "coverage_pct": 33.82442484610224,
+          "captured_mass_pct": 1.6594008304186996
+        },
+        "P20_cap": {
+          "added": 2335,
+          "coverage_pct": 32.94154257669098,
+          "captured_mass_pct": 1.645376426475361
+        },
+        "Bonus_cap": {
+          "added": 1587,
+          "coverage_pct": 32.82397062725492,
+          "captured_mass_pct": 1.6450066574074858
+        }
+      }
+    },
+    {
+      "index": 91,
+      "row": 489,
+      "tokens": 152,
+      "k": 16,
+      "paper_sha256": "d6655b903273a9e9582f85f7f751781efd767c38365f89480e415199de4bb83e",
+      "image_sha256": "1a84c21c1ed15ceb5c22b6206614f0534ff59986699a7059343ff7ae2b60273b",
+      "trace_sha256": "5ec1dc08bf11d7f50b79282c2af325f985594a7506cbe347a0e9de789ff09fd8",
+      "methods": {
+        "Window": {
+          "added": 1309,
+          "coverage_pct": 39.3858819914178,
+          "captured_mass_pct": 2.5896353397823755
+        },
+        "Current": {
+          "added": 2071,
+          "coverage_pct": 37.68960611025533,
+          "captured_mass_pct": 2.586690108589759
+        },
+        "FutureOnly": {
+          "added": 1262,
+          "coverage_pct": 39.26882252330664,
+          "captured_mass_pct": 2.5732623837607256
+        },
+        "NoPeers": {
+          "added": 1282,
+          "coverage_pct": 39.232463536760854,
+          "captured_mass_pct": 2.5601082355013576
+        },
+        "PRR": {
+          "added": 1543,
+          "coverage_pct": 38.56419939793495,
+          "captured_mass_pct": 2.5938392345996757
+        },
+        "EMA8": {
+          "added": 1054,
+          "coverage_pct": 39.033423190734574,
+          "captured_mass_pct": 2.5263131240187855
+        },
+        "H5": {
+          "added": 1721,
+          "coverage_pct": 39.50635290029678,
+          "captured_mass_pct": 2.666692907066514
+        },
+        "P20": {
+          "added": 2074,
+          "coverage_pct": 37.86370956585321,
+          "captured_mass_pct": 2.605785649005464
+        },
+        "Bonus": {
+          "added": 1129,
+          "coverage_pct": 37.371792274345914,
+          "captured_mass_pct": 2.6053599016340017
+        },
+        "Window_Current_matched": {
+          "added": 1295,
+          "coverage_pct": 39.39233371132974,
+          "captured_mass_pct": 2.5899268892748983
+        },
+        "Current_matched": {
+          "added": 1295,
+          "coverage_pct": 36.986223081158585,
+          "captured_mass_pct": 2.4978203501396514
+        },
+        "Window_FutureOnly_matched": {
+          "added": 1243,
+          "coverage_pct": 39.25169012458016,
+          "captured_mass_pct": 2.579082045926266
+        },
+        "FutureOnly_matched": {
+          "added": 1243,
+          "coverage_pct": 39.34973503393995,
+          "captured_mass_pct": 2.581801969623908
+        },
+        "Window_NoPeers_matched": {
+          "added": 1172,
+          "coverage_pct": 39.192188702984964,
+          "captured_mass_pct": 2.56304878164134
+        },
+        "NoPeers_matched": {
+          "added": 1172,
+          "coverage_pct": 39.15948664602615,
+          "captured_mass_pct": 2.558256401361479
+        },
+        "Window_PRR_matched": {
+          "added": 1210,
+          "coverage_pct": 39.31906373991712,
+          "captured_mass_pct": 2.5766007846468693
+        },
+        "PRR_matched": {
+          "added": 1210,
+          "coverage_pct": 38.746923644516166,
+          "captured_mass_pct": 2.5731922726900276
+        },
+        "Window_cap": {
+          "added": 828,
+          "coverage_pct": 38.82417076101966,
+          "captured_mass_pct": 2.5135755371220427
+        },
+        "Current_cap": {
+          "added": 892,
+          "coverage_pct": 36.39013780824052,
+          "captured_mass_pct": 2.389452025967413
+        },
+        "FutureOnly_cap": {
+          "added": 820,
+          "coverage_pct": 38.81942755126197,
+          "captured_mass_pct": 2.513638277292722
+        },
+        "NoPeers_cap": {
+          "added": 823,
+          "coverage_pct": 38.71205234163275,
+          "captured_mass_pct": 2.4880297230984865
+        },
+        "PRR_cap": {
+          "added": 879,
+          "coverage_pct": 38.00087576718615,
+          "captured_mass_pct": 2.4907797012279
+        },
+        "EMA8_cap": {
+          "added": 776,
+          "coverage_pct": 38.75107088373973,
+          "captured_mass_pct": 2.4917677464651184
+        },
+        "H5_cap": {
+          "added": 877,
+          "coverage_pct": 38.72171131432413,
+          "captured_mass_pct": 2.5106640359921495
+        },
+        "P20_cap": {
+          "added": 893,
+          "coverage_pct": 37.085408417418556,
+          "captured_mass_pct": 2.420255482583093
+        },
+        "Bonus_cap": {
+          "added": 565,
+          "coverage_pct": 36.775584827742705,
+          "captured_mass_pct": 2.4138420253011272
+        }
+      }
+    },
+    {
+      "index": 92,
+      "row": 211,
+      "tokens": 512,
+      "k": 14,
+      "paper_sha256": "2365825264b0deefdbdd3828e0cdc1de6b8fee9f2f909f8a90a79b99e6ce879b",
+      "image_sha256": "d7537c01f810db090d431d75a8440fdc5fe8e89c4e665f714e575b935436e6ce",
+      "trace_sha256": "db0a3058f0cbcecdf7c60daf40a8e3126014485a73563642f2da5eaacb25b661",
+      "methods": {
+        "Window": {
+          "added": 4235,
+          "coverage_pct": 29.676772789118104,
+          "captured_mass_pct": 0.952659247049093
+        },
+        "Current": {
+          "added": 7489,
+          "coverage_pct": 27.804631316436044,
+          "captured_mass_pct": 0.8927790950295165
+        },
+        "FutureOnly": {
+          "added": 3972,
+          "coverage_pct": 29.738922905107096,
+          "captured_mass_pct": 0.9544578050270228
+        },
+        "NoPeers": {
+          "added": 4004,
+          "coverage_pct": 29.62747770125877,
+          "captured_mass_pct": 0.9502652656234456
+        },
+        "PRR": {
+          "added": 5220,
+          "coverage_pct": 28.852866461848553,
+          "captured_mass_pct": 0.9372514946171661
+        },
+        "EMA8": {
+          "added": 3293,
+          "coverage_pct": 29.79615739604905,
+          "captured_mass_pct": 0.9615689216389764
+        },
+        "H5": {
+          "added": 6050,
+          "coverage_pct": 28.88368907051962,
+          "captured_mass_pct": 0.9272091976248051
+        },
+        "P20": {
+          "added": 7333,
+          "coverage_pct": 27.69517213369192,
+          "captured_mass_pct": 0.8855571229391827
+        },
+        "Bonus": {
+          "added": 2565,
+          "coverage_pct": 27.94207923168386,
+          "captured_mass_pct": 0.91813279471297
+        },
+        "Window_Current_matched": {
+          "added": 4188,
+          "coverage_pct": 29.673094565851656,
+          "captured_mass_pct": 0.9526238930543058
+        },
+        "Current_matched": {
+          "added": 4188,
+          "coverage_pct": 28.62816819128311,
+          "captured_mass_pct": 0.9166253808559246
+        },
+        "Window_FutureOnly_matched": {
+          "added": 3905,
+          "coverage_pct": 29.71429713523042,
+          "captured_mass_pct": 0.9540878206152417
+        },
+        "FutureOnly_matched": {
+          "added": 3905,
+          "coverage_pct": 29.75370365005362,
+          "captured_mass_pct": 0.9556039732711676
+        },
+        "Window_NoPeers_matched": {
+          "added": 3635,
+          "coverage_pct": 29.760804013483106,
+          "captured_mass_pct": 0.9563840034211898
+        },
+        "NoPeers_matched": {
+          "added": 3635,
+          "coverage_pct": 29.67906418232816,
+          "captured_mass_pct": 0.951395932145025
+        },
+        "Window_PRR_matched": {
+          "added": 3884,
+          "coverage_pct": 29.700810676720963,
+          "captured_mass_pct": 0.9533336072959155
+        },
+        "PRR_matched": {
+          "added": 3884,
+          "coverage_pct": 29.207098134690124,
+          "captured_mass_pct": 0.9417348363300255
+        },
+        "Window_cap": {
+          "added": 2261,
+          "coverage_pct": 29.407726209231715,
+          "captured_mass_pct": 0.9209876003167243
+        },
+        "Current_cap": {
+          "added": 2395,
+          "coverage_pct": 28.304674988563406,
+          "captured_mass_pct": 0.8807728178140931
+        },
+        "FutureOnly_cap": {
+          "added": 2220,
+          "coverage_pct": 29.406692156414334,
+          "captured_mass_pct": 0.9203836482678285
+        },
+        "NoPeers_cap": {
+          "added": 2244,
+          "coverage_pct": 29.452033047509225,
+          "captured_mass_pct": 0.9222479588010082
+        },
+        "PRR_cap": {
+          "added": 2364,
+          "coverage_pct": 29.130870512736408,
+          "captured_mass_pct": 0.9186020638259466
+        },
+        "EMA8_cap": {
+          "added": 2145,
+          "coverage_pct": 29.506225840207378,
+          "captured_mass_pct": 0.9311692870722988
+        },
+        "H5_cap": {
+          "added": 2380,
+          "coverage_pct": 29.33494536221946,
+          "captured_mass_pct": 0.9180934904114717
+        },
+        "P20_cap": {
+          "added": 2394,
+          "coverage_pct": 28.55276993511684,
+          "captured_mass_pct": 0.8795470773328099
+        },
+        "Bonus_cap": {
+          "added": 1135,
+          "coverage_pct": 28.428248072811858,
+          "captured_mass_pct": 0.8849491878694206
+        }
+      }
+    },
+    {
+      "index": 93,
+      "row": 34,
+      "tokens": 66,
+      "k": 16,
+      "paper_sha256": "f19e63f224418a5e95d714db112edc84d18c215aef7b6a76f7f0eb85605ea062",
+      "image_sha256": "2cf72c7852bec950cb499d42a56b8b3b09819f819695eb07e45d3b3d7938e1d0",
+      "trace_sha256": "8c409abade48205857e1d5fa80065d5d6ca43c027cfbdf425ad63ff77662c990",
+      "methods": {
+        "Window": {
+          "added": 785,
+          "coverage_pct": 30.43156063577881,
+          "captured_mass_pct": 1.872534598187504
+        },
+        "Current": {
+          "added": 1046,
+          "coverage_pct": 30.35950302615521,
+          "captured_mass_pct": 1.9678977345728592
+        },
+        "FutureOnly": {
+          "added": 762,
+          "coverage_pct": 30.134370300778222,
+          "captured_mass_pct": 1.845093731736744
+        },
+        "NoPeers": {
+          "added": 765,
+          "coverage_pct": 30.906197971645604,
+          "captured_mass_pct": 1.9034192326745134
+        },
+        "PRR": {
+          "added": 804,
+          "coverage_pct": 29.202399901324558,
+          "captured_mass_pct": 1.792540342170161
+        },
+        "EMA8": {
+          "added": 668,
+          "coverage_pct": 29.370340256727538,
+          "captured_mass_pct": 1.7531294430712896
+        },
+        "H5": {
+          "added": 917,
+          "coverage_pct": 30.23355879575712,
+          "captured_mass_pct": 1.898599187123774
+        },
+        "P20": {
+          "added": 1043,
+          "coverage_pct": 30.68242185145883,
+          "captured_mass_pct": 1.9957708088736104
+        },
+        "Bonus": {
+          "added": 626,
+          "coverage_pct": 30.55393472697748,
+          "captured_mass_pct": 1.9890595753102456
+        },
+        "Window_Current_matched": {
+          "added": 764,
+          "coverage_pct": 30.50515767245911,
+          "captured_mass_pct": 1.8787925239904892
+        },
+        "Current_matched": {
+          "added": 764,
+          "coverage_pct": 30.57783831417421,
+          "captured_mass_pct": 1.9618808628270852
+        },
+        "Window_FutureOnly_matched": {
+          "added": 750,
+          "coverage_pct": 30.48542802364241,
+          "captured_mass_pct": 1.8751741595512217
+        },
+        "FutureOnly_matched": {
+          "added": 750,
+          "coverage_pct": 30.192729180972055,
+          "captured_mass_pct": 1.8467824670842155
+        },
+        "Window_NoPeers_matched": {
+          "added": 719,
+          "coverage_pct": 30.475799132421756,
+          "captured_mass_pct": 1.8774534494594157
+        },
+        "NoPeers_matched": {
+          "added": 719,
+          "coverage_pct": 30.88791854643019,
+          "captured_mass_pct": 1.8962660379589105
+        },
+        "Window_PRR_matched": {
+          "added": 702,
+          "coverage_pct": 30.40902296763245,
+          "captured_mass_pct": 1.865673267149013
+        },
+        "PRR_matched": {
+          "added": 702,
+          "coverage_pct": 29.526791030893857,
+          "captured_mass_pct": 1.7960754124751142
+        },
+        "Window_cap": {
+          "added": 372,
+          "coverage_pct": 28.68894622538722,
+          "captured_mass_pct": 1.6582633760320464
+        },
+        "Current_cap": {
+          "added": 384,
+          "coverage_pct": 28.709348159162175,
+          "captured_mass_pct": 1.6888691128089883
+        },
+        "FutureOnly_cap": {
+          "added": 372,
+          "coverage_pct": 28.419588626990397,
+          "captured_mass_pct": 1.6266929879985172
+        },
+        "NoPeers_cap": {
+          "added": 375,
+          "coverage_pct": 28.622562937761383,
+          "captured_mass_pct": 1.6328419165144918
+        },
+        "PRR_cap": {
+          "added": 381,
+          "coverage_pct": 27.78721238697453,
+          "captured_mass_pct": 1.5425179057780614
+        },
+        "EMA8_cap": {
+          "added": 365,
+          "coverage_pct": 27.926968353765094,
+          "captured_mass_pct": 1.530039144009089
+        },
+        "H5_cap": {
+          "added": 384,
+          "coverage_pct": 28.53236836292216,
+          "captured_mass_pct": 1.6237280856693943
+        },
+        "P20_cap": {
+          "added": 384,
+          "coverage_pct": 29.049598754714598,
+          "captured_mass_pct": 1.7104748533617116
+        },
+        "Bonus_cap": {
+          "added": 284,
+          "coverage_pct": 28.9668185804773,
+          "captured_mass_pct": 1.7093457412935467
+        }
+      }
+    },
+    {
+      "index": 94,
+      "row": 328,
+      "tokens": 512,
+      "k": 16,
+      "paper_sha256": "4b693699bc112a465b30f9b2f517ab1d7e42f99a5355130cee61de87032f8e71",
+      "image_sha256": "af1bf64dd83231afb1cabd65a8ffabfa02ba479bcc0ba089d2528ec4c3f3ed7f",
+      "trace_sha256": "8de35bd5cadd2e7cdc43b8456986745c3c7ab95d8d48d8cb91a9e08bec3438da",
+      "methods": {
+        "Window": {
+          "added": 5543,
+          "coverage_pct": 25.233486851669408,
+          "captured_mass_pct": 1.544696644343369
+        },
+        "Current": {
+          "added": 8679,
+          "coverage_pct": 23.97436153298495,
+          "captured_mass_pct": 1.5911530471839803
+        },
+        "FutureOnly": {
+          "added": 5317,
+          "coverage_pct": 25.2058420147198,
+          "captured_mass_pct": 1.5361117498573849
+        },
+        "NoPeers": {
+          "added": 5303,
+          "coverage_pct": 25.288927852684,
+          "captured_mass_pct": 1.556263444558246
+        },
+        "PRR": {
+          "added": 6708,
+          "coverage_pct": 24.35564512606802,
+          "captured_mass_pct": 1.512137824810935
+        },
+        "EMA8": {
+          "added": 4566,
+          "coverage_pct": 24.932696523552,
+          "captured_mass_pct": 1.4903975272312346
+        },
+        "H5": {
+          "added": 7598,
+          "coverage_pct": 24.80207227125584,
+          "captured_mass_pct": 1.5911060244846051
+        },
+        "P20": {
+          "added": 8629,
+          "coverage_pct": 24.140431487975555,
+          "captured_mass_pct": 1.6197940341229664
+        },
+        "Bonus": {
+          "added": 4613,
+          "coverage_pct": 24.69039265424832,
+          "captured_mass_pct": 1.640132467825478
+        },
+        "Window_Current_matched": {
+          "added": 5472,
+          "coverage_pct": 25.22577600785875,
+          "captured_mass_pct": 1.5439918242011499
+        },
+        "Current_matched": {
+          "added": 5472,
+          "coverage_pct": 24.624305079874457,
+          "captured_mass_pct": 1.5673340650838572
+        },
+        "Window_FutureOnly_matched": {
+          "added": 5255,
+          "coverage_pct": 25.261436566838498,
+          "captured_mass_pct": 1.545186525776503
+        },
+        "FutureOnly_matched": {
+          "added": 5255,
+          "coverage_pct": 25.214811639265722,
+          "captured_mass_pct": 1.5361581572797818
+        },
+        "Window_NoPeers_matched": {
+          "added": 4969,
+          "coverage_pct": 25.270109128717277,
+          "captured_mass_pct": 1.5429331265151038
+        },
+        "NoPeers_matched": {
+          "added": 4969,
+          "coverage_pct": 25.274073264057538,
+          "captured_mass_pct": 1.5520403495866313
+        },
+        "Window_PRR_matched": {
+          "added": 5272,
+          "coverage_pct": 25.22201943801276,
+          "captured_mass_pct": 1.5426831866555881
+        },
+        "PRR_matched": {
+          "added": 5272,
+          "coverage_pct": 24.575381971292646,
+          "captured_mass_pct": 1.508531282867202
+        },
+        "Window_cap": {
+          "added": 2998,
+          "coverage_pct": 24.927851657026405,
+          "captured_mass_pct": 1.4780385459861285
+        },
+        "Current_cap": {
+          "added": 3191,
+          "coverage_pct": 23.67219691091686,
+          "captured_mass_pct": 1.4292034760919199
+        },
+        "FutureOnly_cap": {
+          "added": 2958,
+          "coverage_pct": 24.79989378388688,
+          "captured_mass_pct": 1.459547969802928
+        },
+        "NoPeers_cap": {
+          "added": 2994,
+          "coverage_pct": 24.920560634256592,
+          "captured_mass_pct": 1.4824608364372986
+        },
+        "PRR_cap": {
+          "added": 3158,
+          "coverage_pct": 24.138208794559336,
+          "captured_mass_pct": 1.421385015028292
+        },
+        "EMA8_cap": {
+          "added": 2932,
+          "coverage_pct": 24.651606774403,
+          "captured_mass_pct": 1.433313152134328
+        },
+        "H5_cap": {
+          "added": 3169,
+          "coverage_pct": 24.77639704546999,
+          "captured_mass_pct": 1.4955643858337124
+        },
+        "P20_cap": {
+          "added": 3195,
+          "coverage_pct": 24.002856668040273,
+          "captured_mass_pct": 1.468622119241822
+        },
+        "Bonus_cap": {
+          "added": 2012,
+          "coverage_pct": 24.2130777154563,
+          "captured_mass_pct": 1.4817519905170984
+        }
+      }
+    },
+    {
+      "index": 95,
+      "row": 420,
+      "tokens": 268,
+      "k": 14,
+      "paper_sha256": "de390c580636c63a4bfc516c4233ac5a69c78b3740fbb485bbc0d700eddcb040",
+      "image_sha256": "7455aa8eab3a79a96244a9b5b6a8ecb73affefed573461edb0a8f9eebd02c2ad",
+      "trace_sha256": "4c1063ef33dc3ed3a75a01f77c6e8cf43436eae23cdd3ffd3f1e9223ef0c702c",
+      "methods": {
+        "Window": {
+          "added": 2151,
+          "coverage_pct": 38.48782770979477,
+          "captured_mass_pct": 3.0345240967211238
+        },
+        "Current": {
+          "added": 3557,
+          "coverage_pct": 37.307309536060195,
+          "captured_mass_pct": 3.0663407558862796
+        },
+        "FutureOnly": {
+          "added": 2090,
+          "coverage_pct": 38.27334017162087,
+          "captured_mass_pct": 3.008156168623674
+        },
+        "NoPeers": {
+          "added": 2192,
+          "coverage_pct": 37.7445274104645,
+          "captured_mass_pct": 2.973373447436178
+        },
+        "PRR": {
+          "added": 2625,
+          "coverage_pct": 37.85114493297579,
+          "captured_mass_pct": 3.038275771399285
+        },
+        "EMA8": {
+          "added": 1871,
+          "coverage_pct": 37.39283464474733,
+          "captured_mass_pct": 2.8978061055121977
+        },
+        "H5": {
+          "added": 3040,
+          "coverage_pct": 38.49522145314154,
+          "captured_mass_pct": 3.1197844470480187
+        },
+        "P20": {
+          "added": 3715,
+          "coverage_pct": 37.19102654384979,
+          "captured_mass_pct": 3.090775554889508
+        },
+        "Bonus": {
+          "added": 2193,
+          "coverage_pct": 37.276959820109845,
+          "captured_mass_pct": 3.062027454777369
+        },
+        "Window_Current_matched": {
+          "added": 2127,
+          "coverage_pct": 38.46832058643701,
+          "captured_mass_pct": 3.0332605475246117
+        },
+        "Current_matched": {
+          "added": 2127,
+          "coverage_pct": 37.16389423711569,
+          "captured_mass_pct": 2.9730590732805173
+        },
+        "Window_FutureOnly_matched": {
+          "added": 2052,
+          "coverage_pct": 38.392799526815665,
+          "captured_mass_pct": 3.0242813014468974
+        },
+        "FutureOnly_matched": {
+          "added": 2052,
+          "coverage_pct": 38.238395231397845,
+          "captured_mass_pct": 3.0049555934264003
+        },
+        "Window_NoPeers_matched": {
+          "added": 1975,
+          "coverage_pct": 38.16680762779873,
+          "captured_mass_pct": 2.99918433144282
+        },
+        "NoPeers_matched": {
+          "added": 1975,
+          "coverage_pct": 37.634972327065725,
+          "captured_mass_pct": 2.9515967044513625
+        },
+        "Window_PRR_matched": {
+          "added": 2046,
+          "coverage_pct": 38.374334783176685,
+          "captured_mass_pct": 3.0230009716668165
+        },
+        "PRR_matched": {
+          "added": 2046,
+          "coverage_pct": 37.517205684221345,
+          "captured_mass_pct": 2.973446272221614
+        },
+        "Window_cap": {
+          "added": 1201,
+          "coverage_pct": 35.53469188921627,
+          "captured_mass_pct": 2.526407772070518
+        },
+        "Current_cap": {
+          "added": 1246,
+          "coverage_pct": 34.52595620316244,
+          "captured_mass_pct": 2.4848323361682056
+        },
+        "FutureOnly_cap": {
+          "added": 1181,
+          "coverage_pct": 35.50022922074156,
+          "captured_mass_pct": 2.5256318962247946
+        },
+        "NoPeers_cap": {
+          "added": 1189,
+          "coverage_pct": 35.193215664803645,
+          "captured_mass_pct": 2.4961316074828446
+        },
+        "PRR_cap": {
+          "added": 1238,
+          "coverage_pct": 35.25549881452858,
+          "captured_mass_pct": 2.534330469592034
+        },
+        "EMA8_cap": {
+          "added": 1169,
+          "coverage_pct": 35.24777502500578,
+          "captured_mass_pct": 2.506269174774463
+        },
+        "H5_cap": {
+          "added": 1238,
+          "coverage_pct": 35.568464821874215,
+          "captured_mass_pct": 2.5715034951581237
+        },
+        "P20_cap": {
+          "added": 1247,
+          "coverage_pct": 35.202079096141134,
+          "captured_mass_pct": 2.5761887872002207
+        },
+        "Bonus_cap": {
+          "added": 919,
+          "coverage_pct": 35.03610773851204,
+          "captured_mass_pct": 2.5711059092718798
+        }
+      }
+    }
+  ]
+}

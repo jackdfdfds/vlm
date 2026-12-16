@@ -1,6 +1,51 @@
 # 第四章 · 轮内刷新实验
 
-在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。开发实验取固定顺序的前 8 或 32 图。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
+在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
+
+## 时序选页与未来窗口预测
+
+用已有 Dev 0–31 的密集 Full 轨迹发现问题并拟合模型。新组在选算法和拟合时保留，仍属于开发集。训练和评估会校验图像、论文、行号及轨迹哈希的隔离。以下路径指向新的输出目录，使用仓库根目录、与下文相同的 CUDA 环境。仅使用归档系数时，可省去训练两条命令，直接把 `FIT` 指向 `outputs/ch4_probe/temporal`。
+
+```bash
+export PYTHONPATH=src PYTORCH_ALLOC_CONF=expandable_segments:True
+R=outputs/raw/recheck
+O="$R/summary"
+FIT="$R/fit"
+OLD=outputs/raw/layers32_a/dense32
+mkdir -p "$O" "$FIT"
+python -m experiments.ch4.temporal_replay "$OLD" --count 32 --out "$O/discovery.json"
+python -m experiments.ch4.window_predictor fit "$OLD" --out "$FIT/window_fit.json"
+python -m experiments.ch4.window_predictor fit-controls "$OLD" --out "$FIT/control_fit.json"
+
+# 同批六路配对生成，另用 Full 输出重算四个层组入口的逐步轨迹。
+python -u -m experiments.ch4.paired_decode --start 64 --count 32 --limit 4096 --labels F P20 H5 Mean5 EMA8 Window --fit "$FIT/window_fit.json" --out "$R/tpairs" --trace-dir "$R/tdense"
+python -m experiments.ch4.quality_report "$R/tpairs" --count 32 --labels F P20 H5 Mean5 EMA8 Window --output "$O/quality.json"
+python -m experiments.ch4.temporal_replay "$R/tdense" --start 64 --count 32 --out "$O/replay.json"
+python -m experiments.ch4.window_predictor evaluate "$R/tdense" --fit "$FIT/window_fit.json" --start 64 --count 32 --out "$O/window.json"
+python -m experiments.ch4.window_predictor evaluate-controls "$R/tdense" --fit "$FIT/control_fit.json" --start 64 --count 32 --out "$O/controls.json"
+python -m experiments.ch4.plot_diagnostics --temporal "$O" --out "$O"
+```
+
+若已有原始回答，只缺密集轨迹，用 `python -m experiments.ch4.groups --raw "$R/tpairs" --start 64 --count 32 --max-tokens 512 --every 1 --trace-dir "$R/tdense" --output "$R/groups.json"` 单独重建，再核对评估结果中的逐图 `trace_sha256`。两个模型文件记录训练指纹。系数可能因线性代数库版本而有末位差异，复核归档结果时优先使用原始系数。
+
+**方法。** P20 在每个第 20 步取当前 Top-K。其余时序方法只在第 5、10、15、20 步及后续各周期的对应时刻观测，按每组每头所有可召回页的分数和归一化。Mean5 取四次均值，H5 取均值再加最新一次，EMA8 以 0.8 衰减连续累积且不在刷新时清零。预填充统一只使用当前评分。稀疏采样的间隔与换页周期独立。配对生成使用固定形状 CUDA 图，每步会计算评分但只在观测步纳入状态，不能用它推算时延。
+
+**监督。** Window 用 4 组 × 8 个头各自的岭回归，12 个特征涵盖局部时序、排名、峰值和同页其他头的信号。训练仅用完整的 20 步窗口，目标为页在组内非锚点视觉注意力份额从 t 至 t+19 的平均值，即本次刷新生效至下次刷新之前。评分只使用截至 t 的目录信号。Current 只监督 t，FutureOnly 只监督 t+1 至 t+19，NoPeers 去除 3 个跨头特征并重新拟合。PRR 为水平和趋势机制迁移，不含原作网格校准与修复。每个匹配对照在同一组、头和时刻取双方可正向交换数的较小值，只用于离线诊断。实际执行的独立限额为每头每次至多 max(1,⌊K/4⌋) 页。
+
+### 单独测物理卸载
+
+单图、批量 4、256 步固定 Full 回放，按重复轮换顺序。对照 H5、Mean5、EMA8、Window 真实支付每 5 步一次的目录评分开销，每 20 步才搬运新增页。A20 对应 P20 的异步物理实现。首批性能复核使用 Dev 0–3，后两组均用 Dev 64–67，不跨组做配对。
+
+```bash
+python -m experiments.ch4.system_decode --full-replay --images 1 --batches 4 --methods A20 H5 Mean5 EMA8 E --steps 256 --warmup 1 --repeats 5 --out "$R/pilot.jsonl"
+python -m experiments.ch4.system_report "$R/pilot.jsonl" --images 1 --batches 4 --methods A20 H5 Mean5 EMA8 E --out "$O/system_pilot.json"
+for name in normal capped; do
+  opt=""
+  if [ "$name" = capped ]; then opt=--cap-quarter; fi
+  python -m experiments.ch4.system_decode --full-replay --start 64 --images 1 --batches 4 --methods A20 H5 EMA8 Window Bonus --steps 256 --warmup 1 --repeats 5 --fit "$FIT/window_fit.json" $opt --out "$R/win_$name.jsonl"
+  python -m experiments.ch4.system_report "$R/win_$name.jsonl" --images 1 --batches 4 --methods A20 H5 EMA8 Window Bonus --out "$O/$name.json"
+done
+```
 
 ## 从原始分片复算表 4.2
 
