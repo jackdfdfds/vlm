@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from experiments.ch4.system_decode import route_plan
 from experiments.ch4.system_report import aggregate, load_trials, METRICS, step_costs
 
 
@@ -16,6 +17,43 @@ def sample(name, status="ok"):
 
 
 class PairedReplay(TestCase):
+    def test_split_group_events_bytes_and_comparisons(self):
+        methods = ["A20", "EMA8", "Even", "Focus3", "Focus4"]
+        rows = []
+        for method in methods:
+            trace = [[step, group, group+1] for step, group in route_plan(method, 50)]
+            added = sum(rec[-1] for rec in trace)
+            rows.append(dict(sample(method), steps=50, step_ms=[3]*50, mode="full_greedy_fixed_replay",
+                             route_events=4+len(trace), route_sha256="abc", first_eos_positions=[None],
+                             refreshes_per_request=2 if method in ("A20", "EMA8") else 5,
+                             refresh_trace=trace, k=6, added_head_group_pages=added,
+                             refresh_kv_h2d_bytes=added * 16384, cap_quarter=True,
+                             indices_d2h_bytes=(4+len(trace))*6*8*8, indices_h2d_bytes=8*added,
+                             prefill_archive_d2h_bytes=4096, tpot_ms=3, ttft_ms=2, wall_ms=152,
+                             decode_tok_s=1000/3, end_to_end_tok_s=51000/152))
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"physical.jsonl"
+            path.write_text("".join(json.dumps(r)+"\n" for r in rows), encoding="utf-8")
+            samples, _ = load_trials([path], methods)
+            result = aggregate(samples, [1], [1], methods, 1)
+            path.write_text(json.dumps(dict(rows[3], indices_d2h_bytes=24*6*8*8)), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "index bytes"):
+                load_trials([path], ["Focus3"])
+        self.assertEqual(result["cells"][3]["group_refresh_counts"], [2, 1, 5, 2])
+        self.assertEqual(result["cells"][3]["added_pages_by_group"], [2, 2, 15, 8])
+        self.assertEqual(result["cells"][3]["refresh_steps_per_trial"], 5)
+        self.assertEqual(result["cells"][1]["refresh_steps_per_trial"], 2)
+        pair = next(p for p in result["comparisons"] if (p["left"],p["right"]) == ("Focus3","Even"))
+        self.assertAlmostEqual(pair["refresh_ratio"], 27/24)
+        trace = rows[3]["refresh_trace"]
+        for change in (dict(route_events=24), dict(refresh_trace=None), dict(refreshes_per_request=2),
+                       dict(refresh_trace=[[10, 3, 1]]+trace[1:]),
+                       dict(refresh_trace=[[10, 0, 9]]+trace[1:]),
+                       dict(refresh_trace=[[10, 0, 0]]+trace[1:]),
+                       dict(refresh_trace=trace[:-1])):
+            with self.assertRaises(ValueError):
+                aggregate([dict(rows[3], **change)], [1], [1], ["Focus3"], 1)
+
     def test_window_run_identity(self):
         row = dict(sample("Window"), fit_sha256="a"*64, dev_start=64,
                    k=6, added_head_group_pages=0, refresh_kv_h2d_bytes=0)

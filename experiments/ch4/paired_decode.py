@@ -15,6 +15,7 @@ import time
 import torch
 import torch.nn.functional as nnf
 from PIL import Image
+from experiments.ch4.phase_policy import SCHEDULES, due_group
 from experiments.ch4.temporal_policy import TEMPORAL, WindowRanker, observe
 
 from experiments.ch4.probe import (
@@ -42,6 +43,15 @@ def limited(old, scores, shared):
     else:
         chosen = fixed
     return torch.where(chosen, new, old.gather(-1, rank))
+
+
+def phase_table(labels, device):
+    """Build group gates once so CUDA graph replay only indexes its current row."""
+    if not any(name in SCHEDULES for name in labels):
+        return None
+    return torch.tensor([[[due_group(name, step, group) if name in SCHEDULES else False
+                           for name in labels] for group in range(4)]
+                         for step in range(1, 41)], dtype=torch.bool, device=device)
 
 
 class Decoder:
@@ -104,12 +114,16 @@ class Decoder:
         modes.update(dict.fromkeys(TEMPORAL, 20))
         modes["Window"] = 20
         periods = torch.tensor([modes.get(p, 0) for p in self.labels], device=device)
+        phases = phase_table(labels, device)
         shallow = shelf.shallow_layers
         initial = [x[:1].expand(b, -1, -1).clone() for x in active.values()]
         live = [x.clone() for x in initial]
+        if phases is not None and len(live) != 4:
+            raise ValueError("Staggered schedules require four layer groups")
         # Index by method, not lane: extensions compact the surviving lanes.
         memory = {(name, group): torch.zeros((h, len(page_idx)), device=device, dtype=torch.float32)
-                  for name in labels if name in TEMPORAL for group in range(len(live))}
+                  for name in labels if name in TEMPORAL or name in SCHEDULES
+                  for group in range(len(live))}
         if "Window" in labels:
             window = WindowRanker(self.window_model, (h, len(page_idx)), k, device)
             memory.update(window.state)
@@ -132,7 +146,9 @@ class Decoder:
             cos, sin = a.rotary_emb(x, pos)
             slot = text_step + prefix-1
             valid = offsets <= slot
-            due = ((text_step % periods.clamp_min(1)) == 0) & (periods > 0)
+            periodic = ((text_step % periods.clamp_min(1)) == 0) & (periods > 0)
+            if phases is not None:
+                due_by_group = periodic | phases.index_select(0, (text_step - 1) % 40)[0]
             if memory:
                 sample, refresh = (text_step % 5 == 0), (text_step % 20 == 0)
             additions.zero_()
@@ -142,6 +158,7 @@ class Decoder:
                 values[i].index_copy_(2, slot, val)
                 if i in shelf.entry_to_group_idx:
                     group = shelf.entry_to_group_idx[i]
+                    due = periodic if phases is None else due_by_group[group]
                     directory = shelf.directories[group]
                     dots = torch.einsum("bhgd,bhkd->bhgk", q.float().view(b,h,g,d),
                                         keys[i].float()) * float(layer.self_attn.scaling)
@@ -160,8 +177,9 @@ class Decoder:
                         elif name == "Bonus":
                             bias = torch.zeros_like(scores[j]).scatter_(-1, prev[j], .0001)
                             new[j].copy_((scores[j]+bias).topk(k).indices)
-                        elif name in TEMPORAL:
-                            rank = observe(scores[j], memory[name, group], name, sample, refresh)
+                        elif name in TEMPORAL or name in SCHEDULES:
+                            rule = "EMA8" if name in SCHEDULES else name
+                            rank = observe(scores[j], memory[name, group], rule, sample, refresh)
                             new[j].copy_(rank.topk(k).indices)
                         elif name == "Window":
                             rank = window.update(scores[j], group, text_step)
@@ -250,6 +268,8 @@ class Decoder:
                 special = [j for j, name in enumerate(labels) if name in ("Snap", "ReKV")]
                 full = [j for j, name in enumerate(labels) if name == "F"]
                 periods = periods.index_select(0, select)
+                if phases is not None:
+                    phases = phases.index_select(2, select)
                 additions = additions.index_select(0, select)
                 input_id = input_id.index_select(0, select)
                 live = [x.index_select(0, select) for x in live]
@@ -292,9 +312,10 @@ def main():
     p.add_argument("--extend-from", type=Path, nargs="+",
                    help="Original shards only. Replay old lanes exactly before extending the cap.")
     labels = ["F","T","E","P10","P20","P40","Fixed","Shared","Bonus","Snap","ReKV"]
-    p.add_argument("--labels", nargs="+", choices=labels+list(TEMPORAL)+["Window"], default=labels)
+    p.add_argument("--labels", nargs="+", choices=labels+list(TEMPORAL)+["Window"]+list(SCHEDULES), default=labels)
     p.add_argument("--fit", type=Path, help="Frozen coefficients for Window")
     p.add_argument("--trace-dir", type=Path, help="Also replay up to 512 Full decode inputs at stride 1")
+    p.add_argument("--phase-dir", type=Path, help="Save one all-layer phase diagnostic per Dev chart")
     args = p.parse_args()
     if args.count <= 0 or args.start < 0 or args.limit < 1 or len(set(args.labels)) != len(args.labels):
         p.error("Bad count, start, limit or duplicate label")
@@ -305,6 +326,8 @@ def main():
         p.error("Use --fit exactly when the Window lane is requested")
     if args.trace_dir and "F" not in args.labels:
         p.error("Dense replay needs a Full lane")
+    if args.phase_dir and ("F" not in args.labels or args.split != "dev"):
+        p.error("All-layer diagnostics need a Full lane on Dev")
     window_model, fit_sha = None, None
     if args.fit:
         from experiments.ch4.window_predictor import load_model
@@ -318,6 +341,8 @@ def main():
         print("Window", fit_sha, flush=True)
     if args.trace_dir:
         args.trace_dir.mkdir(parents=True, exist_ok=False)
+    if args.phase_dir:
+        args.phase_dir.mkdir(parents=True, exist_ok=False)
     print(meta)
     args.out.mkdir(parents=True, exist_ok=False)
     model, processor = load_qwen_vl_backbone(args.model,"cuda","bfloat16",256*28**2,1024*28**2)
@@ -372,10 +397,15 @@ def main():
         (args.out/f"{i}.json").write_text(json.dumps(result),encoding="utf-8")
         print(i, round(result["elapsed_s"],1), [len(v["tokens"]) for v in result["results"].values()],
               flush=True)
-        if args.trace_dir:
+        if args.trace_dir or args.phase_dir:
             from experiments.ch4.groups import run_one
             image = Image.open(io.BytesIO(raw)).convert("RGB")
-            run_one(runner, cfg, image, result, 512, 1, args.trace_dir / str(i))
+            path = args.trace_dir / str(i) if args.trace_dir else None
+            stats = run_one(runner, cfg, image, result, 512, 1, path,
+                            phase_index=i if args.phase_dir else None)
+            if args.phase_dir:
+                (args.phase_dir / f"{i}.json").write_text(
+                    json.dumps(stats, allow_nan=False) + "\n", encoding="utf-8")
 
 
 if __name__=="__main__":

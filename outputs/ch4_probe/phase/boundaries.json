@@ -1,0 +1,712 @@
+{
+  "protocol": {
+    "calibration_indices": [
+      128,
+      143
+    ],
+    "held_out_indices": [
+      144,
+      159
+    ],
+    "held_out_papers": 16,
+    "steps": 6550,
+    "candidates": 19,
+    "layer_page_bytes": 2048,
+    "bootstrap_draws": 5000,
+    "bootstrap_seed": 42,
+    "schedules": {
+      "Even": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "Focus3": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    "selection": "Maximize calibration Even mean coverage. Ties within 1e-12 prefer uniform then lexicographic widths. K and four directories fixed per chart.",
+    "coverage": "Chart means of selected / total non-anchor mass across valid deep layer-steps. Step 0 excluded. All 32 layers use their own group's entry Top-K, EMA decay 0.8 every 5 steps, starting from zero.",
+    "inference": "Unadjusted paired paper-cluster percentile intervals on held-out charts. Mean differences are percentage points or modeled bytes per chart. Interaction is the Focus3 minus Even change for Selected minus Uniform. No answer, measured time, or measured PCIe claims."
+  },
+  "calibration": {
+    "6-6-10-10": 21.708552202767464,
+    "6-8-8-10": 23.416481963618963,
+    "6-8-10-8": 23.39507498819184,
+    "6-10-6-10": 22.834808100875698,
+    "6-10-8-8": 22.76545808051875,
+    "6-10-10-6": 22.599495496615056,
+    "8-6-8-10": 23.556021049102057,
+    "8-6-10-8": 23.534614073674938,
+    "8-8-6-10": 23.03372167713038,
+    "8-8-8-8": 22.964371656773437,
+    "8-8-10-6": 22.79840907286974,
+    "8-10-6-8": 22.134691047954945,
+    "8-10-8-6": 22.015839140707204,
+    "10-6-6-10": 22.875702504647556,
+    "10-6-8-8": 22.80635248429061,
+    "10-6-10-6": 22.640389900386914,
+    "10-8-6-8": 21.986608554945327,
+    "10-8-8-6": 21.86775664769759,
+    "10-10-6-6": 21.45257271345767
+  },
+  "selected": [
+    8,
+    6,
+    8,
+    10
+  ],
+  "totals": {
+    "Uniform_Even": {
+      "coverage_pct": 23.959949690747326,
+      "added": 43194,
+      "modeled_incremental_bytes": 707690496,
+      "modeled_incremental_MiB_per_1000_tokens": 103.03912213740458
+    },
+    "Uniform_Focus3": {
+      "coverage_pct": 24.15051672175073,
+      "added": 40629,
+      "modeled_incremental_bytes": 665665536,
+      "modeled_incremental_MiB_per_1000_tokens": 96.92032442748092
+    },
+    "Selected_Even": {
+      "coverage_pct": 24.582948746155857,
+      "added": 40530,
+      "modeled_incremental_bytes": 667549696,
+      "modeled_incremental_MiB_per_1000_tokens": 97.19465648854961
+    },
+    "Selected_Focus3": {
+      "coverage_pct": 24.762547965623334,
+      "added": 38264,
+      "modeled_incremental_bytes": 644333568,
+      "modeled_incremental_MiB_per_1000_tokens": 93.81440839694656
+    }
+  },
+  "comparisons": {
+    "Selected_Even_minus_Uniform_Even": {
+      "coverage_pct": {
+        "mean_diff": 0.6229990554085296,
+        "bootstrap_95": [
+          0.29648160997234657,
+          0.97571721898318
+        ],
+        "positive": 11,
+        "negative": 5,
+        "ties": 0
+      },
+      "modeled_incremental_bytes": {
+        "mean_diff": -2508800.0,
+        "bootstrap_95": [
+          -3434246.4,
+          -1582323.2000000002
+        ],
+        "positive": 0,
+        "negative": 16,
+        "ties": 0
+      }
+    },
+    "Selected_Focus3_minus_Uniform_Focus3": {
+      "coverage_pct": {
+        "mean_diff": 0.6120312438726043,
+        "bootstrap_95": [
+          0.3006988872005186,
+          0.961477547525463
+        ],
+        "positive": 11,
+        "negative": 5,
+        "ties": 0
+      },
+      "modeled_incremental_bytes": {
+        "mean_diff": -1333248.0,
+        "bootstrap_95": [
+          -2145299.2,
+          -556512.0000000005
+        ],
+        "positive": 3,
+        "negative": 13,
+        "ties": 0
+      }
+    },
+    "Uniform_Focus3_minus_Uniform_Even": {
+      "coverage_pct": {
+        "mean_diff": 0.19056703100340466,
+        "bootstrap_95": [
+          0.12489733933437298,
+          0.2504745887654027
+        ],
+        "positive": 15,
+        "negative": 1,
+        "ties": 0
+      },
+      "modeled_incremental_bytes": {
+        "mean_diff": -2626560.0,
+        "bootstrap_95": [
+          -3655756.8,
+          -1699788.8000000007
+        ],
+        "positive": 0,
+        "negative": 16,
+        "ties": 0
+      }
+    },
+    "Selected_Focus3_minus_Selected_Even": {
+      "coverage_pct": {
+        "mean_diff": 0.17959921946747937,
+        "bootstrap_95": [
+          0.12417844421016319,
+          0.22731286002708972
+        ],
+        "positive": 15,
+        "negative": 1,
+        "ties": 0
+      },
+      "modeled_incremental_bytes": {
+        "mean_diff": -1451008.0,
+        "bootstrap_95": [
+          -2275116.8,
+          -720876.8000000003
+        ],
+        "positive": 3,
+        "negative": 13,
+        "ties": 0
+      }
+    },
+    "Selected_Focus3_minus_Uniform_Even": {
+      "coverage_pct": {
+        "mean_diff": 0.802598274876009,
+        "bootstrap_95": [
+          0.489276727188479,
+          1.1322729285289705
+        ],
+        "positive": 14,
+        "negative": 2,
+        "ties": 0
+      },
+      "modeled_incremental_bytes": {
+        "mean_diff": -3959808.0,
+        "bootstrap_95": [
+          -5411603.2,
+          -2564352.0
+        ],
+        "positive": 0,
+        "negative": 16,
+        "ties": 0
+      }
+    },
+    "interaction": {
+      "coverage_pct": {
+        "mean_diff": -0.010967811535925298,
+        "bootstrap_95": [
+          -0.0498563872638937,
+          0.026380621950717782
+        ],
+        "positive": 9,
+        "negative": 7,
+        "ties": 0
+      },
+      "modeled_incremental_bytes": {
+        "mean_diff": 1175552.0,
+        "bootstrap_95": [
+          837625.6,
+          1515539.1999999997
+        ],
+        "positive": 16,
+        "negative": 0,
+        "ties": 0
+      }
+    }
+  },
+  "records": [
+    {
+      "index": 144,
+      "row": 807,
+      "paper": "2105.11053",
+      "tokens": 512,
+      "k": 8,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 18.691525281388333,
+          "added": 2112,
+          "modeled_incremental_bytes": 34603008
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 18.987535132288492,
+          "added": 1932,
+          "modeled_incremental_bytes": 31653888
+        },
+        "Selected_Even": {
+          "coverage_pct": 18.566696125122768,
+          "added": 2084,
+          "modeled_incremental_bytes": 34574336
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 18.924538277741306,
+          "added": 1953,
+          "modeled_incremental_bytes": 33067008
+        }
+      }
+    },
+    {
+      "index": 145,
+      "row": 543,
+      "paper": "2006.07304",
+      "tokens": 512,
+      "k": 14,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 16.515331278571267,
+          "added": 4137,
+          "modeled_incremental_bytes": 67780608
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 16.813481450047956,
+          "added": 3961,
+          "modeled_incremental_bytes": 64897024
+        },
+        "Selected_Even": {
+          "coverage_pct": 16.480477566443593,
+          "added": 3813,
+          "modeled_incremental_bytes": 63614976
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 16.72623202030314,
+          "added": 3597,
+          "modeled_incremental_bytes": 61161472
+        }
+      }
+    },
+    {
+      "index": 146,
+      "row": 805,
+      "paper": "2105.02325",
+      "tokens": 512,
+      "k": 15,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 17.840517746214427,
+          "added": 3600,
+          "modeled_incremental_bytes": 58982400
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 18.06399980454238,
+          "added": 3529,
+          "modeled_incremental_bytes": 57819136
+        },
+        "Selected_Even": {
+          "coverage_pct": 18.256935255997043,
+          "added": 3268,
+          "modeled_incremental_bytes": 54214656
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 18.48106161110323,
+          "added": 3233,
+          "modeled_incremental_bytes": 54603776
+        }
+      }
+    },
+    {
+      "index": 147,
+      "row": 237,
+      "paper": "2306.05860",
+      "tokens": 226,
+      "k": 11,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 29.059994481079098,
+          "added": 1287,
+          "modeled_incremental_bytes": 21086208
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 29.48053702821163,
+          "added": 1227,
+          "modeled_incremental_bytes": 20103168
+        },
+        "Selected_Even": {
+          "coverage_pct": 30.102219099682458,
+          "added": 1240,
+          "modeled_incremental_bytes": 20340736
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 30.36677843260154,
+          "added": 1172,
+          "modeled_incremental_bytes": 19685376
+        }
+      }
+    },
+    {
+      "index": 148,
+      "row": 47,
+      "paper": "2106.11234",
+      "tokens": 297,
+      "k": 6,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 16.177641591669936,
+          "added": 956,
+          "modeled_incremental_bytes": 15663104
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 16.336351558002953,
+          "added": 911,
+          "modeled_incremental_bytes": 14925824
+        },
+        "Selected_Even": {
+          "coverage_pct": 16.622786814388686,
+          "added": 907,
+          "modeled_incremental_bytes": 14909440
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 16.78800895005018,
+          "added": 878,
+          "modeled_incremental_bytes": 14790656
+        }
+      }
+    },
+    {
+      "index": 149,
+      "row": 61,
+      "paper": "2104.02987",
+      "tokens": 512,
+      "k": 16,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 26.955424281651684,
+          "added": 4734,
+          "modeled_incremental_bytes": 77561856
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 27.19063706188023,
+          "added": 4360,
+          "modeled_incremental_bytes": 71434240
+        },
+        "Selected_Even": {
+          "coverage_pct": 27.87388477428816,
+          "added": 4509,
+          "modeled_incremental_bytes": 74129408
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 28.077913992760607,
+          "added": 4169,
+          "modeled_incremental_bytes": 70340608
+        }
+      }
+    },
+    {
+      "index": 150,
+      "row": 406,
+      "paper": "2003.13895",
+      "tokens": 422,
+      "k": 5,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 16.313842078581544,
+          "added": 1157,
+          "modeled_incremental_bytes": 18956288
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 16.460152442820917,
+          "added": 1097,
+          "modeled_incremental_bytes": 17973248
+        },
+        "Selected_Even": {
+          "coverage_pct": 16.870432682973544,
+          "added": 1085,
+          "modeled_incremental_bytes": 18026496
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 16.97489617657895,
+          "added": 1042,
+          "modeled_incremental_bytes": 17760256
+        }
+      }
+    },
+    {
+      "index": 151,
+      "row": 811,
+      "paper": "2108.09750",
+      "tokens": 198,
+      "k": 12,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 21.178447850066256,
+          "added": 1323,
+          "modeled_incremental_bytes": 21676032
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 21.26484638511151,
+          "added": 1207,
+          "modeled_incremental_bytes": 19775488
+        },
+        "Selected_Even": {
+          "coverage_pct": 20.731189207802657,
+          "added": 1275,
+          "modeled_incremental_bytes": 20754432
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 20.915333851042615,
+          "added": 1190,
+          "modeled_incremental_bytes": 19869696
+        }
+      }
+    },
+    {
+      "index": 152,
+      "row": 546,
+      "paper": "2004.14042",
+      "tokens": 512,
+      "k": 16,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 33.85400518635493,
+          "added": 3719,
+          "modeled_incremental_bytes": 60932096
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 34.033769544838044,
+          "added": 3615,
+          "modeled_incremental_bytes": 59228160
+        },
+        "Selected_Even": {
+          "coverage_pct": 35.38390822439552,
+          "added": 3451,
+          "modeled_incremental_bytes": 56922112
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 35.574311417035176,
+          "added": 3386,
+          "modeled_incremental_bytes": 57028608
+        }
+      }
+    },
+    {
+      "index": 153,
+      "row": 554,
+      "paper": "2102.06321",
+      "tokens": 512,
+      "k": 16,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 27.701465020233506,
+          "added": 4302,
+          "modeled_incremental_bytes": 70483968
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 27.855077208270977,
+          "added": 3880,
+          "modeled_incremental_bytes": 63569920
+        },
+        "Selected_Even": {
+          "coverage_pct": 28.722369342777686,
+          "added": 4018,
+          "modeled_incremental_bytes": 65544192
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 28.903554746417353,
+          "added": 3600,
+          "modeled_incremental_bytes": 60321792
+        }
+      }
+    },
+    {
+      "index": 154,
+      "row": 755,
+      "paper": "2301.10709",
+      "tokens": 108,
+      "k": 8,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 15.412819295493202,
+          "added": 481,
+          "modeled_incremental_bytes": 7880704
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 15.41768566223706,
+          "added": 479,
+          "modeled_incremental_bytes": 7847936
+        },
+        "Selected_Even": {
+          "coverage_pct": 15.287088409593773,
+          "added": 450,
+          "modeled_incremental_bytes": 7450624
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 15.412427878244896,
+          "added": 452,
+          "modeled_incremental_bytes": 7651328
+        }
+      }
+    },
+    {
+      "index": 155,
+      "row": 238,
+      "paper": "2305.16377",
+      "tokens": 512,
+      "k": 16,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 28.136065480952833,
+          "added": 4122,
+          "modeled_incremental_bytes": 67534848
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 28.345437802843943,
+          "added": 3848,
+          "modeled_incremental_bytes": 63045632
+        },
+        "Selected_Even": {
+          "coverage_pct": 28.98648182259411,
+          "added": 3990,
+          "modeled_incremental_bytes": 65400832
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 29.2759605114601,
+          "added": 3767,
+          "modeled_incremental_bytes": 62992384
+        }
+      }
+    },
+    {
+      "index": 156,
+      "row": 523,
+      "paper": "2007.05650",
+      "tokens": 512,
+      "k": 14,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 21.715999700522236,
+          "added": 3525,
+          "modeled_incremental_bytes": 57753600
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 21.956438708430003,
+          "added": 3349,
+          "modeled_incremental_bytes": 54870016
+        },
+        "Selected_Even": {
+          "coverage_pct": 22.341454450344262,
+          "added": 3180,
+          "modeled_incremental_bytes": 52379648
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 22.52791914798074,
+          "added": 2999,
+          "modeled_incremental_bytes": 50585600
+        }
+      }
+    },
+    {
+      "index": 157,
+      "row": 132,
+      "paper": "2002.03922",
+      "tokens": 512,
+      "k": 16,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 45.923552996137005,
+          "added": 2593,
+          "modeled_incremental_bytes": 42483712
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 45.79656405517003,
+          "added": 2292,
+          "modeled_incremental_bytes": 37552128
+        },
+        "Selected_Even": {
+          "coverage_pct": 48.2803967041268,
+          "added": 2455,
+          "modeled_incremental_bytes": 39997440
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 48.15824050429187,
+          "added": 2188,
+          "modeled_incremental_bytes": 36421632
+        }
+      }
+    },
+    {
+      "index": 158,
+      "row": 898,
+      "paper": "2010.11748",
+      "tokens": 179,
+      "k": 9,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 16.53438167158977,
+          "added": 936,
+          "modeled_incremental_bytes": 15335424
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 16.70650105382744,
+          "added": 916,
+          "modeled_incremental_bytes": 15007744
+        },
+        "Selected_Even": {
+          "coverage_pct": 16.51857407771155,
+          "added": 918,
+          "modeled_incremental_bytes": 15245312
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 16.562475972107855,
+          "added": 891,
+          "modeled_incremental_bytes": 15036416
+        }
+      }
+    },
+    {
+      "index": 159,
+      "row": 814,
+      "paper": "2103.09813",
+      "tokens": 512,
+      "k": 16,
+      "methods": {
+        "Uniform_Even": {
+          "coverage_pct": 31.348181111451197,
+          "added": 4210,
+          "modeled_incremental_bytes": 68976640
+        },
+        "Uniform_Focus3": {
+          "coverage_pct": 31.699252649488134,
+          "added": 4026,
+          "modeled_incremental_bytes": 65961984
+        },
+        "Selected_Even": {
+          "coverage_pct": 32.30228538025109,
+          "added": 3887,
+          "modeled_incremental_bytes": 64045056
+        },
+        "Selected_Focus3": {
+          "coverage_pct": 32.53111396025382,
+          "added": 3747,
+          "modeled_incremental_bytes": 63016960
+        }
+      }
+    }
+  ]
+}

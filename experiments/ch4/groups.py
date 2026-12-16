@@ -137,7 +137,7 @@ def save_trace(path, record, steps, every, scores, masses, runner, y, query_pos)
 
 
 @torch.inference_mode()
-def run_one(runner, config, image, record, max_tokens, every, trace_path=None):
+def run_one(runner, config, image, record, max_tokens, every, trace_path=None, *, phase_index=None):
     a = runner.adapter
     meta = a.meta
     if meta.num_layers != 36 or not meta.is_qwen3_vl:
@@ -200,6 +200,22 @@ def run_one(runner, config, image, record, max_tokens, every, trace_path=None):
         raise ValueError("Nonfinite scores")
     if trace_path is not None:
         save_trace(trace_path, record, steps, every, scores, masses, runner, y, query_pos)
+    if phase_index is not None:
+        from experiments.ch4.phase_replay import evaluate
+        from experiments.ch4.phase_boundaries import collect
+        if every != 1 or record["split"] != "dev":
+            raise ValueError("Staggered replay needs dense Dev steps")
+        full_scores, full_mass = scores.cpu().numpy(), masses.cpu().numpy()
+        values = evaluate(full_scores, full_mass, record["k"])
+        boundaries = collect(full_scores, full_mass, record["k"])
+        for label in ("Even", "Focus3"):
+            uniform = boundaries["candidates"]["8-8-8-8"][label]
+            primary = values["methods"][label]
+            if (uniform["added"] != primary["added"] or
+                    abs(uniform["coverage_pct"] - primary["coverage_pct"]) > 1e-6):
+                raise ValueError("Uniform replay mismatch in boundary diagnostic")
+        return dict(index=phase_index, row=record["row_idx"], paper=record["image_id"],
+                    image_sha256=record["image_sha256"], boundaries=boundaries, **values)
     # Step 0 is the common initial set, excluded from the decode quality means.
     scores, masses = scores[:, 1:], masses[:, 1:]
     k = record["k"]
@@ -222,7 +238,10 @@ def main():
     p.add_argument("--start", type=int, default=0, help="First Dev index, including raw chart filenames")
     p.add_argument("--max-tokens", type=int, default=512)
     p.add_argument("--every", type=int, default=20)
+    p.add_argument("--phase", action="store_true", help="Evaluate staggered schedules on all layers")
     args = p.parse_args()
+    if args.phase and args.every != 1:
+        p.error("--phase requires --every 1")
     if args.start < 0 or not 1 <= args.count <= 200-args.start or not 1 <= args.every <= args.max_tokens:
         p.error("Invalid count or sample interval")
     if args.trace_dir:
@@ -242,9 +261,15 @@ def main():
             raise ValueError(f"Dev image mismatch at {i}")
         image = Image.open(io.BytesIO(rec["image_bytes"])).convert("RGB")
         target = args.trace_dir / str(i) if args.trace_dir else None
-        result = run_one(runner, config, image, raw, args.max_tokens, args.every, target)
+        result = run_one(runner, config, image, raw, args.max_tokens, args.every, target,
+                         phase_index=i if args.phase else None)
         report["records"].append(result)
-        print(i, result["checkpoints"], flush=True)
+        print(i, result["tokens" if args.phase else "checkpoints"], flush=True)
+    if args.phase:
+        from experiments.ch4.phase_replay import summarize
+        result = summarize(report["records"])
+        args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        return
     report["summary"] = {}
     for g in COUNTS:
         rows = [r["groups"][g] for r in report["records"]]

@@ -11,6 +11,10 @@ ignores EOS. TPOT percentiles describe batch steps rather than user requests.
 With --full-replay, generate the forced tokens in an untimed greedy Full pass
 per batch. Record the first EOS per lane but keep going for exactly --steps
 tokens. Otherwise, preserve the legacy repeated-question input and warmup.
+
+Even, Focus3 and Focus4 observe every group every five steps like EMA8,
+but only two groups exchange pages at a time, every ten steps. Choose a
+multiple of 40 decode steps for equal decision counts with synchronous EMA8.
 """
 import argparse
 import gc
@@ -23,11 +27,14 @@ import time
 
 import numpy as np
 
+from experiments.ch4.phase_policy import SCHEDULES, due_group
 from experiments.ch4.temporal_policy import TEMPORAL, WindowRanker, cap_quarter, observe
 
 PERIOD = {"F": 0, "T": 0, "E": 1, "A20": 20, "D20": 20}
 OBSERVED = (*TEMPORAL, "Window")
 PERIOD.update(dict.fromkeys((*OBSERVED, "Bonus"), 20))
+PERIOD.update(dict.fromkeys(SCHEDULES, 10))
+OBSERVED = (*OBSERVED, *SCHEDULES)
 ASYNC = ("E", "A20", "Bonus", *OBSERVED)
 PAGE = 4
 GREEDY = "full_greedy_fixed_replay"
@@ -50,7 +57,44 @@ def page_delta(active, wanted, pages, stride_pages):
 
 
 def due(method, step):
+    """Whether this step includes any refresh, even when only two groups are due."""
     return bool(PERIOD[method] and step > 0 and step % PERIOD[method] == 0)
+
+
+def refresh_groups(method, step):
+    if not due(method, step):
+        return ()
+    if method in SCHEDULES:
+        return tuple(g for g in range(4) if due_group(method, step, g))
+    return (0, 1, 2, 3)
+
+
+def route_plan(method, steps):
+    """Decode-only decisions in forward order. Group IDs are zero-based."""
+    return [(s, g) for s in range(1, steps+1) for g in refresh_groups(method, s)]
+
+
+def refresh_trace(cache, steps):
+    """Audit and count actual additions per (step, group) outside the timing window."""
+    if cache.method == "F":
+        if cache.history or cache.changes:
+            raise AssertionError("Unexpected Full routing")
+        return []
+    entries = tuple(cache.directory)
+    plan = [(0, g) for g in range(4)] + route_plan(cache.method, steps)
+    if len(entries) != 4 or len(plan) != len(cache.history):
+        raise AssertionError("Missing group route")
+    active, trace = {}, []
+    for (s, g), (step, i, slots) in zip(plan, cache.history):
+        if (s, entries[g]) != (step, i):
+            raise AssertionError("Unexpected group route order")
+        if step:
+            additions = int((slots != active[g]).sum())
+            trace.append([step, g, additions])
+        active[g] = slots
+    if sum(row[2] for row in trace) != cache.changes:
+        raise AssertionError("Addition count does not match changed physical slots")
+    return trace
 
 
 def eos_positions(tokens, eos_ids):
@@ -102,7 +146,10 @@ class Cache:
         if method == "F":
             return
         groups = config.compute_layer_groups(meta.num_layers, is_qwen3_vl=True)
+        if len(groups) != 4 or any(len(g) != 8 for g in groups):
+            raise ValueError("System replay expects four groups of eight deep layers")
         self.entry = {layer: group[0] for group in groups for layer in group}
+        self.group_id = {g[0]: j for j, g in enumerate(groups)}
         self.directory = {g[0]: LayerGroupDirectory(g[0], g, directory_int8=True) for g in groups}
         page_indices, centers = [], []
         for start, end, (_, height, width) in seg.visual_spans:
@@ -129,11 +176,11 @@ class Cache:
         centroid = torch.cat(centers, dim=1)[:, None, :].expand(3, batch, -1)
         self.centroid = compute_mrope_cos_sin(adapter.rotary_emb, centroid, adapter.dtype, adapter.device)
         self.stream = torch.cuda.Stream() if method in ASYNC else torch.cuda.current_stream()
-        if method in TEMPORAL:
+        self.observer = "EMA8" if method in SCHEDULES else method
+        if self.observer in TEMPORAL:
             self.memory = {i: torch.zeros((batch, self.h, self.pages), dtype=torch.float32,
                                           device=adapter.device) for i in self.directory}
         if method == "Window":
-            self.group_id = {g[0]: j for j, g in enumerate(groups)}
             self.window = WindowRanker(window_model, (batch, self.h, self.pages), self.k, adapter.device)
         self.ready = [torch.cuda.Event() for _ in range(2)]
         self.used = [False, False]
@@ -232,17 +279,16 @@ class Cache:
             self.ready[slot].record(self.stream)
         self.used[slot] = True
 
-    def append(self, i, qpre, q, k, v, step):
+    def append(self, i, qpre, q, k, v, step, refresh):
         deep = self.method != "F" and i >= self.shallow
         past = (self.deep_len if deep else self.prompt) + step - 1
         for data, dst in zip((k, v), self.kv[i]):
             dst[:, :, past:past+1].copy_(data)
-        refresh = deep and due(self.method, step)
         if deep and self.entry[i] == i and (refresh or (self.method in OBSERVED and step % 5 == 0)):
             resident = self.kv[i][0][:, :, self.offset:past+1]
             scores = self.score(i, qpre, q, resident)
-            if self.method in TEMPORAL:
-                scores = observe(scores, self.memory[i], self.method, True, refresh)
+            if self.observer in TEMPORAL:
+                scores = observe(scores, self.memory[i], self.observer, True, refresh)
             elif self.method == "Window":
                 scores = self.window.update(scores, self.group_id[i], step, rank=refresh)
             elif self.method == "Bonus":
@@ -268,18 +314,21 @@ class Cache:
             x, masks, deepstack, _ = a.build_multimodal_embeds(ids, pixels, grid)
             positions = self.seg.position_ids_3d
         cos, sin = a.rotary_emb(x, positions)
+        refreshing = refresh_groups(self.method, step)
         for i, layer in enumerate(a.lm.layers):
             pre, q, kpre, k, v = a.project_qkv(i, layer.input_layernorm(x), cos, sin)
+            # One gate for selection, physical copies, waits and next-layer
+            # prefetch. An idle group must never reuse a previous group's delta.
+            refresh = bool(refreshing and i >= self.shallow and self.group_id[self.entry[i]] in refreshing)
             if step:
-                k, v = self.append(i, pre, q, k, v, step)
+                k, v = self.append(i, pre, q, k, v, step, refresh)
             else:
                 self.archive(i, pre, q, kpre, k, v)
             attention = sdpa_or_flash_attention(q, k, v, scaling=float(layer.self_attn.scaling),
                                                  past_len=k.shape[2]-q.shape[2], use_flash_if_cuda=False)
             x = a.finish_decoder_layer(i, x, attention, visual_pos_masks=masks,
                                        deepstack_visual_embeds=deepstack)
-            if (self.method in ASYNC and due(self.method, step) and
-                    i >= self.shallow and self.entry.get(i+1) == self.entry[i]):
+            if refresh and self.method in ASYNC and self.entry.get(i+1) == self.entry[i]:
                 self.enqueue(i+1)
         return a.compute_logits(x[:, -1:])[:, -1].argmax(-1)
 
@@ -377,9 +426,6 @@ def measure(runner, cfg, method, encoded, tokens, verify, window_model=None, cap
     pred = torch.stack(predictions).cpu().numpy()
     if verify:
         cache.check()
-        expected = 0 if method == "F" else 4 * (1 + sum(due(method, s+1) for s in range(steps)))
-        if len(cache.history) != expected:
-            raise AssertionError("Missing group route")
     return dict(steps=steps, prompt_tokens=cache.prompt, visual_tokens=cache.nvis, k=cache.k,
                 ttft_ms=ttft_ms, tpot_ms=(end-first)*1000/steps,
                 step_ms_p50=float(np.percentile(times, 50)), step_ms_p95=float(np.percentile(times, 95)),
@@ -391,6 +437,7 @@ def measure(runner, cfg, method, encoded, tokens, verify, window_model=None, cap
                 refresh_kv_h2d_bytes=cache.h2d, added_head_group_pages=cache.changes,
                 refreshes_per_request=sum(due(method, s+1) for s in range(steps)),
                 final_cache_verified=bool(verify and method != "F"),
+                refresh_trace=refresh_trace(cache, steps) if verify else None,
                 route_sha256=trace_hash(cache.history), route_events=len(cache.history),
                 predicted_prefix_sha256=hashlib.sha256(pred[:-1].T.tobytes()).hexdigest(),
                 first_token_ids=pred[0].tolist(), argmax_sha256=hashlib.sha256(pred.tobytes()).hexdigest())
@@ -423,6 +470,8 @@ def main():
         parser.error("Use a new output path")
     if args.steps < 20 and any(PERIOD[m] == 20 for m in args.methods):
         print("WARNING: <20 steps will not exercise periodic refresh", flush=True)
+    if args.steps % 40 and any(m in SCHEDULES for m in args.methods):
+        print("WARNING: partial 40-step cycles may unbalance group decision counts", flush=True)
 
     import torch
     import transformers

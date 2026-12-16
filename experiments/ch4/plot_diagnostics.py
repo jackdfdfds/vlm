@@ -417,6 +417,67 @@ def temporal_figure(folder):
     return fig
 
 
+def phase_figure(folder):
+    """All-layer coverage effects and free-generation outcomes on the same charts."""
+    replay, quality = [json.loads((folder / f"{name}.json").read_text(encoding="utf-8-sig"))
+                       for name in ("replay", "quality")]
+    cfg = replay["protocol"]
+    rows = {r["row"]: r["paper"] for r in replay["records"]}
+    if (len(rows) != cfg["images"] or len(rows) != quality["pairs"]
+            or rows != {r["row"]: r["paper"] for r in quality["records"]}
+            or cfg["layers"] != 32 or cfg["entries"] != [4, 12, 20, 28]):
+        raise ValueError("Expected matching chart identities and four eight-layer groups")
+    fig = document("分配刷新机会后，组内后续层能否受益？",
+                   f"CharXiv 开发集   /   {len(rows)} 张图   /   完整缓存轨迹 {cfg['steps']:,} 步"
+                   f"   /   双轮问答每题 1 个种子，第二轮上限 {quality['limit']:,} 个词元", 6.0)
+    a = fig.add_axes([.144, .234, .352, .50])
+    b = fig.add_axes([.647, .234, .304, .50])
+    fig.text(.044, .788, "相对均匀错峰的覆盖率差值（百分点）", fontsize=12, weight="bold")
+    fig.text(.555, .788, "掩码问答（题数）", fontsize=12, weight="bold")
+    a.axvline(0, lw=1.1, ls="--", color=MUTED)
+    levels = [("全部 32 层", "coverage_pct"), ("4 个入口层", "entry_coverage_pct"),
+              ("28 个后续层", "follow_coverage_pct")]
+    a.set_yticks(range(3), [t for t, _ in levels], fontsize=10)
+    a.set_ylim(2.42, -.42)
+    lo, hi = 0, 0
+    for name, group, color, offset in (("Focus3", 3, TEAL, -.18), ("Focus4", 4, BLUE, .18)):
+        pair = replay["comparisons"][f"{name}_minus_Even_matched"]
+        if any(r["methods"][pair["left"]]["added"] != r["methods"][pair["right"]]["added"]
+               for r in replay["records"]):
+            raise ValueError("Unmatched exchanges")
+        for index, (_, metric) in enumerate(levels):
+            y = index + offset
+            value = pair[metric]["mean_diff_pp"]
+            left, right = pair[metric]["bootstrap_95_pp"]
+            lo, hi = min(lo, left, value), max(hi, right, value)
+            a.hlines(y, left, right, color=color, lw=2.2)
+            a.scatter(value, y, s=62, color=color, edgecolor="white", zorder=3,
+                      label=f"第 {group} 组优先" if index == 0 else None)
+            a.annotate(f"{value:+.3f}", (right, y), xytext=(6, 0), va="center",
+                       textcoords="offset points", color=color, fontsize=9.5)
+    margin = max(hi - lo, .01)
+    a.set_xlim(lo - .08 * margin, hi + .30 * margin)
+    a.xaxis.set_major_locator(MaxNLocator(6))
+    a.legend(loc="lower left", bbox_to_anchor=(-.31, -.34), ncols=2)
+    labels = ["F", "P20", "EMA8", "Even", "Focus3", "Focus4"]
+    b.set_yticks(range(len(labels)), ["完整缓存", "P20", "同步 EMA", "均匀错峰", "第 3 组优先", "第 4 组优先"],
+                 fontsize=10)
+    for key, label, color, offset in (("strict", "严格答对", BLUE, -.17),
+                                      ("truncated", "截断", ORANGE, .17)):
+        heights = [quality["totals"][m][key] for m in labels]
+        bars = b.barh(np.arange(len(labels)) + offset, heights, .29, color=color, label=label)
+        b.bar_label(bars, padding=4, fontsize=9, color=color)
+    b.set_ylim(len(labels) - .5, -.5)
+    b.set_xlim(0, b.get_xlim()[1] * 1.10)
+    b.xaxis.set_major_locator(MaxNLocator(6, integer=True))
+    b.legend(loc="lower left", bbox_to_anchor=(-.34, -.34), ncols=2)
+    for ax in (a, b):
+        ax.grid(axis="x", color=GRID, lw=.8)
+    fig.text(.044, .044, "左图在每次刷新时配平新增页数，横线为按论文配对重采样的 95% 区间。右图独立生成，截断计错，未配平换页量。",
+             color=MUTED, fontsize=9.5)
+    return fig
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dense", type=Path)
@@ -425,14 +486,17 @@ def main():
     parser.add_argument("--long-one", type=Path, help="system_report JSON, single image, 1024 steps")
     parser.add_argument("--long-four", type=Path, help="system_report JSON, four images, 256 steps")
     parser.add_argument("--temporal", type=Path, help="Directory of replay, window, controls and quality reports")
+    parser.add_argument("--phase", type=Path, help="Directory of all-layer staggered replay and quality reports")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if bool(args.long_one) != bool(args.long_four):
         parser.error("Supply both --long-one and --long-four")
-    if not (args.dense or args.groups or args.transport or args.long_one or args.temporal):
+    if not (args.dense or args.groups or args.transport or args.long_one or args.temporal or args.phase):
         parser.error("Supply at least one input JSON")
     style()
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.phase:
+        export(phase_figure(args.phase), args.out, "phase_validation")
     if args.temporal:
         export(temporal_figure(args.temporal), args.out, "validation")
     if args.long_one:

@@ -2,6 +2,40 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 层组分时刷新与分组边界
+
+固定 CharXiv Dev 索引 128–159，模型与数据版本见下文。L4 上用 PyTorch 2.14.1+cu130、Transformers 5.27.1、NumPy 2.4.6、PyArrow 23.0.1。种子为 42 加图索引，同图各路共享首轮历史和第二轮采样分位数。第一步从预填充产生。F 用完整缓存，其余五路以掩码独立生成。测速另跑真实卸载。以下脚本从仓库根目录执行，使用未占用的原始目录。
+
+```bash
+export PYTHONPATH=src PYTORCH_ALLOC_CONF=expandable_segments:True
+R=outputs/raw/phase_check
+O="$R/summary"
+mkdir -p "$O"
+python -u -m experiments.ch4.paired_decode --start 128 --count 32 --limit 4096 --labels F P20 EMA8 Even Focus3 Focus4 --out "$R/panswers" --phase-dir "$R/players"
+python -m experiments.ch4.phase_report --answers "$R/panswers" --layers "$R/players" --out "$O"
+python -m experiments.ch4.plot_diagnostics --phase "$O" --out "$O"
+python -u -m experiments.ch4.system_decode --full-replay --start 128 --images 1 --batches 4 --methods A20 EMA8 Even Focus3 Focus4 --steps 240 --warmup 1 --repeats 5 --out "$R/phys.jsonl"
+python -m experiments.ch4.system_report "$R/phys.jsonl" --images 1 --batches 4 --methods A20 EMA8 Even Focus3 Focus4 --out "$O/system.json"
+```
+
+可分两段生成，每段 16 图，起点分别为 128 和 144。分段需用不同的空目录，汇总前按原文件名合并同类分片，禁止覆盖。报告要求两个目录都恰有 128 至 159 的 JSON，核对与旧时序组的论文 ID、图像、行号和轨迹指纹是否重叠，并检查各路在首次选页分歧前是否同词。原始回答只在本地留存。每图只保留全层轨迹的摘要和哈希。如需用已有回答重建，运行下列命令，将输出的 `records` 与逐图摘要对照。该文件含全部候选的诊断值，仅供本地核验。
+
+```bash
+python -m experiments.ch4.groups --phase --every 1 --max-tokens 512 --start 128 --count 32 --raw "$R/panswers" --output "$R/rebuilt.json"
+```
+
+**调度规则**　固定 4 组，每组 8 层，入口是从 0 计的第 4、12、20、28 层。所有组用入口的初始 Top-K。P20 每 20 步用当前评分。其余压缩策略每 5 步观测四组，按头归一化，以 0.8 衰减更新 EMA。EMA8 每 20 步同步重选，另三种策略每 10 步更新两组。下表用 1 起始组号，每 40 步重复。完整周期各有 8 次组决策，不完整尾段按实际次数计入。
+
+| 方案 | 第 10 步 | 第 20 步 | 第 30 步 | 第 40 步 |
+|---|---|---|---|---|
+| Even | 1、3 | 2、4 | 1、3 | 2、4 |
+| Focus3 | 1、3 | 3、4 | 2、3 | 3、4 |
+| Focus4 | 1、4 | 3、4 | 2、4 | 3、4 |
+
+**主检验**　回放 F 的前 512 个解码输入或全部可用输入，取较短者。每层每步算选中页占全部非锚点视觉注意力的比例，跳过分母不超过 1e−9 的项，先图内平均，再图间等权。以 `Focus3_minus_Even_matched.coverage_pct` 为主对照。每次将相同组优先配对，其他组按序配对，各头取两边正收益交换数的较小值。配平依赖对照方，只能离线使用。独立运行、自由回答和真实回填都不使用此限制。按论文配对重采样 5,000 次，区间未经多重比较校正。答题按本地规则，双侧精确 McNemar 检验仅用得分不一致的题。自由生成的逻辑换页率按总换入数除以总解码输入数计算。
+
+**边界消融**　每组可取 6、8 或 10 层，总深度 32。仅以 128–143 的 Even 平均覆盖率从 19 个连续分组中选择，平局优先均分。在 144–159 上比较均分或所选分组与 Even 或 Focus3 的四种组合。每个新增头组页按 2,048 字节乘以实际组深度核算，未计归档、索引和等待。变更边界只做全层轨迹回放。
+
 ## 时序选页与未来窗口预测
 
 用已有 Dev 0–31 的密集 Full 轨迹发现问题并拟合模型。新组在选算法和拟合时保留，仍属于开发集。训练和评估会校验图像、论文、行号及轨迹哈希的隔离。以下路径指向新的输出目录，使用仓库根目录、与下文相同的 CUDA 环境。仅使用归档系数时，可省去训练两条命令，直接把 `FIT` 指向 `outputs/ch4_probe/temporal`。
