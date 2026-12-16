@@ -2,20 +2,29 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。开发实验取固定顺序的前 8 或 32 图。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
-## 续跑断点 · 2026-12-15
+## 从原始分片复算表 4.2
 
-L4 长回放 150/200 次已落盘。四图 256 步的批量 1、4、8、16 和单图 1024 步的批量 1、4 均已各测 5 种策略 × 5 次。单图在批量 1 最后一项 D20、rep=4 后暂停，批量 8 和 16 尚无计时结果。暂停产生的退出码 143 是人工终止。保留原始分片，不把未跑项按失败或零吞吐计入。A100 已完成，当前不需要重启。
+单图回放 1024 步，四图回放 256 步。两种负载各测批量 1、4、8、16，每个批量内 5 种策略各跑 5 次。12 月 15 日在单图批量 1 的最后一次 D20 后人工暂停，12 月 16 日换用相同软件版本的 L4 续跑单图批量 8、16。所有配对均在同一实例、同一批量、同一次重复内进行。跨批量时同时改变了输入与并行度，单图还存在实例差异。
 
-下一次在独占 L4 上准备同一模型、数据和软件版本。保留 `long1.json` 所列 GPU、Torch、Transformers 和计时配置，记录新实例，跨实例只分批量报告。新实例上只运行第一条命令。取回 `remaining1.jsonl` 到本机 `outputs/raw/` 后执行其余命令，先输出新文件供核验。复用的 JSONL 仅在本机保存。
+下列命令在本机复算，使用[原始包](../../outputs/ch4_probe/README.md)解压出的文件。每个批量的所有方法和重复必须在同一文件，不能混排或跨文件拼凑。程序检查 Dev 行号顺序、轮换次序、吞吐公式、传输字节与轨迹哈希，在 JSON 的 `sources` 中记录原始文件 SHA-256、行数和批量。只有 Git 汇总时可以直接用最后一条命令绘图，把输入目录换成 `outputs/ch4_probe`。
 
 ```bash
-PYTHONPATH=src PYTORCH_ALLOC_CONF=expandable_segments:True python -u -m experiments.ch4.system_decode --full-replay --images 1 --batches 8 16 --methods F T E D20 A20 --steps 1024 --warmup 1 --repeats 5 --out /content/remaining1.jsonl
-
-python -m experiments.ch4.system_report outputs/raw/long_l4/long1.jsonl --additional outputs/raw/pause_l4/wide1.jsonl outputs/raw/remaining1.jsonl --images 1 --batches 1 4 8 16 --out outputs/raw/long1_complete.json
-python -m experiments.ch4.plot_diagnostics --long-one outputs/raw/long1_complete.json --long-four outputs/ch4_probe/long4.json --out outputs/raw/figures_complete
+R=outputs/raw
+mkdir -p "$R/recomputed"
+python -m experiments.ch4.system_report "$R/long_l4/long1.jsonl" --additional "$R/pause_l4/wide1.jsonl" "$R/resume16/remaining1.jsonl" --images 1 --out "$R/recomputed/long1.json"
+python -m experiments.ch4.system_report "$R/long_l4/long4.jsonl" --additional "$R/pause_l4/wide4.jsonl" --images 4 --out "$R/recomputed/long4.json"
+python -m experiments.ch4.plot_diagnostics --long-one "$R/recomputed/long1.json" --long-four "$R/recomputed/long4.json" --out "$R/recomputed/figures"
 ```
 
-仅复核断点时省去新增分片，用 `--images 1 --batches 1 4`。四图分片是 `outputs/raw/long_l4/long4.jsonl` 和 `outputs/raw/pause_l4/wide4.jsonl`。门槛和剩余工作的说明见[结果汇总](../../outputs/ch4_probe/README.md)。
+### 单图批量 4 的换页核验
+
+在 GPU 计时结束后单独执行。回放相同的 Full 贪心序列，物理 A20 在预填充和每次刷新后逐层比较 CPU 归档与实际驻留的 K、V。对照一从显存直接按 A20 的物理槽位顺序取页。对照二固定 A20 的页号，在完整 KV 上用掩码控制可见范围。对照三使用相同掩码路径，独立计算刷新页号。两个掩码对照在首步和每次刷新时读回实际掩码，逐头核对页内位置、锚点和文本。
+
+```bash
+PYTHONPATH=src PYTORCH_ALLOC_CONF=expandable_segments:True python -u -m experiments.ch4.mask_replay --steps 1024 --out /content/mask_replay.json
+```
+
+哈希包含预填充，预测一致率只计解码步。页集合比较忽略槽位顺序，排除预填充。固定页号是控制条件，独立路由才用于估计选页差异。这里的掩码使用动态前缀长度，和双轮问答的固定容量 CUDA 图、采样及提示均有区别。
 
 ## 运行环境和初始批次
 
@@ -54,8 +63,11 @@ python -m experiments.ch4.paired_decode --out "$R/paired24" --start 8 --count 24
 python -m experiments.ch4.quality_report "$R/paired8" "$R/paired24" --count 32 --output "$O/quality_dev32.json"
 python -m experiments.ch4.paired_decode --out "$R/paired32long" --count 32 --limit 8192 --extend-from "$R/paired8" "$R/paired24"
 python -m experiments.ch4.quality_report "$R/paired32long" --count 32 --baseline "$R/paired8" "$R/paired24" --output "$O/quality_dev32_8192.json"
+python -m experiments.ch4.quality_report --sensitivity "$O/quality_dev32_8192.json"
 python -m experiments.ch4.dialogue --out "$R/dialogue" --count 8 --limit 4096 --short-limit 32 --seed 42
 ```
+
+`--sensitivity` 可单独从已提交的脱敏汇总复算，输出到终端。对每篇论文一张图、每图一个种子的完整样本，按严格和格式归一两种规则分别统计 P20 对 T、E、F 的胜负与双侧精确 McNemar 检验。另报四者均可解析的子集，不在筛选后的子集上做显著性检验。归档 `scorer_sha256` 计入整个评分脚本，增加复算入口后源码哈希会改变。
 
 十一路延长只接受原批次。先用旧批宽和容量重算并检查 4096 处的历史、token、EOS 和累计新增页，再删除已完成的行，为其余行扩充缓存并延续同一随机数流。已经全部完成的图直接复用。扩展后批宽随图变化，尾段不保证和从头使用 8192 固定批宽相同。复用耗时不能计入性能对比。
 
@@ -89,7 +101,7 @@ python -m experiments.ch4.plot_diagnostics --dense "$O/dense32.json" --groups "$
 
 ## 真实批处理与显存
 
-下列命令用于从头复现完整计划。接续本次实验只需执行文首的断点命令。
+下列命令用于从头复现系统实验。只复算已保存的计时结果时使用文首命令。
 
 保留入口层查询、目录打分、CPU 归档、索引回传、锁页拼装及 GPU 回填。D20 同步，A20 与 E 使用双缓冲。每个请求各用独立图片，图片按比例缩放后居中填充到 512 × 512。TTFT 不计 CPU 图像预处理。短测循环题干，首个重复预热两步。长测在计时外用完整缓存生成固定步数的贪心序列，遇 EOS 继续，各次重复预热 20 步。自由生成另用关闭长思考的简答提示，结束行填充，吞吐仅计有效输出。
 

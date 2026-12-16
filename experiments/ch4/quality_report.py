@@ -3,6 +3,7 @@
 Example:
     python -m experiments.ch4.quality_report shard0 shard1 --count 8 --seeds 1 \
         --labels F T E P10 P20 P40 --baseline outputs/raw/dev8 --output quality.json
+    python -m experiments.ch4.quality_report --sensitivity outputs/ch4_probe/quality_dev32_8192.json
 
 Each input directory contains per-sample JSON files, not nested subdirectories.
 An explicit per-method {"error": "OOM"} counts as a failed generation. A missing
@@ -18,8 +19,10 @@ import hashlib
 import inspect
 from itertools import combinations
 import json
+from math import comb
 from pathlib import Path
 import re
+import sys
 
 import numpy as np
 
@@ -305,8 +308,69 @@ def report(records, baseline=None, draws=5000, random_seed=42):
     return output
 
 
-def main():
+def _mcnemar_exact(wins, losses):
+    """Two-sided conditional binomial test. No discordant pairs gives p=1."""
+    n = wins + losses
+    tail = sum(comb(n, i) for i in range(min(wins, losses) + 1))
+    return min(1.0, 2 * tail / (2 ** n))
+
+
+def sensitivity(quality):
+    """Recount saved binary outcomes. The post-hoc parsed subset is descriptive only.
+
+    The exact paired test assumes independent pairs, so reject reports with
+    multiple seeds per chart or multiple charts from the same paper.
+    """
+    methods = ("P20", "T", "E", "F")
+    metrics = ("strict", "reviewed")
+    rows = quality["records"]
+    n = len(rows)
+    if not n or any(quality[key] != n for key in ("pairs", "charts", "papers")):
+        raise ValueError("Expected complete records, one pair per chart and paper")
+    if len({r["row"] for r in rows}) != n or len({r["paper"] for r in rows}) != n:
+        raise ValueError("Duplicate chart or paper in sensitivity analysis")
+    for row in rows:
+        if not isinstance(row["results"], dict):
+            raise ValueError(f"Missing method records on row {row['row']}")
+        for name in methods:
+            v = row["results"].get(name)
+            if not isinstance(v, dict) or any(
+                    type(v.get(k)) is not bool for k in ("parsed", *metrics)):
+                raise ValueError(f"Missing or invalid {name} flags on row {row['row']}")
+            if not v["strict"] <= v["reviewed"] <= v["parsed"]:
+                raise ValueError(f"Inconsistent {name} flags on row {row['row']}")
+
+    def counts(group):
+        return {key: {name: sum(r["results"][name][key] for r in group) for name in methods}
+                for key in metrics}
+
+    shared = [r for r in rows if all(r["results"][m]["parsed"] for m in methods)]
+    comparisons = {}
+    for control in methods[1:]:
+        comparisons[control] = {}
+        for key in metrics:
+            diffs = Counter(r["results"]["P20"][key] - r["results"][control][key] for r in rows)
+            wins, losses = diffs[1], diffs[-1]
+            comparisons[control][key] = dict(
+                wins=wins, losses=losses, ties=diffs[0], delta_pp=100 * (wins - losses) / n,
+                mcnemar_two_sided_p=_mcnemar_exact(wins, losses))
+    return dict(all_pairs=dict(n=n, **counts(rows), P20_minus=comparisons, adjusted=False),
+                common_parsed=dict(n=len(shared), **counts(shared),
+                                   rows=sorted(r["row"] for r in shared)))
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
     parser = argparse.ArgumentParser(description=__doc__)
+    if argv and argv[0].split("=", 1)[0] == "--sensitivity":
+        parser.add_argument("--sensitivity", type=Path, required=True, metavar="QUALITY_JSON")
+        path = parser.parse_args(argv).sensitivity
+        try:
+            quality = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique)
+            print(json.dumps(sensitivity(quality), indent=2, allow_nan=False))
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.error(f"{path}: {exc}")
+        return
     parser.add_argument("folders", type=Path, nargs="+")
     parser.add_argument("--count", type=int, required=True, help="expected distinct images")
     parser.add_argument("--seeds", type=int, default=1, help="expected runs per image")
@@ -314,7 +378,7 @@ def main():
     parser.add_argument("--baseline", type=Path, nargs="+", help="shorter probe shard directories")
     parser.add_argument("--draws", type=int, default=5000)
     parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     records = load_shards(args.folders, args.count, args.seeds, args.labels)
     baseline = load_shards(args.baseline, seeds=args.seeds) if args.baseline else None
     output = report(records, baseline, args.draws)

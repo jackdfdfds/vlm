@@ -1,11 +1,15 @@
 """CPU-only checks for paired scoring, shard validation and cluster bootstrap."""
+from contextlib import redirect_stdout
 from copy import deepcopy
+from io import StringIO
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from experiments.ch4.quality_report import format_match, load_shards, paired, report, score
+from experiments.ch4.quality_report import (
+    format_match, load_shards, main, paired, report, score, sensitivity,
+)
 
 
 def generation(text="25", eos=True):
@@ -19,6 +23,51 @@ def sample(row=0, seed=42, **methods):
 
 
 class TestQuality(unittest.TestCase):
+    def test_sensitivity_archived_dev32_cli(self):
+        archive = Path(__file__).resolve().parents[1] / "outputs/ch4_probe/quality_dev32_8192.json"
+        out = StringIO()
+        with redirect_stdout(out):
+            main(["--sensitivity", str(archive)])
+        result = json.loads(out.getvalue())
+        full, shared = result["all_pairs"], result["common_parsed"]
+        self.assertEqual(full["n"], 32)
+        self.assertEqual(full["strict"], dict(P20=11, T=6, E=8, F=15))
+        self.assertEqual(full["reviewed"], dict(P20=12, T=6, E=9, F=17))
+        self.assertEqual(shared["n"], 23)
+        self.assertNotIn(355, shared["rows"])  # EOS but no parsed final answer.
+        self.assertEqual(shared["strict"], dict(P20=9, T=4, E=6, F=11))
+        self.assertEqual(shared["reviewed"], dict(P20=10, T=4, E=7, F=13))
+        for control, strict, reviewed in (
+            ("T", (6, 1, 0.125), (7, 1, 0.0703125)),
+            ("E", (5, 2, 0.453125), (5, 2, 0.453125)),
+            ("F", (2, 6, 0.2890625), (1, 6, 0.125)),
+        ):
+            for metric, (wins, losses, p) in (("strict", strict), ("reviewed", reviewed)):
+                self.assertEqual(full["P20_minus"][control][metric], dict(
+                    wins=wins, losses=losses, ties=32 - wins - losses,
+                    delta_pp=100 * (wins - losses) / 32, mcnemar_two_sided_p=p))
+
+    def test_sensitivity_keeps_failures_and_rejects_dependent_pairs(self):
+        rows = {(i, 42): dict(sample(row=i, P20=generation(), T=generation(),
+                                     E=generation(), F=dict(error="OOM")), image_id=f"p{i}")
+                for i in range(2)}
+        quality = report(rows, draws=10)
+        original = deepcopy(quality)
+        result = sensitivity(quality)
+        self.assertEqual(quality, original)
+        self.assertEqual(result["common_parsed"]["n"], 0)
+        contrasts = result["all_pairs"]["P20_minus"]
+        self.assertEqual(contrasts["T"]["strict"]["mcnemar_two_sided_p"], 1)
+        self.assertEqual(contrasts["F"]["strict"]["mcnemar_two_sided_p"], 0.5)
+        for field in ("row", "paper"):
+            bad = deepcopy(quality)
+            bad["records"][1][field] = bad["records"][0][field]
+            with self.assertRaisesRegex(ValueError, "Duplicate"):
+                sensitivity(bad)
+        quality["records"][0]["results"]["T"]["parsed"] = 1
+        with self.assertRaisesRegex(ValueError, "flags"):
+            sensitivity(quality)
+
     def test_format_equivalence(self):
         for pred, gold, q in [
             ("S=25.0", "25", "At which S value?"),

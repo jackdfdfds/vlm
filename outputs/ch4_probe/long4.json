@@ -851,5 +851,35 @@
       "accounted_ratio": null,
       "refresh_ratio": null
     }
+  ],
+  "sources": [
+    {
+      "sha256": "14495fe2c0cd8d7d1033772242c97a348048f348cf315c9c66a9093487729841",
+      "trials": 25,
+      "blocks": [
+        {
+          "images": 4,
+          "batch": 4
+        }
+      ]
+    },
+    {
+      "sha256": "233df238d4ab69796f3b4f5e0d11ef243821bb5564c458c364c130d0ebec94b0",
+      "trials": 75,
+      "blocks": [
+        {
+          "images": 4,
+          "batch": 1
+        },
+        {
+          "images": 4,
+          "batch": 8
+        },
+        {
+          "images": 4,
+          "batch": 16
+        }
+      ]
+    }
   ]
 }

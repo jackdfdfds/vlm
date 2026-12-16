@@ -2,6 +2,7 @@
 import argparse
 from collections import defaultdict
 import csv
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -153,6 +154,81 @@ def aggregate(rows, batches, images, methods, repeats):
                 cells=summary, comparisons=paired)
 
 
+def load_trials(paths, methods):
+    """Check provenance before combining runs from separate GPU sessions.
+
+    A complete (images, batch) block belongs to one source file. The benchmark
+    uses a prefix of the same ordered Dev split at every batch size. Greedy
+    token hashes are compared inside a block only, never across batch shapes.
+    """
+    rows, sources, seen = [], [], set()
+    longest = ()
+    layouts = {}
+    methods = list(methods)
+    if not methods or len(set(methods)) != len(methods):
+        raise ValueError("Expected unique replay methods")
+    for path in paths:
+        raw = path.read_bytes()
+        shard = [json.loads(line) for line in raw.decode("utf-8-sig").splitlines()]
+        if not shard:
+            raise ValueError(f"Empty trial file: {path}")
+        blocks = set()
+        rotation = defaultdict(list)
+        for r in shard:
+            images, batch, rep = r["images"], r["batch"], r["rep"]
+            block = images, batch
+            blocks.add(block)
+            dev = tuple(r["dev_rows"])
+            size = min(len(dev), len(longest))
+            if len(dev) != images*batch or len(set(dev)) != len(dev) or dev[:size] != longest[:size]:
+                raise ValueError(f"Different Dev row order or count at {block}")
+            if len(dev) > len(longest):
+                longest = dev
+            if r["status"] != "source_oom":
+                rotation[block, rep].append(r["method"])
+            if r["status"] != "ok":
+                continue
+            steps, wall = r["steps"], r["wall_ms"]
+            decode = r["tpot_ms"] * steps
+            if (not all(math.isfinite(v) and v > 0 for v in (wall, decode, r["ttft_ms"]))
+                    or not math.isclose(wall, r["ttft_ms"] + decode)
+                    or not math.isclose(r["decode_tok_s"] * decode, 1000 * batch * steps)
+                    or not math.isclose(r["end_to_end_tok_s"] * wall, 1000 * batch * (steps+1))):
+                raise ValueError(f"Inconsistent measured time or throughput at {block}")
+            # This replay uses equal-size squares. A chart has the same page
+            # layout for every lane and method, apart from the Full control.
+            archive = r["prefill_archive_d2h_bytes"]
+            changes = r["added_head_group_pages"]
+            k = r["k"]
+            if any(type(v) is not int or v < 0 for v in (archive, changes, k)):
+                raise ValueError(f"Invalid archive or page count at {block}")
+            if r["method"] == "F":
+                if archive or changes or k:
+                    raise ValueError(f"Unexpected Full offload at {block}")
+            else:
+                layout = (r["visual_tokens"], k, archive // batch)
+                if (not k or not archive or archive % batch or layouts.setdefault(images, layout) != layout
+                        or (r["method"] == "T" and changes)):
+                    raise ValueError(f"Inconsistent archive or page budget at {block}")
+            # One int64 destination per newly admitted page, plus all selected
+            # IDs returned to the host for each group and head at each route.
+            events = 0 if r["method"] == "F" else 4 * (1 + r["refreshes_per_request"])
+            if (r["indices_h2d_bytes"] != 8 * changes
+                    or r["indices_d2h_bytes"] != 8 * events * batch * 8 * k):
+                raise ValueError(f"Inconsistent routing index bytes at {block}")
+        if seen & blocks:
+            raise ValueError("A batch block spans multiple files")
+        seen.update(blocks)
+        for (block, rep), actual in rotation.items():
+            offset = rep % len(methods)
+            if actual != methods[offset:] + methods[:offset]:
+                raise ValueError(f"Unexpected method rotation at {block}, repeat {rep}")
+        rows.extend(shard)
+        sources.append(dict(sha256=hashlib.sha256(raw).hexdigest(), trials=len(shard),
+                            blocks=[dict(images=i, batch=b) for i,b in sorted(blocks)]))
+    return rows, sources
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("input",type=Path)
@@ -162,11 +238,12 @@ def main():
     p.add_argument("--batches",nargs="+",type=int,default=[1,4,8,16])
     p.add_argument("--images",nargs="+",type=int,default=[1,4])
     p.add_argument("--repeats",type=int,default=5)
-    p.add_argument("--methods",nargs="+",default=["F","T","E","D20","A20"])
+    p.add_argument("--methods", nargs="+", default=["F","T","E","D20","A20"],
+                   help="Method order before rotating, exactly as passed to system_decode")
     a=p.parse_args()
-    rows = [json.loads(line) for file in [a.input] + a.additional
-            for line in file.read_text(encoding="utf-8").splitlines()]
+    rows, sources = load_trials([a.input] + a.additional, a.methods)
     report = aggregate(rows, a.batches, a.images, a.methods, a.repeats)
+    report["sources"] = sources
     a.out.write_text(json.dumps(report,indent=2, allow_nan=False)+"\n",encoding="utf-8")
     with a.out.with_suffix(".csv").open("w",encoding="utf-8-sig",newline="") as f:
         writer = csv.DictWriter(f,fieldnames=list(report["cells"][0]))

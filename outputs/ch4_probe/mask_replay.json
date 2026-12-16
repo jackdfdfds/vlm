@@ -1,0 +1,127 @@
+{
+  "gpu": "NVIDIA L4",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.27.1",
+  "model": "Qwen3-VL-4B-Thinking",
+  "dev_rows": [
+    43,
+    716,
+    480,
+    832
+  ],
+  "images": 1,
+  "batch": 4,
+  "side": 512,
+  "steps": 1024,
+  "checks_per_deep_layer": 52,
+  "deep_layers": 32,
+  "groups": 4,
+  "kv_heads": 8,
+  "k": 6,
+  "num_pages": 59,
+  "prompt_tokens": 280,
+  "visual_tokens": 256,
+  "first_eos_positions": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "token_sha256": "98ae406cc7b5815e80d5cc36855a8de26f390e3bf7e8cf33890d6297d143f5af",
+  "route_sha256": "cfc970c14eb728cbbaef49899f9e7b43b42868795a43c95a4f9dfd83e166357e",
+  "argmax_sha256": "ee456a58c57f7d2ba9c618fa0e1196487fdc9060830a95f4b9afa457ed6a2abd",
+  "scope": "Full greedy replay. Agreement excludes prefill, hashes include it. Physical A20 slots verified at each update. GPU gather and fixed mask use A20 decisions. No timing or free-generation accuracy.",
+  "gpu_gather": {
+    "pages": {
+      "head_sets": 6528,
+      "identical_head_sets": 6528,
+      "page_slots": 39168,
+      "common_pages": 39168,
+      "overlap": 1.0
+    },
+    "predictions": {
+      "predictions": 4096,
+      "identical": 4096,
+      "fraction": 1.0,
+      "refresh_predictions": 204,
+      "identical_at_refresh": 204,
+      "identical_by_request": [
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "first_difference": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "mask_checks": 0,
+    "route_sha256": "cfc970c14eb728cbbaef49899f9e7b43b42868795a43c95a4f9dfd83e166357e",
+    "argmax_sha256": "ee456a58c57f7d2ba9c618fa0e1196487fdc9060830a95f4b9afa457ed6a2abd"
+  },
+  "fixed_pages": {
+    "pages": {
+      "head_sets": 6528,
+      "identical_head_sets": 6528,
+      "page_slots": 39168,
+      "common_pages": 39168,
+      "overlap": 1.0
+    },
+    "predictions": {
+      "predictions": 4096,
+      "identical": 4070,
+      "fraction": 0.99365234375,
+      "refresh_predictions": 204,
+      "identical_at_refresh": 203,
+      "identical_by_request": [
+        1022,
+        1016,
+        1019,
+        1013
+      ],
+      "first_difference": [
+        49,
+        217,
+        24,
+        126
+      ]
+    },
+    "mask_checks": 208,
+    "route_sha256": "cfc970c14eb728cbbaef49899f9e7b43b42868795a43c95a4f9dfd83e166357e",
+    "argmax_sha256": "834cf1be25b149077b7cce75e440caa35a7b3444ac63ff90a8b1628757544307"
+  },
+  "independent_pages": {
+    "pages": {
+      "head_sets": 6528,
+      "identical_head_sets": 6299,
+      "page_slots": 39168,
+      "common_pages": 38936,
+      "overlap": 0.9940767973856209
+    },
+    "predictions": {
+      "predictions": 4096,
+      "identical": 4072,
+      "fraction": 0.994140625,
+      "refresh_predictions": 204,
+      "identical_at_refresh": 204,
+      "identical_by_request": [
+        1021,
+        1017,
+        1016,
+        1018
+      ],
+      "first_difference": [
+        49,
+        32,
+        24,
+        205
+      ]
+    },
+    "mask_checks": 208,
+    "route_sha256": "1f336676e400284fb47c495db0aed0a15b9eaf5b791e05524821f3365094b84f",
+    "argmax_sha256": "71122e0450723dfb9e0c9767b8c778e1bd44aebdf6ee7f36a5d9c3b9e7167bfc"
+  }
+}

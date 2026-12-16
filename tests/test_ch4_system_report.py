@@ -1,6 +1,10 @@
 """Report validation must fail on mismatched paired trials."""
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
-from experiments.ch4.system_report import aggregate, METRICS, step_costs
+from experiments.ch4.system_report import aggregate, load_trials, METRICS, step_costs
 
 
 def sample(name, status="ok"):
@@ -12,6 +16,55 @@ def sample(name, status="ok"):
 
 
 class PairedReplay(TestCase):
+    def test_checkpoint_provenance(self):
+        def block(dev):
+            n = len(dev)
+            return [dict(sample(m), dev_rows=dev, batch=n, rep=rep, k=3,
+                         refreshes_per_request=2 if m == "E" else 0,
+                         indices_d2h_bytes=8 * (12 if m=="E" else 4) * n * 8 * 3,
+                         prefill_archive_d2h_bytes=n*4096, added_head_group_pages=int(m=="E"),
+                         indices_h2d_bytes=8*int(m=="E"), ttft_ms=2, tpot_ms=3, wall_ms=8,
+                         decode_tok_s=n*2000/6, end_to_end_tok_s=n*3000/8)
+                    for rep, names in enumerate((("T","E"), ("E","T"))) for m in names]
+
+        def write(path, rows):
+            path.write_text("".join(json.dumps(r)+"\n" for r in rows), encoding="utf-8")
+
+        with TemporaryDirectory() as tmp:
+            a, b = Path(tmp)/"old.jsonl", Path(tmp)/"new.jsonl"
+            write(a, block([13]))
+            write(b, block([13, 7]))
+            rows, sources = load_trials([b,a], ("T","E"))
+            self.assertEqual(len(rows), 8)
+            self.assertEqual(sources[1]["sha256"], hashlib.sha256(a.read_bytes()).hexdigest())
+            self.assertEqual(sources[0]["blocks"], [dict(images=1, batch=2)])
+            with self.assertRaisesRegex(ValueError, "spans"):
+                load_trials([a,a], ["T","E"])
+            for ids in ([7,13], [13,13]):
+                write(b, block(ids))
+                with self.assertRaisesRegex(ValueError, "Dev row"):
+                    load_trials([a,b], ["T","E"])
+            for key in ("indices_d2h_bytes", "indices_h2d_bytes", "prefill_archive_d2h_bytes", "wall_ms",
+                        "decode_tok_s", "end_to_end_tok_s"):
+                rows = block([13,7])
+                rows[1][key] += 1
+                write(b, rows)
+                with self.assertRaises(ValueError):
+                    load_trials([b], ["T","E"])
+            rows = block([13,7])
+            rows[0].update(added_head_group_pages=1, indices_h2d_bytes=8)
+            write(b, rows)
+            with self.assertRaisesRegex(ValueError, "archive"):
+                load_trials([b], ["T","E"])
+            for r in rows:
+                r.update(method="F", indices_d2h_bytes=0)
+            write(b, rows)
+            with self.assertRaisesRegex(ValueError, "Full offload"):
+                load_trials([b], ["F"])
+            write(b, block([13,7])[::-1][:2] + block([13,7])[:2])
+            with self.assertRaisesRegex(ValueError, "rotation"):
+                load_trials([b], ["T","E"])
+
     def test_trial_percentile_and_rate(self):
         rows = [dict(sample("E"), rep=i, ttft_ms=10*i) for i in range(5)]
         cell = aggregate(rows, [1], [1], ["E"], 5)["cells"][0]
