@@ -24,6 +24,56 @@ from experiments.ch4.probe import (
 )
 
 
+BUDGET_RATIOS = {"R083": .083, "R20": .20, "R30": .30, "R50": .50}
+BUDGET_LABELS = (*BUDGET_RATIOS, "F")
+
+
+def budget_sizes(visual, pages):
+    """Apply the Chapter 4 per-KV-head page rule, clipping at non-anchor capacity."""
+    if not (0 < 4 * pages <= visual):
+        raise ValueError("Expected complete, nonempty pages")
+    return {**{name: min(pages, math.ceil(visual * rate / 4))
+               for name, rate in BUDGET_RATIOS.items()}, "F": pages}
+
+
+def _budget_mask(scores, labels, widths):
+    """Fixed-shape page membership for independent, unpadded Top-K selections."""
+    selected = torch.zeros_like(scores, dtype=torch.bool)
+    for j, name in enumerate(labels):
+        k = widths[name]
+        if k == scores.size(-1):
+            selected[j].fill_(True)
+        else:
+            selected[j].scatter_(-1, scores[j].topk(k).indices, True)
+    return selected
+
+
+def budget_probe(runner, cfg, image_pil, question, seed, limit, *, graph=True,
+                 prior=None, short_answer=False):
+    """Four independent Focus3 capacities and Full under one common text history.
+
+    As in the other paired probes, the first token comes from shared, full
+    prefill. Budget-specific masks apply from the first decode input onward.
+    """
+    if limit < 1 or not math.isclose(cfg.rho_r, BUDGET_RATIOS["R083"]):
+        raise ValueError("Expected positive limit and the standard 8.3% routing configuration")
+    if prior is not None and (prior["limit"] >= limit or prior["short_answer"] != short_answer
+                              or tuple(prior["results"]) != BUDGET_LABELS):
+        raise ValueError("Incompatible source budget run")
+    scores = {}
+    decoder = Decoder(BUDGET_LABELS, graph, prior=prior, prefill_scores=scores)
+    result = probe(runner, cfg, image_pil, question, seed, limit, decoder=decoder,
+                   neutral_history=True, short_answer=short_answer, prefill_scores=scores)
+    result.update(short_answer=short_answer, limit=limit, seed=seed)
+    if prior is not None:
+        if any(prior[key] != result[key] for key in ("seed", "history", "visual", "k_by_label")):
+            raise ValueError("Source budget history, seed or capacities changed")
+        for name, old in prior["results"].items():
+            if old["tokens"] != result["results"][name]["tokens"][:len(old["tokens"])]:
+                raise ValueError(f"Source token prefix diverged in {name}")
+    return result
+
+
 def limited(old, scores, shared):
     """Pair lowest residents with best non-residents, cap positive swaps.
 
@@ -55,11 +105,12 @@ def phase_table(labels, device):
 
 
 class Decoder:
-    def __init__(self, labels, graph=True, prior=None, window_model=None):
+    def __init__(self, labels, graph=True, prior=None, window_model=None, prefill_scores=None):
         self.labels = labels
         self.window_model = window_model
         self.graph = graph
         self.prior = prior
+        self.prefill_scores = prefill_scores
         self.static = {}
 
     def observe(self, i, q, keys, start, end, scale):
@@ -114,15 +165,26 @@ class Decoder:
         modes.update(dict.fromkeys(TEMPORAL, 20))
         modes["Window"] = 20
         periods = torch.tensor([modes.get(p, 0) for p in self.labels], device=device)
-        phases = phase_table(labels, device)
         shallow = shelf.shallow_layers
-        initial = [x[:1].expand(b, -1, -1).clone() for x in active.values()]
-        live = [x.clone() for x in initial]
+        widths = None
+        if self.prefill_scores is None:
+            phases = phase_table(labels, device)
+            live = [x[:1].expand(b, -1, -1).clone() for x in active.values()]
+        else:
+            if tuple(labels) != BUDGET_LABELS or set(self.prefill_scores) != set(range(4)):
+                raise ValueError("Budget sweep requires all lanes and four prefill rankings")
+            widths = budget_sizes(result["visual"], len(page_idx))
+            if k != widths["R083"] or result["visual"] != shelf.total_anchor_tokens + indices.numel():
+                raise ValueError("Inconsistent visual budget")
+            result.update(anchors=shelf.total_anchor_tokens, pages=len(page_idx), k_by_label=widths)
+            phases = phase_table(["Focus3" if p in BUDGET_RATIOS else p for p in labels], device)
+            live = [_budget_mask(self.prefill_scores[i].expand(b, -1, -1), labels, widths)
+                    for i in range(4)]
         if phases is not None and len(live) != 4:
             raise ValueError("Staggered schedules require four layer groups")
         # Index by method, not lane: extensions compact the surviving lanes.
         memory = {(name, group): torch.zeros((h, len(page_idx)), device=device, dtype=torch.float32)
-                  for name in labels if name in TEMPORAL or name in SCHEDULES
+                  for name in labels if name in TEMPORAL or name in SCHEDULES or name in BUDGET_RATIOS
                   for group in range(len(live))}
         if "Window" in labels:
             window = WindowRanker(self.window_model, (h, len(page_idx)), k, device)
@@ -170,27 +232,39 @@ class Decoder:
                         sink_lse=resident, ellipsoid_beta=cfg.ellipsoid_beta,
                     ).reshape(b, h, g, -1).mean(2)
                     prev = live[group]
-                    new = scores.topk(k).indices
-                    for j, name in enumerate(labels):
-                        if name in ("Fixed","Shared"):
-                            new[j].copy_(limited(prev[j], scores[j], name=="Shared"))
-                        elif name == "Bonus":
-                            bias = torch.zeros_like(scores[j]).scatter_(-1, prev[j], .0001)
-                            new[j].copy_((scores[j]+bias).topk(k).indices)
-                        elif name in TEMPORAL or name in SCHEDULES:
-                            rule = "EMA8" if name in SCHEDULES else name
-                            rank = observe(scores[j], memory[name, group], rule, sample, refresh)
-                            new[j].copy_(rank.topk(k).indices)
-                        elif name == "Window":
-                            rank = window.update(scores[j], group, text_step)
-                            new[j].copy_(rank.topk(k).indices)
-                    diff = ~(new.unsqueeze(-1) == prev.unsqueeze(-2)).any(-1)
-                    additions.add_(diff.sum((1,2)) * due)
-                    prev.copy_(torch.where(due[:,None,None], new, prev))
-                    base = sink.expand(b,h,-1).clone()
-                    base.scatter_(2, page_idx[prev].flatten(2), True)
-                    for j in full:
-                        base[j].fill_(True)
+                    if widths is not None:
+                        # EMA state follows each lane's own trajectory after tokens diverge.
+                        # Only a scheduled group can replace its page membership.
+                        rank = torch.stack([
+                            observe(scores[j], memory[name, group], "EMA8", sample, refresh)
+                            if name != "F" else scores[j] for j, name in enumerate(labels)])
+                        new = _budget_mask(rank, labels, widths)
+                        additions.add_((new & ~prev).sum((1, 2)) * due)
+                        prev.copy_(torch.where(due[:, None, None], new, prev))
+                        base = sink.expand(b, h, -1).clone()
+                        base.index_copy_(2, indices, prev.repeat_interleave(4, dim=-1))
+                    else:
+                        new = scores.topk(k).indices
+                        for j, name in enumerate(labels):
+                            if name in ("Fixed","Shared"):
+                                new[j].copy_(limited(prev[j], scores[j], name=="Shared"))
+                            elif name == "Bonus":
+                                bias = torch.zeros_like(scores[j]).scatter_(-1, prev[j], .0001)
+                                new[j].copy_((scores[j]+bias).topk(k).indices)
+                            elif name in TEMPORAL or name in SCHEDULES:
+                                rule = "EMA8" if name in SCHEDULES else name
+                                rank = observe(scores[j], memory[name, group], rule, sample, refresh)
+                                new[j].copy_(rank.topk(k).indices)
+                            elif name == "Window":
+                                rank = window.update(scores[j], group, text_step)
+                                new[j].copy_(rank.topk(k).indices)
+                        diff = ~(new.unsqueeze(-1) == prev.unsqueeze(-2)).any(-1)
+                        additions.add_(diff.sum((1,2)) * due)
+                        prev.copy_(torch.where(due[:,None,None], new, prev))
+                        base = sink.expand(b,h,-1).clone()
+                        base.scatter_(2, page_idx[prev].flatten(2), True)
+                        for j in full:
+                            base[j].fill_(True)
                 mask = valid.expand(b,h,-1).clone() if i < shallow else (valid & base)
                 for j in special:
                     mask[j,:,self.start:self.end].copy_(static_masks[i][j])

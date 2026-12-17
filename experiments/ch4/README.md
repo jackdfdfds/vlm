@@ -2,6 +2,32 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 同图双问的五档视觉预算
+
+独立于 CharXiv，样本全部来自公开训练图。固定 ChartQA 人工题 16 图、VQA v2 一致标注题 8 图和 TabMWP 派生题 8 图，每图两题。后者根据表格构造单字段与多字段转录题。样本有意配对，不能估计整体任务分布。清单、参考答案、图片、问答明细和本地预览页在 `outputs/raw/budget/`，不随 Git 发布。需有本地两份已核对清单及对应图片才能复算。清单路径、校验值和图表操作类型见 [budget_pilot.py](budget_pilot.py)。
+
+**本机准备**　从仓库根目录运行 `python -m experiments.ch4.budget_pilot prepare`。只传 `inputs.zip` 作为模型输入，保留 `references.json` 在本机。包内含 32 张图以及题号、题面和图像哈希。推理代码只向模型提供图片和题面。GPU 端用与仓库匹配的源代码、冻结配置，另备下文同版本 Qwen3-VL-4B-Thinking。
+
+```bash
+export PYTHONPATH=src PYTORCH_ALLOC_CONF=expandable_segments:True
+python -u -m experiments.ch4.budget_pilot run --pack inputs.zip --model ./Qwen3-VL-4B-Thinking --out short --short --limit 96 --stop 2 --calibrate
+python -u -m experiments.ch4.budget_pilot run --pack inputs.zip --model ./Qwen3-VL-4B-Thinking --out natural --limit 8192
+```
+
+**对照**　校准用首题的自然提示比对前 45 步常规执行与 CUDA Graph，另做两题短答检查。主实验逐题写入 000 至 063 分片，重复同一命令校验后跳过已完成题。种子 42 加题号。首轮只确认图片是否存在，第二轮要求最后给出短答案，允许模型自然推理。首词元由完整预填充生成，后续五路共享采样分位数、各自生成。每头每组取 `min(P, ceil(ρN/4))` 页，N 为视觉词元数，P 为非锚点页数。四档 8.3%、20%、30%、50% 均沿用下文 Focus3 和 EMA8。Full 全页可见。掩码实验只比较答题和逻辑选页，未测真实卸载、传输或加速。
+
+**本地评分**　取回 `natural/` 到下列原始目录，检查传输校验值，原始目录只放题目分片。短答在独立目录操作，两个命令均加 `--count 2`，不与主实验混算。
+
+```bash
+R=outputs/raw/budget
+python -m experiments.ch4.budget_pilot join --raw "$R/natural" --out "$R/joined"
+python -m experiments.ch4.budget_report --raw "$R/joined" --out "$R/report.json"
+```
+
+人工规则将普通场景、趋势比较、单字段读取和复杂计算或抄写依次映射至上述四档。另测只看英文题干的正则规则，规则参考了本批题面，未查看模型输出。逐图交换两题档位，保持总页数、峰值和各图的两档组合相同。交换不保证生成长度或换入量相等。分别报告所有图和档位不同的题对。对照均离线复用独立生成结果。事后最优分配使用了答题得分，只表示当前样本的上界。
+
+严格整答计分，数值允许十进制等值且要求百分号一致，抄写按顺序整串匹配，截断计错。VQA 十参考另报本地共识分。按图配对重采样 5,000 次，未做多重比较校正。主结果保留全部原标注。事先人工审图标记 001、012、019、031 的趋势定义、数值单位、均值取数范围和年份疑点，另列删四题的描述统计及删四整图的配对敏感性分析。
+
 ## 层组分时刷新与分组边界
 
 固定 CharXiv Dev 索引 128–159，模型与数据版本见下文。L4 上用 PyTorch 2.14.1+cu130、Transformers 5.27.1、NumPy 2.4.6、PyArrow 23.0.1。种子为 42 加图索引，同图各路共享首轮历史和第二轮采样分位数。第一步从预填充产生。F 用完整缓存，其余五路以掩码独立生成。测速另跑真实卸载。以下脚本从仓库根目录执行，使用未占用的原始目录。

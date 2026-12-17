@@ -21,8 +21,21 @@ PERIODS = (None, 0, 1, 10, 20, 40)
 LABELS = ("F", "T", "E", "P10", "P20", "P40")
 
 
+def second_turn(question, suffix, short_answer=False):
+    """Form an open-ended answer prompt. The short variant closes only reasoning."""
+    instruction = "End with 'Final Answer: <short answer>' without explanation after it."
+    if short_answer:
+        instruction = "Reply with only the short answer, without explanation."
+        if "</think>" not in suffix:
+            if "<think>" not in suffix:
+                suffix += "<think>\n"
+            suffix += "\n</think>\n\n"
+    return "<|im_end|>\n<|im_start|>user\n" + question.strip() + "\n" + instruction + suffix
+
+
 @torch.inference_mode()
-def probe(runner, frozen_cfg, image_pil, question, seed, limit, *, decoder=None):
+def probe(runner, frozen_cfg, image_pil, question, seed, limit, *, decoder=None,
+          neutral_history=False, short_answer=False, prefill_scores=None):
     adapter = runner.adapter
     device = adapter.device
     dtype = adapter.dtype
@@ -143,6 +156,9 @@ def probe(runner, frozen_cfg, image_pil, question, seed, limit, *, decoder=None)
                 chosen = scores.topk(k_routed).indices
                 if step == 0:
                     active[group] = chosen.expand(batch, -1, -1).clone()
+                    if prefill_scores is not None:
+                        # Different K lanes must select directly from the whole prompt ranking.
+                        prefill_scores[group] = scores[0]
                 else:
                     for j, period in enumerate(PERIODS):
                         if period and step % period == 0 and not finished[j]:
@@ -164,18 +180,22 @@ def probe(runner, frozen_cfg, image_pil, question, seed, limit, *, decoder=None)
         return adapter.compute_logits(x[:, -1:])[:, -1].float()
 
     encode = runner._encode_text
-    first = ("Is this figure a single plot or a grid of multiple subplots? "
-             "Answer Single or Multiple.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")
-    options = torch.cat([encode("Single"), encode("Multiple")], 1)
+    if neutral_history:
+        first = "Is there an image in this message? Answer Yes or No."
+        choices = ("Yes", "No")
+    else:
+        first = "Is this figure a single plot or a grid of multiple subplots? Answer Single or Multiple."
+        choices = ("Single", "Multiple")
+    first += "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    options = torch.cat([encode(choice) for choice in choices], 1)
     if options.shape != (1, 2):
-        raise ValueError("Layout choices must each be a single token")
+        raise ValueError("First-turn choices must each be a single token")
     first_ids = encode(first)
     reply = options[:, forward(first_ids)[0, options[0]].argmax()].view(1, 1)
     suffix = runner.tokenizer.apply_chat_template(
         [{"role": "user", "content": "__Q__"}], tokenize=False, add_generation_prompt=True
     ).split("__Q__", 1)[1]
-    prompt = ("<|im_end|>\n<|im_start|>user\n" + question.strip() +
-              "\nEnd with 'Final Answer: <short answer>' without explanation after it." + suffix)
+    prompt = second_turn(question, suffix, short_answer)
     second = torch.cat((reply, encode(prompt)), 1)
     logits = forward(second, 0).expand(batch, -1)
     if decoder is not None:
