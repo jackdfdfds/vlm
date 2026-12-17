@@ -30,6 +30,20 @@ def sample(i):
 
 
 class AnswerTest(unittest.TestCase):
+    def test_unclosed_format_does_not_change_primary(self):
+        item = dict(sample(0), short_answer=False, limit=11)
+        for text, eos, present, matches in [
+                ("reason\nFinal Answer: private_gold", True, True, True),
+                ("reason\nFinal Answer: private_gold", False, False, False),
+                ("reason\nFinal Answer: other", True, True, False),
+                ("Final Answer: x\nFinal Answer: private_gold", True, False, False),
+                ("reason private_gold", True, False, False)]:
+            lane = dict(item["results"]["F"], text=text, eos=eos)
+            result = br._lane(item, lane, "F")
+            self.assertFalse(result["correct"])
+            self.assertEqual(result["unclosed_final"], present)
+            self.assertEqual(result["unclosed_correct"], matches)
+
     def test_short_and_reasoning(self):
         self.assertEqual(br.extract_answer("yes.", True), "yes")
         self.assertEqual(br.extract_answer("yes.", False), "")
@@ -243,6 +257,21 @@ class BudgetReportTest(unittest.TestCase):
         self.assertEqual(t["R50"]["ci95_pct"], [50., 50.])
         self.assertEqual(paired["comparisons"]["Rule_minus_Swapped"]["ci95_pp"], [100., 100.])
         self.assertEqual(paired["comparisons"]["R30_minus_F"]["ci95_pp"], [-50., -50.])
+
+    def test_first_turn_counts_images_and_table_subtypes(self):
+        self.write_pilot(64, br.PILOT_PACK)
+        for i in range(64):
+            item = json.loads((self.folder/f"{i:03d}.json").read_text())
+            item["layout"] = "No" if i >= 50 else "Yes"
+            if i >= 48:
+                item["dataset"] = "TabMWP"
+                item["answer_form"] = "ordered_values" if i % 2 else "short_text"
+            self.write(item)
+        result = br.report(self.folder, 64)
+        self.assertEqual(result["first_turn_no_images"], {"TabMWP": 7})
+        self.assertEqual(result["table_subtypes"]["transcription"]["R30"]["correct"], 8)
+        self.assertEqual(result["table_subtypes"]["single"]["R30"]["correct"], 0)
+        self.assertEqual(result["routing"]["minus_fixed_R30"]["delta_pp"], 50.)
 
     def test_annotation_sensitivity_only_for_exact_pilot(self):
         self.write_pilot(6, br.PILOT_PACK)

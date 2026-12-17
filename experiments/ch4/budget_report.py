@@ -131,9 +131,19 @@ def _lane(raw, item, label):
         raise ValueError("Invalid logical swap count")
     pred = extract_answer(text, raw["short_answer"]) if eos else ""
     correct = normalized_match(pred, raw["answer"], raw["answer_form"])
+    # Post-hoc diagnostic only. An unterminated reasoning block may still contain
+    # one explicit final line. Never scan the rationale for a matching substring.
+    missing_end = eos and not raw["short_answer"] and "</think>" not in text
+    final = ""
+    if missing_end and len(re.findall(r"(?i)\bfinal\s+answer\s*[:：]", text)) == 1:
+        line = text.strip().split("\n")[-1].strip()
+        if re.match(r"(?i)^(?:\*\*)?final\s+answer\s*[:：]", line):
+            final = extract_answer(line, True)
+    recovered = normalized_match(final, raw["answer"], raw["answer_form"])
     vqa = consensus(pred, raw["answers"]) if raw["answers"] else None
     full = raw["results"]["F"]
     return dict(correct=correct, vqa_consensus=vqa, parsed=bool(pred), truncated=not eos,
+                unclosed_final=bool(final), unclosed_correct=recovered,
                 tokens=len(ids), added=added, single_content_token=eos and len(ids) == 2,
                 reached_refresh=bool(refreshes), differs_from_full=ids != full["tokens"] or eos != full["eos"])
 
@@ -218,7 +228,8 @@ def _totals(rows, labels=LABELS):
     for label in labels:
         lane = [r["results"][label] for r in rows]
         fields = {k: sum(t[k] for t in lane) for k in (
-            "correct", "truncated", "parsed", "tokens", "added", "single_content_token",
+            "correct", "truncated", "parsed", "unclosed_final", "unclosed_correct",
+            "tokens", "added", "single_content_token",
             "reached_refresh", "differs_from_full")}
         vqa = [x["vqa_consensus"] for x in lane if x["vqa_consensus"] is not None]
         inputs = fields["tokens"] - len(lane)
@@ -296,6 +307,12 @@ def _routing(rows, *, automatic=False):
 
     out = dict(overall=subset(paired), different_budgets=subset(different))
     out["question_blind_mix"] = _expected_mix(rows, out["overall"]["totals"]["Rule"]["k_sum"])
+    delta = np.array([int(r["results"][k]["correct"]) - int(r["results"]["R30"]["correct"])
+                      for r, k in zip(rows, labels)])
+    sampled = delta.reshape(-1, 2).mean(axis=1)[_draws(len(rows)//2)]
+    out["minus_fixed_R30"] = dict(
+        delta_pp=float(100*delta.mean()), wins=int((delta > 0).sum()), losses=int((delta < 0).sum()),
+        ci95_pp=np.quantile(100*sampled.mean(axis=1), [.025, .975]).tolist() if len(rows)>2 else None)
     if automatic:
         out["assigned"] = dict(Counter(labels))
         out["matches_manual"] = sum(label == RULE[r["task"]] for label, r in zip(labels, rows))
@@ -389,6 +406,9 @@ def report(folder, count):
         scoring="Local whole-answer match, case/whitespace normalized. Numeric answers use exact "
                 "decimal equivalence with matching percent units. Truncated or unparsed = wrong. "
                 "Separate VQA ten-reference leave-one-out consensus uses local text normalization.",
+        formatting="Post-hoc only. unclosed_final counts EOS without a reasoning end marker but "
+                   "one explicit last-line Final Answer. unclosed_correct counts additional "
+                   "matches under this relaxation, excluded from primary scores.",
         bootstrap="5000 paired resamples of images, seed 42, unadjusted percentile 95% intervals.",
         routing="Fixed manual task labels, no learned or online classification. Swap the two "
                 "assigned budgets per image without exchanging questions or outcomes. "
@@ -413,6 +433,18 @@ def report(folder, count):
                   routing=_routing(rows), question_routing=_routing(rows, automatic=True), records=rows)
     if count == 64 and pack == PILOT_PACK:
         output["annotation_sensitivity"] = _annotation_sensitivity(rows)
+        # Inspect the first-turn choice and table subtypes locally. Export counts only.
+        items = [json.loads((folder/f"{i:03d}.json").read_text(encoding="utf-8-sig"))
+                 for i in range(count)]
+        if all(r["layout"] in ("Yes", "No") for r in items):
+            output["first_turn_no_images"] = dict(Counter(
+                r["dataset"] for r in items[::2] if r["layout"] == "No"))
+        tables = {}
+        for r, item in zip(rows, items):
+            if r["dataset"] == "TabMWP":
+                group = "transcription" if item["answer_form"] == "ordered_values" else "single"
+                tables.setdefault(group, []).append(r)
+        output["table_subtypes"] = {k: _totals(v) for k, v in tables.items()}
     return output
 
 
