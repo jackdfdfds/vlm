@@ -113,6 +113,17 @@ def kv_length(q, k, v, **kwargs):
 
 
 class CheckpointTest(unittest.TestCase):
+    def test_holdout_bounds_and_pilot_default(self):
+        base = ["probe", "--pack", "inputs.zip", "--out", "instruct7b", "--model", probe.MODEL]
+        with patch.object(probe, "read_inputs", return_value=list(range(300))):
+            for flags, start, stop in (([], 0, 30), (["--start", "30", "--stop", "300"], 30, 300),
+                                       (["--start", "173", "--stop", "220"], 173, 220)):
+                with patch.object(sys, "argv", base + flags):
+                    self.assertEqual(probe.selected_inputs(probe.arguments("")), list(range(start, stop)))
+            for start, stop in ((-1, 30), (30, 30), (40, 30), (30, 301)):
+                with self.assertRaises(ValueError):
+                    probe.selected_inputs(NS(start=start, stop=stop))
+
     def setUp(self):
         self.q = dict(index=0, question="How many?", image_sha256="1"*64)
         self.meta = dict(model=probe.MODEL, revision=probe.REVISION, gpu="test",

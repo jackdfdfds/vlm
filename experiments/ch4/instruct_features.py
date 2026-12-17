@@ -3,19 +3,17 @@
 The question vector is from layer 3's input, AFTER both complete shallow layers
 and BEFORE the first selection. Other groups have already seen a budget.
 """
-import argparse
 from copy import deepcopy
 import io
 import json
-from pathlib import Path
 from zipfile import ZipFile
 
 import numpy as np
 from PIL import Image
 
 from experiments.ch4.instruct_probe import (
-    CONFIG, CONFIG_SHA, COUNT, LIMIT, MODEL, PACK, PROMPT, RATES, REVISION, SUFFIX,
-    components, digest, read_inputs, validate,
+    CONFIG, CONFIG_SHA, LIMIT, MODEL, PACK, PROMPT, RATES, REVISION, SUFFIX,
+    arguments, components, digest, selected_inputs, validate,
 )
 
 
@@ -48,6 +46,7 @@ def capture(runner, policy, question, picture, lane):
 
 
 def run(args):
+    items = selected_inputs(args)
     import torch
     import transformers
     from experiments.ch3.common import load_qwen_vl_backbone
@@ -64,7 +63,7 @@ def run(args):
     model.eval().requires_grad_(False)
     runner = cls(model, processor)
     with ZipFile(args.pack) as z, torch.inference_mode():
-        for q in read_inputs(args.pack)[:COUNT]:
+        for q in items:
             i = q["index"]
             path = args.out/f"{i:03d}.npz"
             blob = path.with_suffix(".json").read_bytes()
@@ -101,8 +100,4 @@ def read(path, blob, pages):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--pack", type=Path, required=True)
-    p.add_argument("--model", type=Path, required=True)
-    p.add_argument("--out", type=Path, required=True)
-    run(p.parse_args())
+    run(arguments(__doc__))

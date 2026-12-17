@@ -14,7 +14,7 @@ from PIL import Image
 from experiments.ch4.budget_pilot import LANES, atomic_json, digest
 from experiments.ch4.budget_report import RATES
 from experiments.ch4.directory_audit import CONFIG_SHA
-from experiments.ch4.expansion_probe import PACK, read_inputs
+from experiments.ch4.expansion_probe import PACK, SIZE, read_inputs
 
 
 MODEL = "Qwen2.5-VL-7B-Instruct"
@@ -25,6 +25,23 @@ PROMPT = "Is there an image in this message? Answer Yes or No."
 SUFFIX = "\nAnswer the question using a single word or short phrase."
 LIMIT = 64
 COUNT = 30
+
+
+def selected_inputs(args):
+    """Retain the original development run by default. Stop is exclusive."""
+    if not 0 <= args.start < args.stop <= SIZE:
+        raise ValueError(f"Expected 0 <= start < stop <= {SIZE}")
+    return read_inputs(args.pack)[args.start:args.stop]
+
+
+def arguments(description):
+    p = argparse.ArgumentParser(description=description)
+    p.add_argument("--pack", type=Path, required=True)
+    p.add_argument("--model", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--start", type=int, default=0)
+    p.add_argument("--stop", type=int, default=COUNT)
+    return p.parse_args()
 
 
 def validate(row, q, meta):
@@ -114,7 +131,7 @@ def run(args):
     from experiments.ch3.common import load_qwen_vl_backbone
     from vlm_shelf.config import load_frozen_ch3_config
 
-    items = read_inputs(args.pack)[:COUNT]
+    items = selected_inputs(args)
     if args.model.name != MODEL or digest(CONFIG.read_bytes().replace(b"\r\n", b"\n")) != CONFIG_SHA:
         raise ValueError("Expected original 7B model and frozen config")
     cfg, _ = load_frozen_ch3_config(CONFIG, tier="standard")
@@ -165,8 +182,4 @@ def run(args):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--pack", type=Path, required=True)
-    p.add_argument("--model", type=Path, required=True)
-    p.add_argument("--out", type=Path, required=True)
-    run(p.parse_args())
+    run(arguments(__doc__))
