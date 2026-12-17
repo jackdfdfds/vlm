@@ -30,6 +30,16 @@ def sample():
 
 
 class PairAuditTest(unittest.TestCase):
+    def test_unmatched_fallback(self):
+        questions, source, _, k, y, _ = sample()
+        records = [dict(results={l: dict(live_visual_kv_mb=float(j+1), differs_from_full=j < 4)
+                                 for j, l in enumerate(pa.TIERS)}) for _ in questions]
+        result = pa.fallback(questions, source, k, y, records)
+        self.assertEqual(result["triggers"], {"A": 1, "B": 1})
+        m = result["methods"]["hint_20"]
+        self.assertEqual((m["total_k"], m["correct"], m["different_from_full"]), (73, 4, 4))
+        self.assertEqual(result["methods"]["all_pages"]["total_k"], 150)
+
     def test_explicit_hints_only(self):
         for q in ("Copy the five times.", "Copy the six prices.", "Write down both values.",
                   "give 6 entries", "Transcribe all rows.", "List the names.",

@@ -158,6 +158,27 @@ def analyze(questions, source, visual, k, y, pred):
         for lo, hi in ((1, 3), (0, 2), (3, 4))}
 
 
+def fallback(questions, source, k, y, records):
+    """Post-hoc transfer of the copy rule to the mixed 270. No batch budget matching."""
+    hint = np.array([multi_hint(q) for q in questions])
+    idx = np.arange(len(questions))
+    methods = {}
+    for name, select in (("fixed_50", np.full(len(idx), 3)), ("all_pages", np.full(len(idx), 4)),
+                         ("hint_20", np.where(hint, 4, 1)), ("hint_30", np.where(hint, 4, 2)),
+                         ("hint_50", np.where(hint, 4, 3))):
+        pages, scores = k[idx, select], y[idx, select]
+        lanes = [r["results"][TIERS[t]] for r, t in zip(records, select, strict=True)]
+        kv = [r["live_visual_kv_mb"] for r in lanes]
+        methods[name] = dict(correct=int(scores.sum()), total_k=int(pages.sum()), peak_k=int(pages.max()),
+                             by_source={tag: int(scores[source == tag].sum()) for tag in np.unique(source)},
+                             mean_pcie_mib=pages.mean()*BYTES_PER_PAGE/2**20,
+                             mean_kv_mib=float(np.mean(kv)), peak_kv_mib=max(kv),
+                             different_from_full=sum(r["differs_from_full"] for r in lanes))
+    return dict(scope="Unmatched costs, exploratory replay after the new table experiment.",
+                triggers={tag: int(hint[source == tag].sum()) for tag in np.unique(source)},
+                methods=methods)
+
+
 def run():
     data = _load()
     return dict(
@@ -172,7 +193,8 @@ def run():
                       uncertainty="Paired 95% percentile intervals in accuracy points, resampling images within source."),
         evidence=dict(pack_sha256=PACK, decisions_file_sha256=DECISIONS_SHA,
                       scores_subset_sha256=SCORES_SHA),
-        points=analyze(*data))
+        points=analyze(*data),
+        fallback=fallback(data[0], data[1], data[3], data[4], json.loads(REPORT.read_bytes())["records"]))
 
 
 if __name__ == "__main__":
