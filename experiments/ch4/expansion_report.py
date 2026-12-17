@@ -10,7 +10,9 @@ from experiments.ch4.budget_evaluate import (
     baselines, bootstrap, fixed_choices, outcome_tables, paired, route, summary,
 )
 from experiments.ch4.budget_expansion import collect
-from experiments.ch4.budget_learn import fit_fold, prepare, directory_features
+from experiments.ch4.budget_learn import (
+    MODELS, directory_features, fit_fold, fit_model, predict, prepare, project_fit, transform,
+)
 from experiments.ch4.budget_pilot import ENV_KEYS, LANES, ROOT, atomic_json, digest
 from experiments.ch4.budget_report import RULE, _record
 from experiments.ch4.expansion_probe import PACK, SIZE, read_features, read_inputs, validate
@@ -77,6 +79,65 @@ def transfer(train, targets, new):
     return fit_fold(x, targets[:, :4], tr, te, 42)[0]
 
 
+def lock_semantic_heads(root):
+    """Fit on the 64 pilot rows and predict 300 queries before reading ANY new answers."""
+    from scipy.special import expit
+
+    train, targets, _, _, _, evidence = prepare(root)
+    folder = root/"expansion"
+    items = read_inputs(folder/"inputs.zip")
+    env = dict(pack_sha256=PACK, model=evidence["meta"]["model"], gpu=evidence["meta"]["gpu"],
+               pytorch=evidence["meta"]["torch"], transformers=evidence["meta"]["transformers"])
+    vectors = {"text": [], "prefill": []}
+    fingerprints = []
+    for i, q in enumerate(items):
+        file = folder/"run"/f"{i:03d}.npz"
+        text, prefill, _, _ = read_features(file, q, env)
+        vectors["text"].append(text)
+        vectors["prefill"].append(prefill)
+        fingerprints.append(digest(file.read_bytes()))
+    arrays = dict(pack=PACK, pilot=evidence["semantic"]["semantic_sha256"],
+                  labels=evidence["budget_sha256"], features=digest(json.dumps(fingerprints).encode()))
+    for name, inputs in vectors.items():
+        part = project_fit(name, train[name])
+        assert part[0]  # The exported affine projection operates on L2-normalized rows.
+        arrays[name+"_projection"], arrays[name+"_offset"] = part[1:]
+        a = transform({name: part}, train, slice(None))
+        b = transform({name: part}, {name: np.array(inputs, dtype=float)}, slice(None))
+        for family in MODELS:
+            model = fit_model(family, a, targets[:, :4], 42)
+            key = family + "_" + name
+            p = predict(model, b)
+            arrays[key] = p
+            if family == "lr":
+                w = np.column_stack([m.coef_[0] for m in model])
+                bias = np.array([m.intercept_[0] for m in model])
+                arrays[key+"_W"], arrays[key+"_b"] = w, bias
+                np.testing.assert_allclose(expit(b@w+bias), p, rtol=1e-10)
+            elif family == "mlp":
+                w, v = model.coefs_
+                c, d = model.intercepts_
+                arrays.update({key+"_W1": w, key+"_b1": c, key+"_W2": v, key+"_b2": d})
+                np.testing.assert_allclose(expit(np.tanh(b@w+c)@v+d), p, rtol=1e-10)
+    path = folder/"semantic_heads.npz"
+    if path.exists():
+        with np.load(path, allow_pickle=False) as old:
+            if set(old.files) != set(arrays):
+                raise ValueError("Unexpected locked model")
+            for key, value in arrays.items():
+                if old[key].dtype.kind == "U":
+                    np.testing.assert_array_equal(old[key], value)
+                else:
+                    np.testing.assert_allclose(old[key], value, atol=1e-10, rtol=1e-10)
+    else:
+        tmp = path.with_suffix(".part")
+        with tmp.open("wb") as f:
+            np.savez_compressed(f, **arrays)
+        tmp.replace(path)
+    print("Locked two representations x three models x 300 questions x four probabilities",
+          digest(path.read_bytes()))
+
+
 def analyze(pred, y, k, rows):
     n = len(rows)
     if not n or n % BLOCK:
@@ -140,6 +201,18 @@ def run(root, out):
     train, targets, _, _, _, pilot = prepare(root)
     new, y, k, rows, audit = read_run(root)
     predictions = transfer(train, targets, new)
+    path = root/"expansion"/"semantic_heads.npz"
+    fingerprints = [digest((path.parent/"run"/f"{i:03d}.npz").read_bytes()) for i in range(SIZE)]
+    with np.load(path, allow_pickle=False) as locked:
+        if (locked["pack"].item() != PACK or locked["pilot"].item() != pilot["semantic"]["semantic_sha256"]
+                or locked["features"].item() != digest(json.dumps(fingerprints).encode())
+                or locked["labels"].item() != pilot["budget_sha256"]):
+            raise ValueError("Unmatched pilot or input data")
+        for name in ("text", "prefill"):
+            for family in MODELS:
+                key = family+"_"+name
+                np.testing.assert_allclose(predictions[key], locked[key][:len(rows)], atol=1e-10, rtol=1e-10)
+    audit["semantic_heads_sha256"] = digest(path.read_bytes())
     results = analyze(predictions, y, k, rows)
     out.parent.mkdir(exist_ok=True, parents=True)
     atomic_json(out, dict(pilot=pilot["semantic"]["semantic_sha256"], expansion=audit, **results))
@@ -153,7 +226,11 @@ def run(root, out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--lock-heads", action="store_true")
     parser.add_argument("--out", type=Path, default=ROOT/"expansion"/"evaluation.json")
     args = parser.parse_args()
     with threadpool_limits(limits=1):
-        run(args.root, args.out)
+        if args.lock_heads:
+            lock_semantic_heads(args.root)
+        else:
+            run(args.root, args.out)

@@ -40,11 +40,15 @@ python -m experiments.ch4.sample_vqa
 python -m experiments.ch4.budget_expansion
 # GPU，以新的 expansion/inputs.zip 作为 inputs.zip。禁止上传参考答案和抽样清单。
 python -u -m experiments.ch4.expansion_probe --pack inputs.zip --model ./Qwen3-VL-4B-Thinking --out run
-# 取回 run 下相同题号的 npz 和 json，放在本机 outputs/raw/budget/expansion/run/。
+# 取回 run 下 300 份 npz 特征，放在本机 outputs/raw/budget/expansion/run/。先冻结预测。
+python -m experiments.ch4.expansion_report --lock-heads
+# 再取回 run 下相同题号的 json，每凑齐一个连续 30 题批次即可复算。
 python -m experiments.ch4.expansion_report
 ```
 
 新任务分别保存逐题特征与五档回答，重启同一命令先验证已完成文件，缺失项从头补该题。用 `--start` 和 `--stop` 指定半开区间。原 64 题脚本仍只接受固定的先导包。VQA v2 取至少 8/10 标注一致的题，保留十个原始参考。TabMWP 从训练表格派生单项与多项抄写，保留符号。原五档严格整答匹配仍作为主评分。图表题在模型执行前按原图核验，不同图的题面可使用相同句式。
+
+本机 `outputs/raw/budget/expansion/semantic_heads.npz` 保存纯文本和带图问题两个版本的线性投影、逻辑回归与两层 MLP 权重，以及三种分类器在全部新题上的四档概率。行向量先除以 L2 范数，再右乘 projection 并加 offset。逻辑回归用 sigmoid，MLP 隐层 tanh、输出层 sigmoid。重跑锁定命令只复核，不替换现有参数。初次运行未读取新题回答。之后的每次计分都复核六组概率，目录、融合、图长消融按原 64 题、相同参数重新拟合。汇总默认保存在本地同目录的 `evaluation.json`。
 
 ## 同图双问的五档视觉预算
 
