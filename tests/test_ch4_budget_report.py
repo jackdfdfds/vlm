@@ -98,6 +98,44 @@ class BudgetReportTest(unittest.TestCase):
         self.assertEqual([r["question_label"] for r in data["records"]], labels)
         self.assertEqual(data["records"][0]["rule_label"], "R20")
 
+    def test_blind_mix_and_replica(self):
+        from experiments.ch4.budget_pilot import RAW_KEYS
+        data = br.report(self.folder, 6)
+        route = data["routing"]
+        mix = route["question_blind_mix"]
+        t = data["totals"]
+        p = mix["high_probability"]
+        for field in ("correct", "k_sum"):
+            expected = (1-p)*t[mix["low"]][field] + p*t[mix["high"]][field]
+            self.assertAlmostEqual(expected, mix["expected_"+field])
+        self.assertEqual(mix["expected_k_sum"], route["overall"]["totals"]["Rule"]["k_sum"])
+
+        other = self.folder.parent/"replica"
+        other.mkdir()
+        for base in (0, 16, 32, 48):
+            for i in range(base, base+4):
+                row = dict(sample(i % 6), index=i, seed=42+i, model="Qwen3-VL-4B-Thinking",
+                           pytorch="v1", gpu="primary", transformers="demo", peak_bytes=100,
+                           elapsed_s=1, k=6, short_answer=False, grouped_sdpa=True, limit=8192,
+                           pack_sha256=br.PILOT_PACK)
+                for lane in row["results"].values():
+                    lane["text"] = "</think>" + lane["text"]
+                self.write(row)
+                copy = {k: row[k] for k in RAW_KEYS}
+                copy.update(grouped_sdpa=True, gpu="replica", pytorch="v2")
+                if i == 49:
+                    copy["results"]["F"].update(text="</think>wrong")
+                    copy["results"]["F"]["tokens"][2] += 5
+                path = other/f"{i:03d}.json"
+                path.write_text(json.dumps(copy), encoding="utf8")
+        stats = br.replica_summary(self.folder, other)
+        self.assertEqual(stats["lanes"]["F"]["identical_token_sequences"], 15)
+        self.assertEqual(stats["lanes"]["F"]["correctness_disagreements"], 1)
+        copy["history"] = [42]
+        path.write_text(json.dumps(copy), encoding="utf8")
+        with self.assertRaises(ValueError):
+            br.replica_summary(self.folder, other)
+
     def test_public_report_and_pairs(self):
         br.main(["--raw", str(self.folder), "--count", "6", "--out", str(self.out)])
         text = self.out.read_text(encoding="utf-8")

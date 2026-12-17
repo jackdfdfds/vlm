@@ -107,10 +107,11 @@ def read_pack(path):
     return items, pack
 
 
-def check(row, q, pack, short, limit):
+def check(row, q, pack, short, limit, grouped=False):
     expected = dict(q, pack_sha256=pack, seed=42 + q["index"], short_answer=short,
                     limit=limit, model=MODEL)
-    if (set(row) != RAW_KEYS or any(row.get(k) != v for k, v in expected.items())
+    if (set(row) - {"grouped_sdpa"} != RAW_KEYS or row.get("grouped_sdpa", False) is not grouped
+            or any(row.get(k) != v for k, v in expected.items())
             or tuple(row["results"]) != LANES or not row["history"]
             or any(not x["tokens"] or len(x["tokens"]) > limit
                    or not x["eos"] and len(x["tokens"]) != limit for x in row["results"].values())):
@@ -140,7 +141,7 @@ def run(args):
             out = args.out/f"{i:03d}.json"
             if out.exists():
                 existing = json.loads(out.read_text(encoding="utf8"))
-                check(existing, q, pack, args.short, args.limit)
+                check(existing, q, pack, args.short, args.limit, args.grouped_sdpa)
                 if any(existing[k] != v for k, v in meta.items()):
                     raise ValueError("Resume environment changed")
                 continue
@@ -148,18 +149,18 @@ def run(args):
             inputs = (runner, cfg, image, q["question"], 42+i)
             if args.calibrate:
                 # Always compare the natural prompt so the check spans refreshes even in a short run.
-                eager = budget_probe(*inputs, 45, graph=False)
-                graph = budget_probe(*inputs, 45)
+                eager = budget_probe(*inputs, 45, graph=False, grouped_sdpa=args.grouped_sdpa)
+                graph = budget_probe(*inputs, 45, grouped_sdpa=args.grouped_sdpa)
                 if graph != eager:
                     raise ValueError("Graph replay differs from eager at calibration")
                 print("Eager = graph", i, graph["k_by_label"], flush=True)
                 args.calibrate = False
             start = time.monotonic()
             torch.cuda.reset_peak_memory_stats()
-            row = budget_probe(*inputs, args.limit, short_answer=args.short)
+            row = budget_probe(*inputs, args.limit, short_answer=args.short, grouped_sdpa=args.grouped_sdpa)
             row.update(q, **meta, peak_bytes=torch.cuda.max_memory_allocated(),
                        elapsed_s=time.monotonic()-start)
-            check(row, q, pack, args.short, args.limit)
+            check(row, q, pack, args.short, args.limit, args.grouped_sdpa)
             atomic_json(out, row)
             print(i, round(row["elapsed_s"], 1), [len(x["tokens"]) for x in row["results"].values()],
                   round(row["peak_bytes"]/2**30, 2), flush=True)
@@ -178,7 +179,7 @@ def join(root, raw, out, count):
         r = json.loads((raw/name).read_text(encoding="utf8"))
         ref = refs["rows"][i]
         if i == 0:
-            protocol = (r["short_answer"], r["limit"])
+            protocol = (r["short_answer"], r["limit"], r.get("grouped_sdpa", False))
             env = {k: r[k] for k in ENV_KEYS}
         check(r, items[i], pack, *protocol)
         if (any(ref[k] != v for k, v in items[i].items())
@@ -200,6 +201,8 @@ def main():
     a.add_argument("--limit", type=int, default=8192)
     a.add_argument("--short", action="store_true")
     a.add_argument("--calibrate", action="store_true")
+    a.add_argument("--grouped-sdpa", action="store_true",
+                   help="Decode with shared KV heads using noncausal SDPA over grouped query rows")
     j = sub.add_parser("join")
     j.add_argument("--root", type=Path, default=ROOT)
     j.add_argument("--raw", type=Path, required=True)

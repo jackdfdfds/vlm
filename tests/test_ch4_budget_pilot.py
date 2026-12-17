@@ -71,7 +71,7 @@ class BlindPackTest(unittest.TestCase):
         base = json.loads(path.read_bytes())
         for change in [dict(index=0), dict(pack_sha256="0"*64), dict(question="other"),
                        dict(answer="9"), dict(task="trend"), dict(short_answer=True),
-                       dict(reference="9"), dict(transformers="other"),
+                       dict(reference="9"), dict(transformers="other"), dict(grouped_sdpa=True),
                        dict(seed=9), dict(limit=49), dict(results={})]:
             with self.subTest(change=change):
                 pilot.atomic_json(path, {**base, **change})

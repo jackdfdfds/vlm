@@ -33,6 +33,31 @@ class BudgetDecoderTest(unittest.TestCase):
         self.start = {g: torch.rand((2, 9), generator=rng) for g in range(4)}
         self.indices = 2 + torch.randperm(40, generator=rng)[:36]
 
+    def test_grouped_attention(self):
+        gen = torch.Generator().manual_seed(141)
+        q = torch.randn(3, 12, 1, 16, generator=gen, dtype=torch.float64)
+        k, v = torch.randn(2, 3, 4, 97, 16, generator=gen, dtype=torch.float64)
+        mask = torch.rand(3, 4, 97, generator=gen) > .55
+        mask[..., -5:] = False
+        # Independent explicit KV replication, non-default scale, distinct query and KV heads.
+        scores = (q @ k.repeat_interleave(3, 1).transpose(-2, -1)) * .31
+        weights = scores.masked_fill(~mask.repeat_interleave(3, 1).unsqueeze(2), -torch.inf)
+        expected = weights.softmax(-1) @ v.repeat_interleave(3, 1)
+        try:
+            actual = self.module.grouped_attention(q, k, v, mask, .31)
+        except TypeError as exc:
+            if "scale" not in str(exc):
+                raise
+            # Torch 2.0 has SDPA but only the default scale.
+            orig = torch.nn.functional.scaled_dot_product_attention
+            def old_sdpa(query, key, value, attn_mask, scale):
+                return orig(query * (4 * scale), key, value, attn_mask=attn_mask)
+            with patch.object(self.module.nnf, "scaled_dot_product_attention", old_sdpa):
+                actual = self.module.grouped_attention(q, k, v, mask, .31)
+        torch.testing.assert_close(expected, actual)
+        with self.assertRaises(ValueError):
+            self.module.grouped_attention(q.expand(-1, -1, 2, -1), k, v, mask, .31)
+
     def test_capacities(self):
         self.assertEqual(self.module.BUDGET_LABELS, self.labels)
         self.assertEqual(self.module.budget_sizes(256, 59),

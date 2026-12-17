@@ -11,17 +11,19 @@
 ```bash
 export PYTHONPATH=src PYTORCH_ALLOC_CONF=expandable_segments:True
 python -u -m experiments.ch4.budget_pilot run --pack inputs.zip --model ./Qwen3-VL-4B-Thinking --out short --short --limit 96 --stop 2 --calibrate
-python -u -m experiments.ch4.budget_pilot run --pack inputs.zip --model ./Qwen3-VL-4B-Thinking --out natural --limit 8192
+python -u -m experiments.ch4.budget_pilot run --pack inputs.zip --model ./Qwen3-VL-4B-Thinking --out grouped --limit 8192 --calibrate --grouped-sdpa
 ```
 
 **对照**　校准用首题的自然提示比对前 45 步常规执行与 CUDA Graph，另做两题短答检查。主实验逐题写入 000 至 063 分片，重复同一命令校验后跳过已完成题。种子 42 加题号。首轮只确认图片是否存在，第二轮要求最后给出短答案，允许模型自然推理。首词元由完整预填充生成，后续五路共享采样分位数、各自生成。每头每组取 `min(P, ceil(ρN/4))` 页，N 为视觉词元数，P 为非锚点页数。四档 8.3%、20%、30%、50% 均沿用下文 Focus3 和 EMA8。Full 全页可见。掩码实验只比较答题和逻辑选页，未测真实卸载、传输或加速。
 
-**本地评分**　取回 `natural/` 到下列原始目录，检查传输校验值，原始目录只放题目分片。短答在独立目录操作，两个命令均加 `--count 2`，不与主实验混算。
+**执行方式**　自然推理的 `--grouped-sdpa` 把同一 KV 头下的查询头排列为独立的查询行，使用同一可见性掩码。仅用于位置编码后的单词元非因果注意力。它与显式展开 KV 的数学表达相同，浮点舍入和后续独立采样可有差异。两种执行方式和不同硬件的分片分别保存。另在 L4 上用同一命令分四次复核，每次加 `--start i --stop j`，左闭右开区间为 0–4、16–20、32–36、48–52。同一题号沿用同一种子。此项检查硬件与软件组合变化，未增加独立样本量。
+
+**本地评分**　取回 4090 的 `grouped/` 和 L4 的 `grouped/` 到下列原始目录，后者在本机命名为 `l4_grouped/`。检查传输校验值。原始目录只放题目分片。可省略 `--replica` 单独复算主结果。短答在独立目录操作，两个命令均加 `--count 2`，不与主实验混算。
 
 ```bash
 R=outputs/raw/budget
-python -m experiments.ch4.budget_pilot join --raw "$R/natural" --out "$R/joined"
-python -m experiments.ch4.budget_report --raw "$R/joined" --out "$R/report.json"
+python -m experiments.ch4.budget_pilot join --raw "$R/grouped" --out "$R/main_joined"
+python -m experiments.ch4.budget_report --raw "$R/main_joined" --replica "$R/l4_grouped" --out "$R/report.json"
 ```
 
 人工规则将普通场景、趋势比较、单字段读取和复杂计算或抄写依次映射至上述四档。另测只看英文题干的正则规则，规则参考了本批题面，未查看模型输出。逐图交换两题档位，保持总页数、峰值和各图的两档组合相同。交换不保证生成长度或换入量相等。分别报告所有图和档位不同的题对。对照均离线复用独立生成结果。事后最优分配使用了答题得分，只表示当前样本的上界。

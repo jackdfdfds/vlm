@@ -48,8 +48,20 @@ def _budget_mask(scores, labels, widths):
     return selected
 
 
+def grouped_attention(q, keys, values, mask, scale):
+    """Single decode token. Query heads in one KV group share keys and a visibility mask."""
+    b, h, length, d = keys.shape
+    if (q.shape[0] != b or q.shape[1] % h or q.shape[2:] != (1, d)
+            or mask.shape != (b, h, length) or values.shape != keys.shape):
+        raise ValueError("Expected one query token and a shared mask per KV head")
+    # Independent queries act as rows. No causal mask or positional transform is applied here.
+    out = nnf.scaled_dot_product_attention(
+        q.reshape(b, h, -1, d), keys, values, attn_mask=mask.unsqueeze(2), scale=scale)
+    return out.reshape_as(q)
+
+
 def budget_probe(runner, cfg, image_pil, question, seed, limit, *, graph=True,
-                 prior=None, short_answer=False):
+                 prior=None, short_answer=False, grouped_sdpa=False):
     """Four independent Focus3 capacities and Full under one common text history.
 
     As in the other paired probes, the first token comes from shared, full
@@ -58,13 +70,17 @@ def budget_probe(runner, cfg, image_pil, question, seed, limit, *, graph=True,
     if limit < 1 or not math.isclose(cfg.rho_r, BUDGET_RATIOS["R083"]):
         raise ValueError("Expected positive limit and the standard 8.3% routing configuration")
     if prior is not None and (prior["limit"] >= limit or prior["short_answer"] != short_answer
+                              or prior.get("grouped_sdpa", False) != grouped_sdpa
                               or tuple(prior["results"]) != BUDGET_LABELS):
         raise ValueError("Incompatible source budget run")
     scores = {}
-    decoder = Decoder(BUDGET_LABELS, graph, prior=prior, prefill_scores=scores)
+    decoder = Decoder(BUDGET_LABELS, graph, prior=prior, prefill_scores=scores,
+                      grouped_sdpa=grouped_sdpa)
     result = probe(runner, cfg, image_pil, question, seed, limit, decoder=decoder,
                    neutral_history=True, short_answer=short_answer, prefill_scores=scores)
     result.update(short_answer=short_answer, limit=limit, seed=seed)
+    if grouped_sdpa:
+        result["grouped_sdpa"] = True
     if prior is not None:
         if any(prior[key] != result[key] for key in ("seed", "history", "visual", "k_by_label")):
             raise ValueError("Source budget history, seed or capacities changed")
@@ -105,8 +121,10 @@ def phase_table(labels, device):
 
 
 class Decoder:
-    def __init__(self, labels, graph=True, prior=None, window_model=None, prefill_scores=None):
+    def __init__(self, labels, graph=True, prior=None, window_model=None, prefill_scores=None,
+                 grouped_sdpa=False):
         self.labels = labels
+        self.grouped_sdpa = grouped_sdpa
         self.window_model = window_model
         self.graph = graph
         self.prior = prior
@@ -268,9 +286,13 @@ class Decoder:
                 mask = valid.expand(b,h,-1).clone() if i < shallow else (valid & base)
                 for j in special:
                     mask[j,:,self.start:self.end].copy_(static_masks[i][j])
-                out = nnf.scaled_dot_product_attention(
-                    q, keys[i], values[i], attn_mask=mask.repeat_interleave(g,1).unsqueeze(2),
-                    enable_gqa=True, scale=float(layer.self_attn.scaling))
+                scale = float(layer.self_attn.scaling)
+                if self.grouped_sdpa:
+                    out = grouped_attention(q, keys[i], values[i], mask, scale)
+                else:
+                    out = nnf.scaled_dot_product_attention(
+                        q, keys[i], values[i], attn_mask=mask.repeat_interleave(g,1).unsqueeze(2),
+                        enable_gqa=True, scale=scale)
                 x = a.finish_decoder_layer(i, x, out.transpose(1,2).reshape(b,1,-1))
             return a.compute_logits(x)[:, -1].float().topk(20)
 

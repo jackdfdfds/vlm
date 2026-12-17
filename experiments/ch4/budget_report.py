@@ -191,7 +191,8 @@ def _load(folder, count):
         try:
             item = json.loads((folder/name).read_text(encoding="utf-8-sig"), object_pairs_hook=_unique)
             row = _record(item, i)
-            settings = (item["short_answer"], item["limit"], item.get("pack_sha256"))
+            settings = (item["short_answer"], item["limit"], item.get("pack_sha256"),
+                        item.get("grouped_sdpa", False))
             if i == 0:
                 common = settings
             if settings != common:
@@ -254,6 +255,18 @@ def _compare(rows, left, right, draws, *, swapped=False):
                 hindsight_vs_random_assignment_pp=float(50*spread.sum()/len(rows)))
 
 
+def _expected_mix(rows, target):
+    """Question-blind lottery between adjacent ratios. Only expected total K is matched."""
+    capacities = {k: sum(r["k_by_label"][k] for r in rows) for k in RATES}
+    low = max((k for k in RATES if capacities[k] <= target), key=capacities.get)
+    high = min((k for k in RATES if capacities[k] >= target), key=capacities.get)
+    p = (target - capacities[low]) / (capacities[high] - capacities[low]) if low != high else 0.
+    hits = sum((1-p)*r["results"][low]["correct"] + p*r["results"][high]["correct"]
+               for r in rows)
+    return dict(low=low, high=high, high_probability=p, expected_k_sum=target,
+                expected_correct=hits, expected_accuracy_pct=100*hits/len(rows))
+
+
 def _routing(rows, *, automatic=False):
     """Replay a predetermined rule, keeping both K values on each image."""
     paired, different = [], []
@@ -282,6 +295,7 @@ def _routing(rows, *, automatic=False):
         return dict(images=images, questions=len(selected), totals=totals, comparison=comparison)
 
     out = dict(overall=subset(paired), different_budgets=subset(different))
+    out["question_blind_mix"] = _expected_mix(rows, out["overall"]["totals"]["Rule"]["k_sum"])
     if automatic:
         out["assigned"] = dict(Counter(labels))
         out["matches_manual"] = sum(label == RULE[r["task"]] for label, r in zip(labels, rows))
@@ -358,7 +372,7 @@ def _opportunity(rows, totals):
 
 
 def report(folder, count):
-    rows, (short, limit, pack) = _load(folder, count)
+    rows, (short, limit, pack, grouped_sdpa) = _load(folder, count)
     images = count//2
     draws = _draws(images)
     totals = _totals(rows)
@@ -371,6 +385,7 @@ def report(folder, count):
             comparisons[f"{left}_minus_{right}"] = _compare(rows, left, right, draws)
     protocol = dict(
         questions=count, images=images, short_answer=short, limit=limit, labels=LABELS,
+        grouped_sdpa=grouped_sdpa,
         scoring="Local whole-answer match, case/whitespace normalized. Numeric answers use exact "
                 "decimal equivalence with matching percent units. Truncated or unparsed = wrong. "
                 "Separate VQA ten-reference leave-one-out consensus uses local text normalization.",
@@ -379,6 +394,8 @@ def report(folder, count):
                 "assigned budgets per image without exchanging questions or outcomes. "
                 "different_budgets keeps pairs with distinct assigned labels. Random assignment "
                 "is a fair coin between these two choices. Positive differences favor Rule.",
+        question_blind_mix="Randomly assign either adjacent fixed rate with the same probability "
+                           "for every question to match total K in expectation only. Peaks can differ.",
         question_routing="English regex on the question only. Developed on the pilot prompts "
                          "before scoring. In-sample offline selection among completed runs.",
         macro="Unweighted mean of strict accuracies over the observed datasets or tasks.",
@@ -399,15 +416,67 @@ def report(folder, count):
     return output
 
 
+def replica_summary(main_folder, replica_folder):
+    """Same seeds and histories on an independently run hardware/software stack."""
+    from experiments.ch4.budget_pilot import check, PUBLIC_KEYS
+
+    indices = [base+i for base in (0, 16, 32, 48) for i in range(4)]
+    if {p.name for p in replica_folder.glob("*.json")} != {f"{i:03d}.json" for i in indices}:
+        raise ValueError("Expected the preselected eight image pairs")
+    primary, repeat = [], []
+    identical = Counter()
+    for i in indices:
+        def read(folder):
+            return json.loads((folder/f"{i:03d}.json").read_text(encoding="utf8"),
+                              object_pairs_hook=_unique)
+
+        a, b = read(main_folder), read(replica_folder)
+        check(b, {k: a[k] for k in PUBLIC_KEYS}, PILOT_PACK, False, 8192, True)
+        common = ("index", "seed", "limit", "short_answer", "grouped_sdpa", "model",
+                  "transformers", "layout", "history", "visual", "anchors", "k_by_label", "pack_sha256")
+        env = [(s["gpu"], s["pytorch"]) for s in (a, b)]
+        if i == 0:
+            expected = env
+        if expected != env or any(a[k] != b[k] for k in common):
+            raise ValueError(f"Replica mismatch at {i}")
+        primary.append(_record(a, i))
+        repeat.append(_record({**a, **b}, i))
+        for k in LABELS:
+            identical[k] += a["results"][k]["tokens"] == b["results"][k]["tokens"]
+
+    lanes = {}
+    for k in LABELS:
+        x, y = ([r["results"][k] for r in batch] for batch in (primary, repeat))
+        lanes[k] = dict(primary_correct=sum(r["correct"] for r in x),
+                        replica_correct=sum(r["correct"] for r in y),
+                        primary_truncated=sum(r["truncated"] for r in x),
+                        replica_truncated=sum(r["truncated"] for r in y),
+                        correctness_disagreements=sum(l["correct"] != r["correct"] for l, r in zip(x, y)),
+                        identical_token_sequences=identical[k])
+    def rule_hits(batch):
+        stats = _routing(batch)["overall"]["totals"]
+        return {k: stats[k]["correct"] for k in stats}
+    return dict(indices=indices, questions=len(indices), images=len(indices)//2,
+                primary_gpu_torch=expected[0], replica_gpu_torch=expected[1], lanes=lanes,
+                primary_manual=rule_hits(primary), replica_manual=rule_hits(repeat),
+                protocol="Same seed per question, different hardware and PyTorch. No pooling.")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--raw", type=Path, required=True)
     p.add_argument("--count", type=int, default=64)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--replica", type=Path, help="Optional unjoined independent 16-question rerun")
     args = p.parse_args(argv)
     if args.out.resolve().parent == args.raw.resolve():
         p.error("Write the report outside the raw question directory")
-    payload = json.dumps(report(args.raw, args.count), indent=2, allow_nan=False)
+    results = report(args.raw, args.count)
+    if args.replica:
+        if args.count != 64 or args.out.resolve().parent == args.replica.resolve():
+            p.error("Replica requires the full pilot and a separate output directory")
+        results["replica"] = replica_summary(args.raw, args.replica)
+    payload = json.dumps(results, indent=2, allow_nan=False)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(payload + "\n", encoding="utf-8")
 
