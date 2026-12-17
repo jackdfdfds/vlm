@@ -122,8 +122,11 @@ def phase_table(labels, device):
 
 class Decoder:
     def __init__(self, labels, graph=True, prior=None, window_model=None, prefill_scores=None,
-                 grouped_sdpa=False):
+                 grouped_sdpa=False, prefix_steps=None):
         self.labels = labels
+        if prefix_steps is not None and (prefix_steps < 1 or prior is not None):
+            raise ValueError("Prefix checks require a fresh run and a positive length")
+        self.prefix_steps = prefix_steps
         self.grouped_sdpa = grouped_sdpa
         self.window_model = window_model
         self.graph = graph
@@ -343,7 +346,8 @@ class Decoder:
                     if t > 1:
                         change_counts[j] += count
                     done[j] = token in a.meta.eos_token_ids
-            if all(done) or t==limit:
+            # Prefix audits retain the full cache shape and only shorten the loop.
+            if all(done) or t==limit or t == self.prefix_steps:
                 break
             text_step.fill_(t)
             if t == old_limit:

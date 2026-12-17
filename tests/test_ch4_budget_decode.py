@@ -81,7 +81,7 @@ class BudgetDecoderTest(unittest.TestCase):
                              prefix + "Reply with only the short answer, without explanation."
                              + suffix + closed)
 
-    def decode(self, limit, prior=None, early_eos=False):
+    def decode(self, limit, prior=None, early_eos=False, prefix_steps=None):
         masks = []
         adapter = Mock(device="cpu", dtype=torch.float32)
         adapter.meta.eos_token_ids = [0]
@@ -124,13 +124,27 @@ class BudgetDecoderTest(unittest.TestCase):
                                 entry_to_group_idx={1 + 2*g: g for g in range(4)},
                                 directories=[Mock() for _ in range(4)], config=Mock())
         keys = [torch.zeros((1, 2, 44, 1)) for _ in range(9)]
-        decoder = self.module.Decoder(self.labels, graph=False, prior=prior, prefill_scores=self.start)
+        decoder = self.module.Decoder(self.labels, graph=False, prior=prior, prefill_scores=self.start,
+                                      prefix_steps=prefix_steps)
         decoder.start, decoder.end = 2, 42
         with patch.object(self.module, "score_pages_with_bounds", score), patch.object(
                 self.module.nnf, "scaled_dot_product_attention", attention):
             result = decoder.generate(runner, shelf, keys, keys.copy(), 44, self.indices, {},
                                       logits, 42, limit, {"k": 1, "visual": 40, "limit": limit})
         return masks, result
+
+    def test_prefix_replays_same_shape_and_first_refresh(self):
+        masks, full = self.decode(45)
+        short, audit = self.decode(45, prefix_steps=12)
+        self.assertEqual(len(short), 11 * 9)
+        for a, b in zip(short, masks):
+            self.assertTrue(torch.equal(a, b))
+        for name in self.labels:
+            self.assertEqual(full["results"][name]["tokens"][:12], audit["results"][name]["tokens"])
+        with self.assertRaises(ValueError):
+            self.module.Decoder(self.labels, prefix_steps=0)
+        with self.assertRaises(ValueError):
+            self.module.Decoder(self.labels, prior=full, prefix_steps=12)
 
     def test_page_membership_and_changes(self):
         masks, result = self.decode(81)
