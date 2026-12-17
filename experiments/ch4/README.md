@@ -2,6 +2,23 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 第三章 7B 模型的短答复核
+
+Thinking 扩样在 000–014 完成后暂停，300 份特征保留。7B 另取下文新题包的前 30 题，15 张图、三个来源各 5 张。两条路径的主干、生成、特征和标签不同，不合并准确率。只读复用第三章提交 `721b651` 的会话引擎、空间分页与标准档配置。本次 NVIDIA L4 用 PyTorch 2.14.1+cu130、Transformers 5.27.1、Qwen/Qwen2.5-VL-7B-Instruct 版本 `cc594898137f460bfe9f0759e9844b3ce807cfb5`。
+
+```bash
+# GPU 端，inputs.zip 是 expansion/inputs.zip。每题的两步结果分别原子写入 json 和 npz。
+export PYTHONPATH=src PYTORCH_ALLOC_CONF=expandable_segments:True
+python -u -m experiments.ch4.instruct_probe --pack inputs.zip --model ./Qwen2.5-VL-7B-Instruct --out instruct7b
+python -u -m experiments.ch4.instruct_features --pack inputs.zip --model ./Qwen2.5-VL-7B-Instruct --out instruct7b
+# 把整个 instruct7b 目录取回本机 outputs/raw/budget/expansion/ 下。
+python -m experiments.ch4.instruct_report
+```
+
+- 每题六次独立会话，按种子 42 加题号打乱次序。首轮带图、只生成一个词元，所有货架方法都用标准档。第二轮开始再切换容量，真实卸载和回填，贪心短答上限 64 词元。图像处理范围为 128–1024 个 28 × 28 像素单位。每头 K 按第三章原生四舍五入与锚点校正规则，从实际路由状态读取并复核。F 全量常驻，all_pages 用同一货架路径回填全页。两者均不进入学习标签。
+- 四个预算的首词由第二轮路由后的预填充产生。另做首词回放，取完整浅层之后第 3 层输入归一化的问题位置均值，以及首组 4 个 KV 头完整评分的 11 个分布统计。要求 8.3% 和 50% 的输入逐元素相同，并各自复现对应首词。后续层组已受选页影响，排除在预测输入外。纯文本仍需额外前向。三种预测器的超参同下文。按图五折，每个留出折仅 6 题、每个来源各一张图，五次重复。
+- TTFT 取第二轮 prefill_ms，TPOT 取解码耗时之和除以总生成词元数减题数，含 EOS。端到端从第二轮开始至关轮完成。视觉 KV 占用按有效张量含目录计算，回填量依据实际拼装的 KV 张量字节。两项分别不同于整卡峰值和硬件总线计数。固定档是单次运行，学习分配只离线复用这些观测，未包含在线预测和调度开销。
+
 ## 监督预算预测的第一阶段
 
 先固定以下协议，再查看学习器结果。复用下节 64 题的五档判分，四个独立二元目标依次是 R083、R20、R30、R50，允许高档变错。F 仅作参考。所有拆分和分配均按预先核验的图片对操作。禁用题号、数据来源、人工题型、生成结果和答案作为特征。
