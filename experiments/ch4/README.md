@@ -28,6 +28,17 @@ python -m experiments.ch4.instruct_lock score
 
 2026-12-17 在提交 `b3554f2` 上完成全部双档回放，在调用 `score` 前封存 030–299 的预测与决策。内容摘要为 `25d8d59d0804b26a251ffb6f9eadbced8d7a9039f162d0054512b275bc4a854b`，含九批、等额及来源内对照与七点曲线的决策。各批 20% 总额依次为 468、502、562、562、536、564、520、488、546 页，30% 总额依次为 700、752、840、834、802、844、776、734、808 页。
 
+**判分后的补充测速**　按单题独立地最大化 p − λK。价格和峰值只用前 30 题校准。线上主路径在深层首次路由前从问题位置状态预测，控制路径直接预置同一档。每批前六题，共 54 对，随机平衡先后。两条路径都实测，原六路同档记录用于校验。另用 270 题的冻结数据离线回放这一单请求策略，实际页数另列。单请求不保证整批等额。
+
+```bash
+# 本地，核验原始封存并合并线性参数，导出 online7b.npz
+python -m experiments.ch4.instruct_online_fit
+# GPU 使用同一份盲包和 7B 环境，参数包不含题目或参考答案
+python -u -m experiments.ch4.instruct_online --pack inputs.zip --model ./Qwen2.5-VL-7B-Instruct --out online7b --head online7b.npz
+# 将 online7b/ 取回本机 expansion/ 下，追加到原有 270 题报告
+python -m experiments.ch4.instruct_online_report
+```
+
 ## 第三章 7B 模型的短答复核
 
 Thinking 扩样在 000–014 完成后暂停，300 份特征保留。7B 另取下文新题包的前 30 题，15 张图、三个来源各 5 张。两条路径的主干、生成、特征和标签不同，不合并准确率。只读复用第三章提交 `721b651` 的会话引擎、空间分页与标准档配置。本次 NVIDIA L4 用 PyTorch 2.14.1+cu130、Transformers 5.27.1、Qwen/Qwen2.5-VL-7B-Instruct 版本 `cc594898137f460bfe9f0759e9844b3ce807cfb5`。
