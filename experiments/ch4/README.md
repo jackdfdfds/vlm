@@ -2,6 +2,33 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 同图等成本分配和高预算回退
+
+2026-12-17 的跟进实验使用 7B 的同一环境和问题后缀，保留原有 30 题和 270 题结果。事先设定以下检验。
+
+- 原 135 图只作探索性诊断。在每张图上恰好分配一个低档和一个高档，预算与峰值完全相等，交换两题选档时图长固定。题干长度取字符数。多项抄写规则仅使用数量、复数、顺序与分隔符等英文提示，具体正则见 `pair_audit.py`。不使用人工题型、来源或答案。
+- 重新用旧 300 题拟合各档逻辑回归头，C=0.2，每块语义和目录特征各取训练集 PCA 6 维，保持原 11 个目录描述量的定义。主实验 20%、50%、全页回填的参数内容摘要为 `41a9343cf553d922c967ee67cae7b5e321af9fbd47249aead2462c02c07d3e43`。用两档预测正确概率之差选出更值得升档的题，差值打平时各计一半。高档不保证比低档好。
+- 新 40 图均为另取的 TabMWP 训练表。5 种格式各 8 张，每种格式将单字段题是否排第一、字符和词数是否比多字段题多两项交叉，每格 2 张。合计 80 题。20% 和 50% 一图各用一次是主资源点。浅层逻辑回归和随机、明确多项抄写规则分别比较，以图为单位双侧符号翻转检验，两个 p 做 Holm 校正。仅当相对双方都为正且校正后都小于 0.05，才认为有额外收益。按格式分层，图像配对 bootstrap 5,000 次。单项和多项为派生模板问题，结论不推广到自然语言全场景。
+- 同时比较 50% 与全页回填、20% 与全页回填。75% 无旧训练标签，仅按固定档报告。Full 常驻不参与回填分配。在旧数据分析后、新题判分前另增 8.3% 和 30% 补充对照，用于检验低预算下优先单字段的方向是否成立。此项为次要验证，不替换主检验。明确抄写提示词对应高档的方向和反方向同时保留。
+
+**复算顺序**　复用下节的 Python 环境及原始 300 份 JSON、NPZ 和 7B 汇总。数据在本机 `outputs/raw/budget/pairs/` 下。封存时只读预测输入、实测几何和完整性字段。GPU 无需参考答案或模型训练标签。预先固定的补充两档参数摘要为 `b7fbf3a7b3360d0c5e81e13b1a6f1abed9927a0d9da7d4ccab3556982cefa8c0`。备份原始 JSON 和 NPZ 字节，脚本与上游输入签名变化会触发校验错误。
+
+```bash
+# 本地，准备输入并锁定原300题上拟合的权重
+python -m experiments.ch4.pair_tables
+python -m experiments.ch4.pair_fit train
+
+# GPU 复用 7B 环境，仅传新盲包及采集脚本。文件夹与旧批次分离。
+export PYTHONPATH=src PYTORCH_ALLOC_CONF=expandable_segments:True
+SHA=fc71989bc39b784927499feb898b7f9cdce192ad702453d665be0bb76941b6fd
+python -u -m experiments.ch4.pair_probe --pack pairs/inputs.zip --model ./Qwen2.5-VL-7B-Instruct --out pairs/run --sha "$SHA"
+python -u -m experiments.ch4.pair_low --pack pairs/inputs.zip --model ./Qwen2.5-VL-7B-Instruct --base pairs/run --out pairs/low --sha "$SHA"
+
+# 本地，取回 pairs/run 和 pairs/low。先封存选档，最后加入参考答案并制图。
+python -m experiments.ch4.pair_fit lock
+python -m experiments.ch4.pair_fit score
+```
+
 ## 7B 独立留图验证
 
 2026-12-17 在后 270 题判分前固定以下协议。主问题是相同的深层非锚点总页数与单题页数上限下，浅层图文语义能否比固定档和等额调整后的题干规则多答对题。用下节前 30 题的四列得分训练，000–029 只作开发，030–299 只评估。按原盲包连续分 9 批，每批 15 图 30 题，ChartQA、VQA v2、TabMWP 派生题各 5 图。使用公开训练集的留出图片，题型模板可复用，不占用 CharXiv Test 800。
