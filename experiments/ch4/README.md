@@ -30,6 +30,39 @@ python -m unittest experiments.ch4.test_natural_dataset
 python experiments/ch4/natural_pack.py outputs/raw/budget/natural_v1/upload/train/train-01.zip --sha ed6c42e05ed43dc983530c934537144c805bc2cb14efe24308e50d6bdd35aab1
 ```
 
+### 共享目录特征与预算预测目标
+
+沿用下节的自然问答 600 题训练和 300 题开发断点、盲包、本机参考及 `local/ablation_formatted.npz`。全部训练和分配在本地 CPU 运行，Python 3.10、NumPy 1.26.4、scikit-learn 1.7.2。开发集已经用于选型。独立 300 题与 CharXiv Test 800 均不使用。
+
+```bash
+python -m experiments.ch4.directory_experiment 1
+python -m experiments.ch4.directory_experiment 2
+python -m experiments.ch4.directory_plot
+python -m unittest discover -s experiments/ch4 -p "test_directory*.py"
+```
+
+**第一阶段**　验证旧标签、900 对原始记录与特征、图像和文档划分。仅从首次决策前的首组四个 KV 头构造特征。D1 和 D2 分别保留头均值的 6 和 11 个主成分，D3 加入头间标准差，D4 逐头拼接，D5 在 D4 上加六对头的选页 Jaccard。参考 K 按图像几何取候选 20%，同分按页号升序。标准化与主成分变换仅拟合训练集，D2 至 D5 保留完整维度。先跑含先验在内的 18 个正确率配置，主要比较 20% 下 D5 与 D2、固定档、D4，以及浅层加 D5 与 D5。检查旧预测、规则与分配一致性。
+
+**第二阶段**　只在 D2、D5 上各加错转对、净收益、单位新增回填 MiB 的净收益。主比较是 D5 净收益对 D5 正确率。针对 8.3%→20%、20%→30%、20%→50% 直接拟合，以 20% 为零点。二元与三类逻辑回归 C=0.2，单位成本岭回归 α=5，乘回已知增量 MiB 再优化。各题四档结果均保留，含由对变错。错转对目标只拟合正向事件。第二阶段重新核对第一阶段选档，在 `rescue_controls` 中另做同一错转对目标的五个输入对照，事后诊断单列。
+
+每批精确等总 K，固定档决定单题峰值 K 和含目录视觉驻留上限。`mixed` 允许跨来源分配，`within_source` 还固定各来源在原批内的总 K，`regrouped` 按来源重组并另算每批上限。`allocation_space` 用所有可行分配的边际概率检查可换档题数。同图双问单独按每对一次 20% 和一次 50% 分配。报告五种子均值及按来源分层整图、整批配对重采样各 5,000 次的区间。缓存保存在本机 `local/head_*.npz`，重复执行校验输入与预测摘要。第二阶段合并发布[汇总](../../outputs/ch4_probe/directory_heads.json)、[对照图](../../outputs/ch4_probe/directory_heads.png)和[成本曲线](../../outputs/ch4_probe/directory_heads_pareto.png)。
+
+**表格协议复核**　先在本机准备任务文件。所有旧截断都在 TabMWP，覆盖训练 120 表与开发 60 表。GPU 使用原 L4 环境、原模型和第三章代码版本，依赖与下节相同。仅需九个训练与开发盲包、第四章脚本及任务索引，无需答案。每档原子写入，重启同一命令可续算。用 `--keys train-01` 等限定分片，用 `--start`、`--stop` 指定分片内表格序号的左闭右开区间。
+
+```bash
+# 本机。生成 outputs/raw/budget/natural_v1/limits/jobs.json 并打印 SHA-256
+python -m experiments.ch4.directory_limits prepare
+# L4。jobs.json 和九个 zip 放在工作目录，模型目录名与原版一致
+PYTHONPATH=src python -m experiments.ch4.directory_limits run --jobs jobs.json --sha cbddabe7f224ad8dff82d57a14945abddf678d2a1e2cf306b6641b31012f82f7 --packs . --model Qwen2.5-VL-7B-Instruct --out limits/run
+# 各包单独导出 ZIP，根目录仅含 20 个原名 JSON。以首包为例，传回后用实际导出 SHA-256 校验
+python -m experiments.ch4.directory_limits collect train-01 limits-train-01.zip --sha <ZIP_SHA256>
+# 本机收齐 train-01 至 train-06、dev-01 至 dev-03 后运行
+python -m experiments.ch4.directory_limits_report
+python -m experiments.ch4.directory_plot --limits
+```
+
+原短答提示复用已结束轨迹，重算 162 条截断并比对前 64 个词元。数字提示单独重跑 180×7 档。读取真实贪心前缀核算 64、128、256，按相同提示及上限做预算对照。原提示下仅用同一上限的 600 / 300 题标签重训和评价 D2。另在 `endpoint_128` 事后检查自动识别的首尾一致补分对两个目标的影响，不验证中间推理，不替换主评分。新提示的结果只比较表格固定档。详见[评分汇总](../../outputs/ch4_probe/directory_limits.json)和[诊断图](../../outputs/ch4_probe/directory_limits.png)。
+
 ### 自然问答标签与预算消融
 
 2026-12-18，沿用下节的七档 GPU 协议和首批断点。仅上传没有答案的训练、验证分片。训练 6 包共 600 题，开发验证 3 包共 300 题。每包单独传入 `natural_probe`，使用 [清单](../../outputs/ch4_probe/natural_v1.json) 中该包的 SHA-256，输出目录为 `run/<分片名>`。第三章代码取自提交 `721b651`，生成端第四章文件取自 `00f488b`。整包取回可直接放入本地数据目录。分段取回时，ZIP 根目录仅含区间内的 JSON 和 NPZ，文件名使用左闭右开区间，例如 `train-02_0_25.zip`。运行 `python -m experiments.ch4.natural_collect <导出文件> --sha <导出文件摘要>` 可防止覆盖不同结果，支持同名加 `.b64` 后缀。
