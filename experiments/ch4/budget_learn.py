@@ -82,8 +82,10 @@ def partitions(source, seed):
         yield train, test
 
 
-def project_fit(name, train):
+def project_fit(name, train, dims=DIMS):
     """Learn an affine PCA transform using training features alone."""
+    if type(dims) is not int or dims < 1:
+        raise ValueError("Expected a positive number of principal components")
     unit = name in ("text", "prefill")
     x = normalized(train, unit)
     center = x.mean(axis=0)
@@ -93,7 +95,7 @@ def project_fit(name, train):
     if name == "length":
         axes = np.eye(1)
     else:
-        axes = np.linalg.svd(centered, full_matrices=False)[2][:DIMS].T
+        axes = np.linalg.svd(centered, full_matrices=False)[2][:dims].T
     sd = (centered @ axes).std(axis=0)
     weights = (axes / scale[:, None]) / np.where(sd > 1e-10, sd, 1.)
     return unit, weights, -center @ weights

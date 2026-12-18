@@ -1,4 +1,4 @@
-"""Score complete natural_v1 TRAIN shards locally. The report contains no free text from the run."""
+"""Score verified natural_v1 shards locally. The CLI reports train only."""
 import argparse
 from collections import Counter, defaultdict
 from decimal import Decimal
@@ -107,25 +107,37 @@ def verify_cost(raw):
             raise ValueError("Inconsistent visual KV, directory or PCIe accounting")
 
 
-def load(shards, base=BASE):
-    from experiments.ch4 import natural_probe as probe
-    from experiments.ch4.pair_probe import read_features
-    if tuple(probe.LABELS) != LABELS or not shards or list(shards) != sorted(set(shards)) or any(
-            not _integer(s, 1) or s > 6 for s in shards):
-        raise ValueError("Expected increasing unique training shard numbers from 1 through 6")
+def manifest():
     summary = (OUT/"natural_v1.json").read_bytes().replace(b"\r\n", b"\n")
     if digest(summary) != MANIFEST_SHA:
         raise ValueError("Unrecognized natural_v1 manifest")
-    bundle = json.loads(summary, object_pairs_hook=_unique)
-    refs_blob = (base/"local/train.jsonl").read_bytes()
-    if digest(refs_blob) != bundle["splits"]["train"]["references_sha256"]:
-        raise ValueError("Changed training answers")
-    refs = [json.loads(line, object_pairs_hook=_unique) for line in refs_blob.splitlines()]
+    return json.loads(summary, object_pairs_hook=_unique)
+
+
+def references(split, base=BASE):
+    if split not in ("train", "dev"):
+        raise ValueError("Only train and dev are in scope")
+    refs_blob = (base/f"local/{split}.jsonl").read_bytes()
+    if digest(refs_blob) != manifest()["splits"][split]["references_sha256"]:
+        raise ValueError(f"Changed {split} answers")
+    return [json.loads(line, object_pairs_hook=_unique) for line in refs_blob.splitlines()]
+
+
+def load(shards, base=BASE, *, split="train", annotate=None):
+    """The optional annotator sees only the verified local response/reference pair."""
+    from experiments.ch4 import natural_probe as probe
+    from experiments.ch4.pair_probe import read_features
+    limit = {"train": 6, "dev": 3}.get(split, 0)
+    if tuple(probe.LABELS) != LABELS or not shards or list(shards) != sorted(set(shards)) or any(
+            not _integer(s, 1) or s > limit for s in shards):
+        raise ValueError("Expected increasing unique train or dev shard numbers in range")
+    bundle = manifest()
+    refs = references(split, base)
     records, evidence, images = [], {}, {}
     runtime = None
     for s in shards:
-        key = f"train-{s:02d}"
-        path = f"upload/train/{key}.zip"
+        key = f"{split}-{s:02d}"
+        path = f"upload/{split}/{key}.zip"
         sha, = [item["sha256"] for item in bundle["shards"] if item["path"] == path]
         questions = read_shard(base/path, sha)
         folder = base/"run"/key
@@ -134,13 +146,13 @@ def load(shards, base=BASE):
                 raise ValueError(f"Missing or extra {ext} checkpoints for {key}")
         selected = [r for r in refs if r["shard"] == s]
         if Counter(r["dataset"] for r in selected) != {src: 20 for src in SOURCES}:
-            raise ValueError("Unbalanced training shard")
+            raise ValueError(f"Unbalanced {split} shard")
         hashes = []
         for q, ref in zip(questions, selected, strict=True):
             i = q["index"]
-            if (ref["split"] != "train" or ref["official_split"] != "train"
+            if (ref["split"] != split or ref["official_split"] != "train"
                     or ref["uid"] != f"{key}-{i:03d}" or any(ref[k] != v for k, v in q.items())):
-                raise ValueError("Selected training answer belongs to another question")
+                raise ValueError("Selected answer belongs to another question")
             source = folder/f"{i:03d}.json"
             blob = source.read_bytes()
             raw = json.loads(blob, object_pairs_hook=_unique)
@@ -157,6 +169,8 @@ def load(shards, base=BASE):
             records.append(dict(image=image, dataset=ref["dataset"], task=ref["type"],
                                 first_no=clean(lanes["F"]["first_reply"]) == "no",
                                 visual=raw["visual"], results=outcomes))
+            if annotate is not None:
+                annotate(records[-1], raw, ref)
         evidence[key] = dict(pack_sha256=sha, runs_sha256=digest(json.dumps(hashes).encode()))
     if len(images) != 60*len(shards):
         raise ValueError("Duplicate images across shards")

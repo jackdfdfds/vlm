@@ -50,13 +50,16 @@ def batches(images):
     return np.split(np.arange(len(images)), ends)
 
 
-def inputs(base):
-    items = read_shard(base/"upload/train/train-01.zip", PACK)
+def inputs(base, *, split="train", shard=1, sha=PACK):
+    if split not in ("train", "dev") or not 1 <= shard <= (6 if split == "train" else 3):
+        raise ValueError("Out of scope")
+    key = f"{split}-{shard:02d}"
+    items = read_shard(base/f"upload/{split}/{key}.zip", sha)
     hashes, geom, images = [], [], {}
     x = dict(length=[], text=[], early=[], directory=[])
-    static = probe.static_meta(PACK)
+    static = probe.static_meta(sha)
     for item in items:
-        path = base/"run/train-01"/f"{item['index']:03d}.json"
+        path = base/"run"/key/f"{item['index']:03d}.json"
         blob = path.read_bytes()
         # Discard every generated field. Only identity and pre-selection geometry enter.
         row = {k: v for k, v in json.loads(blob, object_pairs_hook=_unique).items()
@@ -93,7 +96,10 @@ def problem(k, kv, j):
 
 
 def decide(k, kv, groups, values, j):
+    """Accept either one common score matrix or a separate matrix for each seed."""
     n = len(k)
+    if any(a.shape not in ((n, 4), (len(SEEDS), n, 4)) for a in values.values()):
+        raise ValueError("Expected four scores per request, optionally per seed")
     choices = {name: np.full((len(SEEDS), n), -1, dtype=np.int8) for name in values}
     random = np.zeros((n, 4))
     for idx in groups:
@@ -102,7 +108,8 @@ def decide(k, kv, groups, values, j):
         for s, seed in enumerate(SEEDS):
             perm = np.random.default_rng(seed + int(idx[0])).permutation(len(idx))
             for name, scores in values.items():
-                selected = dp.optimize(cost[perm], scores[idx[perm]], cap, peak)
+                matrix = scores[s] if scores.ndim == 3 else scores
+                selected = dp.optimize(cost[perm], matrix[idx[perm]], cap, peak)
                 spent = cost[perm, selected]
                 if spent.sum() != cap or spent.max() > peak:
                     raise ValueError("Mismatched allocation")

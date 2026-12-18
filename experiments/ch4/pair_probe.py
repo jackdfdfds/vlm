@@ -72,6 +72,8 @@ def check(raw, q, env):
 
 def read_features(path, blob, raw):
     h, s = read(path, blob, raw["pages"])
+    if isinstance(path, io.BytesIO):
+        path.seek(0)
     with np.load(path, allow_pickle=False) as data:
         x = data["text"]
         if x.shape != h.shape or not np.isfinite(x).all() or not x.any():
