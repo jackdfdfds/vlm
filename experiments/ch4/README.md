@@ -2,6 +2,33 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 独立自然问答正式验证
+
+使用 [natural_v1](../../outputs/ch4_probe/natural_v1.json) 原始划分。训练 600 题，开发 300 题，独立测试 180 图、300 题。沿用本地 Python 3.10、NumPy 1.26.4、scikit-learn 1.7.2 环境，单线程复算。[冻结协议](../../outputs/ch4_probe/final_protocol.json) 和 [脱敏结果](../../outputs/ch4_probe/final_budget.json) 可公开，原图、参考与逐题记录仅保存在本地。复画八图只需两个公开汇总 `final_budget.json`、`core_budget.json`、Matplotlib 和中文字体。
+
+```bash
+python -m experiments.ch4.final_plot
+python -m unittest discover -s experiments/ch4 -p "test_final*.py"
+```
+
+**私有数据复核**　`final_lock` 从原训练证据恢复权重并对照已发布的开发预测。它拒绝覆盖不同的权重或注册记录。冻结后用 `final_audit.run()` 检查全部 12 个输入包与本地参考，按文件、解码像素、灰度缩略图、来源图、文档、表格和题目检查重复。所有留出请求进入评测。CharXiv 未参与。
+
+**生成**　运行时只提供三份无答案输入包、固定代码和 Qwen2.5-VL-7B-Instruct。第三章取自 `721b651`，第四章原有依赖取自 `79073bf`。模型 revision 及五个分片的 SHA-256 见结果文件的 `evidence.model`。在隔离的 GPU 目录使用 `python -m experiments.ch4.final_probe --model Qwen2.5-VL-7B-Instruct --out run`，为每个包追加一对 `--pack holdout-0N.zip --sha SHA256`，按 1 至 3 的顺序传入清单摘要。每档保存进度，逐题原子发布，每十题及每百题导出。六个路由档首组选页前的四头完整评分必须逐元素相同。Full 常驻和全页回填分别生成。
+
+**复算**　原机私有目录为 `outputs/raw/budget/natural_v1/local/formal/`。需要原始 `audit.json`、`weights.json`、`weights.npz`、三份百题导出和含全部导出摘要的 `generation-3.log`。导入器校验原始文件、七档记录、预选特征和成本。以下命令复核正式记录，不会在更换语料或环境后覆盖旧结果。
+
+```bash
+python -m experiments.ch4.final_collect holdout-01.zip --log generation-3.log
+python -m experiments.ch4.final_collect holdout-02.zip --log generation-3.log
+python -m experiments.ch4.final_collect holdout-03.zip --log generation-3.log
+python -m experiments.ch4.final_report seal
+python -m experiments.ch4.final_report score
+```
+
+`seal` 从本地元数据提取来源和任务，模型不使用参考答案、生成文本或实际得分。M1 只用 11 维首组目录，F3 的来源标签仅作诊断。每批按实际页数和两项峰值限制重放，封存全部非 Oracle 预测、批次、分配及均匀随机边际。允许余量的随机组为每种剩余量附加唯一四进制表示，使每个可行分配等权。`score` 复核盲锁后计算七档完整得分向量和 Oracle，再以整图和整批分别做配对统计。评分和图表均不参与路由。
+
+`panels.S1` 为全体混合，`S6` 为去表格重新组批。`exact` 要求总 K 相等，`slack` 只要求不超总 K。两者均执行固定档单请求页数与视觉驻留峰值上限。主判据只读 `panels.S1.20.exact.decision`。统计以固定分配为条件，十次布局复用同一批题。每种子准确率、任务拆分、错误降档和可换档空间详见面板。求解时间的单位为毫秒每批，不含模型执行、组批和文件读写。
+
 ## 核心机制与基线验证
 
 从 `82433ff` 的[混合请求回放](#混合请求鲁棒性验证)继续。只在原训练 600 题与开发 300 题上运行。复算需上轮本地训练输入、标签、预测和 `robust_replay` 断点，以及随仓库发布的两个上轮汇总。沿用原 Python 环境，不需要 GPU。只复画六张图可直接运行第四条命令，使用公开的 `core_budget.json`、`robust_budget.json` 和中文字体。
