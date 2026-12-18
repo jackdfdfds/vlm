@@ -2,6 +2,23 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 核心机制与基线验证
+
+从 `82433ff` 的[混合请求回放](#混合请求鲁棒性验证)继续。只在原训练 600 题与开发 300 题上运行。复算需上轮本地训练输入、标签、预测和 `robust_replay` 断点，以及随仓库发布的两个上轮汇总。沿用原 Python 环境，不需要 GPU。只复画六张图可直接运行第四条命令，使用公开的 `core_budget.json`、`robust_budget.json` 和中文字体。
+
+```bash
+python -m experiments.ch4.core_replay
+python -m experiments.ch4.core_bench
+python -m experiments.ch4.core_report
+python -m experiments.ch4.core_plot
+python -m unittest experiments.ch4.test_core_models experiments.ch4.test_core_alloc
+```
+
+1. `core_models` 核对统一纯数字提示、训练与开发的图像、像素及文档隔离，复现 F0、F1、F4 的全部预测。来源只作诊断。C4 用训练熵四分位，C5 用训练四档累计质量的合并中位数，两者都是本地规则。C6 多分类保留四档全错类，累加前四类的后验概率。F8 在开发面板内移动完整目录行，逐行模型等价于移动该行的四档输出。全局和同来源按图长排序每十题一组的条件置换均不改变答题记录或预算。S6 只在评估时去掉表格。
+2. `core_replay` 读取同一布局和原始求解顺序，按配置摘要保存预测、计划及 120 个布局断点。A3/A4 支持非相邻升级，A5 搜索页价，严格等额时按优先级和后缀可达性修复。附加的不等式组允许留余量，`core_slack` 对 A6/A7 使用同一上限重新优化。计时和内存抽测分开运行。汇总时会自动补齐缺少的基准测量。重复命令复用通过校验的断点。计时与内存因机器和负载而异。
+3. [脱敏指标](../../outputs/ch4_probe/core_budget.json)的 `panels` 对应 F、C 系列，`sizes` 为 A 系列，`benchmark.ms` 按批大小、预算、方法索引。每个方法的 `predicted` 均按同一 M1 计算，`correct` 为实际得分。误降、按来源和任务的准确率、每档分布、单调性和同图交换见 `methods`。四档全错属于单调组。准确率和利用率为比例，比较为百分点。主要条件为 S1、约 20 题、20% 严格等额，五项比较各报按图和按批配对 95% 及 Bonferroni 99% 区间。
+4. C4 仅借鉴 [ET-Prune 的熵信号](https://arxiv.org/html/2608.01979)，C5 为累计质量启发式，C6 与 [QPriv-VL](https://arxiv.org/html/2609.15671) 的删除率扫描方向不同。[VIP-Router](https://arxiv.org/html/2609.10346)、[QTSplus](https://arxiv.org/html/2511.11910) 与 [ATP-LLaVA](https://arxiv.org/html/2412.00447) 分别研究剪枝策略选择、长视频保留率与分层阈值。本地实验没有复现这些方法的完整剪枝路径。
+
 ## 混合请求鲁棒性验证
 
 基于 `fc13223` 的[统一输出协议](#统一输出协议下的11维目录预算验证)做本地 CPU 回放。需要原机训练与开发标签、盲包引用、特征、`unified_routes.npz` 和原始版本的 [unified_budget.json](../../outputs/ch4_probe/unified_budget.json)。独立分区和 CharXiv Test 不参与。仅复现图形需脱敏汇总、绘图库及中文字体。验证环境为 Python 3.10、NumPy 1.26.4、scikit-learn 1.7.2、SciPy、threadpoolctl 和 Matplotlib。
