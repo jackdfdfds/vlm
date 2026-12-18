@@ -4,7 +4,7 @@
 
 ## 五来源自然问答集
 
-2026-12-18 建成 `natural_v1`，720 图、1,200 题，全部来自五个公开数据源的训练部分。每个来源贡献训练 120 题、验证 60 题和独立留出 60 题。此次仅构建原始图文问答集，尚无新模型输出或各预算得分。[分片大小、校验值和分层计数](../../outputs/ch4_probe/natural_v1.json)可用于复核本机产物。图片、题干及答案均保留在 Git 忽略的 `outputs/raw/budget/natural_v1/`。
+2026-12-18 建成 `natural_v1`，720 图、1,200 题，全部来自五个公开数据源的训练部分。每个来源贡献训练 120 题、验证 60 题和独立留出 60 题。训练和开发分区已完成七档问答，独立留出分区尚未评估。[分片大小、校验值和分层计数](../../outputs/ch4_probe/natural_v1.json)可用于复核本机产物。图片、题干及答案均保留在 Git 忽略的 `outputs/raw/budget/natural_v1/`。
 
 - VQA v2 取同图场景题与计数或读字题，TextVQA 取同图两个文字问题。两者均要求 10 个原标注中至少 8 个完全一致。保留全部人类答案。只按所需 ZIP 成员下载 TextVQA 图片。
 - ChartQA 取人工训练原题。题型来自题干关键词，只用来描述构成。DocVQA 固定取公开训练集第 0 和 18 两个分片，每个 UCSF 文档选择一页两题，保留多个可接受答案。TabMWP 取一表一题的自由回答子集，查表和计算各半，用单元格数值核验官方答案。
@@ -29,6 +29,29 @@ python -m unittest experiments.ch4.test_natural_dataset
 # 在上传端或 Colab 接收端使用同一条校验命令，只需 Python 标准库
 python experiments/ch4/natural_pack.py outputs/raw/budget/natural_v1/upload/train/train-01.zip --sha ed6c42e05ed43dc983530c934537144c805bc2cb14efe24308e50d6bdd35aab1
 ```
+
+### 统一输出协议下的11维目录预算验证
+
+本轮复用下节的自然问答断点与表格数字提示结果。训练 600 题、开发 300 题。只有 TabMWP 改为仅输出最终数字，其余四个来源使用原短答提示，统一 64 词元上限和原主评分。两套原始结果按题、档位、提示及 SHA-256 绑定。只读取 train 和 dev，独立 300 题及 CharXiv Test 800 未使用。新数字回答不与旧提示特征配对。
+
+**GPU 补提**　使用原 L4 和相同的 7B 权重、环境及第三章提交 `721b651`。工作目录应保留 `jobs.json`、九个无答案分片、数字提示的 `limits/run/<分片>/*.json` 与 `Qwen2.5-VL-7B-Instruct`。每题在 R20 与全页各做一次首词回放，校验首轮历史、第二轮首词、K 以及两档首组目录和浅层特征逐项一致。断点绑定数字回答摘要、提取脚本和特征内容。仅重放 180 道表格题。命令可重复运行，支持 `--keys train-01` 等分片选择。
+
+```bash
+# 在原 GPU 工作目录运行，逐题写入 NPZ，逐包生成 unified/<分片>.zip 并打印摘要
+PYTHONPATH=src HF_HUB_OFFLINE=1 python -m experiments.ch4.unified_capture run
+
+# 本机逐包校验。以首包为例，ZIP 也可用 .zip.b64，摘要始终取 ZIP 字节
+python -m experiments.ch4.unified_capture collect train-01 unified/train-01.zip --sha <ZIP_SHA256>
+
+# 本机收齐 train-01 至 train-06 与 dev-01 至 dev-03 后执行
+python -m experiments.ch4.unified_budget
+python -m experiments.ch4.unified_plot
+python -m unittest discover -s experiments/ch4 -p "test_unified*.py"
+```
+
+**CPU 回放**　复用下节的本地依赖。四候选档按 8.3%、20%、30%、50% 排列。逻辑回归 C=0.2，目录保留全部 11 维，浅层只保留训练集拟合的前 6 个主成分。B7、B9 分别用图长、浅层预测各档正确率，B8 用训练均值。M1 用目录预测各档正确率，M2、M3 分别用目录预测错转对和净收益，M4 融合浅层与目录预测错转对。直接目标沿用下节的三个预算差值。按档预测值及两布局选档在读入开发评分前封存到本机 `local/unified_routes.npz`，重跑须一致。汇总仅保留统计量和校验摘要。
+
+混合批次与原批内各来源独立等额分配均精确匹配总 K，沿用固定档在原批内的峰值页数和视觉驻留上限。B6 为均匀可行分配的精确期望。原始 15 批用五种子处理最优解平局，整图与整批配对重采样各 5,000 次。另在 `rebatch` 中按完整图片重排五次，重新计算各批约束。`attribution` 单列事后按两种输出格式计算训练先验的对照，以及 M1 在各来源的页数流向。开发集已用于探索，不作独立泛化或推理加速证明。[汇总与复核数据](../../outputs/ch4_probe/unified_budget.json) · [配对区间与资源曲线](../../outputs/ch4_probe/unified_budget.png)
 
 ### 共享目录特征与预算预测目标
 
