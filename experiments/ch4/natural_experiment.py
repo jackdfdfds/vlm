@@ -15,7 +15,7 @@ from experiments.ch4.natural_collect import RUNTIME
 
 
 SHARDS = {"train": list(range(1, 7)), "dev": [1, 2, 3]}
-SCORES = {"formatted": "formatted", "strict": "correct"}
+SCORES = {"formatted": "formatted", "strict": "correct", "extended": "extended"}
 TRAIN = ns.OUT/"natural_format_01-02-03-04-05-06.json"
 LOCAL = ns.BASE/"local"
 META = ("uid", "split", "dataset", "group_id", "image_sha256", "pixel_sha256")
@@ -85,7 +85,7 @@ def lock(verify_only):
     items, z, k, kv, dev_evidence = blind("dev")
     evidence = dict(train=runs, dev=dev_evidence, manifest=ns.MANIFEST_SHA, runtime=RUNTIME,
                     code=source_code())
-    # Both fits are frozen first. Dev answer keys are read only by report().
+    # All fits are frozen first. Dev answer keys are read only by report().
     fits, seals, profiles = {}, {}, {}
     for name, field in SCORES.items():
         profile = {} if name == "formatted" and not verify_only else None
@@ -136,8 +136,7 @@ def report(fits, locked, profiles):
                   overall={key: ns.summarize(v) for key, v in views.items()},
                   by_source={ds: ns.summarize([r for r in views["formatted"] if r["dataset"] == ds])
                              for ds in ns.SOURCES})
-    # Full primary report. Cross-score the two locked training conventions on both
-    # versions of dev to separate relabeling the metric from changing the routes.
+    # Cross-score the locked conventions to isolate metric changes from routing changes.
     cross = {}
     for train, arrays in fits.items():
         cross[train] = {}

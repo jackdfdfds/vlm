@@ -160,6 +160,58 @@ def grade(prediction, truncated, ref):
     return _score(prediction, truncated, ref, strict)[0]
 
 
+def repeated_quantity(prediction, truncated, *, unit, question):
+    """Supplementary extraction from training error analysis. Does not consult the target."""
+    if truncated or not prediction.strip():
+        return None
+    lines = [ns.clean(s) for s in prediction.splitlines() if s.strip()]
+    unit, prompt = ns.clean(unit or ""), ns.clean(question)
+    first = quantity(lines[0], unit)
+    if len(lines) < 2 or first is None:
+        return None
+    body = "\n".join(lines[1:])
+    last = re.split(r"(?<=[.!?])\s+", lines[-1])[-1]
+    if re.search(r"\b(estimat\w*|possible|approx\w*|cents?|different answer|roughly|uncertain)\b", body):
+        return None
+    if not unit and re.search(r"\brange\b", prompt):
+        # Require the stated extrema, their exact subtraction and a final restatement.
+        expr = re.fullmatch(r"(\d+) [−-] (\d+) = (\d+)", lines[-2])
+        if (not expr or not re.fullmatch(r"the range is \d+", lines[-1])
+                or int(expr[1])-int(expr[2]) != int(expr[3]) or int(expr[3]) != first
+                or quantity(last, unit) != first):
+            return None
+        previous = "\n".join(lines[1:-2])
+        extrema = re.findall(r"the (greatest|least) number is (\d+)\b", previous)
+        if (extrema != [("greatest", expr[1]), ("least", expr[2])]
+                or re.findall(r"\d+", previous) != [expr[1], expr[2]]
+                or re.search(r"\brange is\b", previous) or UNSAFE.search(previous)):
+            return None
+        return str(first)
+    if unit not in ("kg", "$"):
+        return None
+    # Distinguish years naming table columns from quantities. The final year must
+    # match the prompt. A pair of year labels can occur in preceding sentences.
+    years = re.findall(r"\b(?:19|20)\d\d\b", last)
+    if any(not re.search(rf"\b{year}\b", prompt) for year in years):
+        return None
+    if unit == "kg":
+        match = re.fullmatch(
+            rf"(?:[^\n$]+(?:consumed|was|:)\s+)?({AMOUNT}) (?:kg|kilograms?)(?: of [a-z ]+ per capita)?",
+            last)
+        def columns(m):
+            if any(re.search(rf"\b{year}\b", prompt) for year in m.groups()):
+                return "in both years"
+            return m[0]
+        body = re.sub(r"\bin ((?:19|20)\d\d) and ((?:19|20)\d\d)\b", columns, body)
+    else:
+        per = " per cwt" if "per cwt" in prompt else ""
+        match = re.fullmatch(
+            rf"[^\d$]+(?:cost|is|:)\s+\$\s*({AMOUNT}){per}(?: in \d{{4}})?", last)
+    if match and quantity(match[1], unit) == first and consistent(body, first, unit, prompt):
+        return str(first)
+    return None
+
+
 def load(shards, base=ns.BASE, *, audit=None, split="train"):
     """Keep 'correct' untouched, add 'formatted' in the same verified pass."""
     def annotate(row, raw, ref):
@@ -169,12 +221,17 @@ def load(shards, base=ns.BASE, *, audit=None, split="train"):
             text, cut = lane["prediction"], lane["truncated"]
             score, answer, reason = _score(text, cut, ref, out["correct"])
             out["formatted"] = score
+            out["extended"] = score
+            if not score and ref["dataset"] == "TabMWP":
+                extra = repeated_quantity(text, cut, unit=ref.get("unit"), question=ref["question"])
+                if extra is not None:
+                    out["extended"] = int(ns.grade(extra, cut, ref)[0])
             if audit is not None and (score != out["correct"] or (
                     ref["dataset"] == "TabMWP" and (cut or reason != "standalone"))):
                 audit.append(dict(uid=ref["uid"], lane=label, question=ref["question"],
                                   reference=ref["reference"], unit=ref.get("unit"), prediction=text,
                                   truncated=cut, candidate=answer, reason=reason, strict=out["correct"],
-                                  first_line=out["table_first_line"], formatted=score))
+                                  first_line=out["table_first_line"], formatted=score, extended=out["extended"]))
 
     return ns.load(shards, base, split=split, annotate=annotate)
 
@@ -183,10 +240,13 @@ def report(rows, evidence, audit):
     vectors = [dict(uid=r["uid"], image=r["image"], dataset=r["dataset"],
                     **{k: [r["results"][l][field] for l in ns.LABELS]
                        for k, field in (("strict", "correct"), ("formatted", "formatted"),
-                                        ("first_line", "table_first_line"), ("truncated", "truncated"))})
+                                        ("extended", "extended"), ("first_line", "table_first_line"),
+                                        ("truncated", "truncated"))})
                for r in rows]
     corrected = [dict(r, results={l: dict(v, correct=v["formatted"]) for l, v in r["results"].items()})
                  for r in rows]
+    extended = [dict(r, results={l: dict(v, correct=v["extended"]) for l, v in r["results"].items()})
+                for r in rows]
     return dict(
         protocol=dict(labels=ns.LABELS, manifest_sha256=ns.MANIFEST_SHA,
                       scope="Natural training only. Format rule developed on train-01 and train-02.",
@@ -195,15 +255,19 @@ def report(rows, evidence, audit):
                                 "and TabMWP explicit numeric claim with optional declared unit. "
                                 "For multiline require matching concluding claim, no ambiguous amounts "
                                 "other than repeated question context. Truncations/empty always zero.",
+                      extended="Extra sensitivity developed after all six training shards. Also allow "
+                               "confirmed kilogram, unit price and currency restatements and verified "
+                               "range subtraction. The primary formatted score remains unchanged.",
                       first_line="Post-hoc sensitivity only. Never a training label.",
                       sensitivity="Original within-source diagnostics, independent of format repair."),
         evidence=evidence, records=vectors,
         changed_questions=sum(r["strict"] != r["formatted"] for r in vectors),
         changed_lanes=sum(v["formatted"] != v["correct"] for r in rows for v in r["results"].values()),
+        extra_lanes=sum(v["formatted"] != v["extended"] for r in rows for v in r["results"].values()),
         first_line_disallowed=sum(v["table_first_line"] > v["formatted"]
                                   for r in rows for v in r["results"].values()),
         audit_reasons=dict(Counter(r["reason"] for r in audit)),
-        strict=ns.summarize(rows), formatted=ns.summarize(corrected),
+        strict=ns.summarize(rows), formatted=ns.summarize(corrected), extended=ns.summarize(extended),
         table_strict=ns.summarize([r for r in rows if r["dataset"] == "TabMWP"]),
         table_formatted=ns.summarize([r for r in corrected if r["dataset"] == "TabMWP"]))
 
@@ -215,7 +279,7 @@ def main(shards):
     suffix = "-".join(f"{s:02d}" for s in shards)+".json"
     atomic_json(ns.BASE/"local"/("format_"+suffix), dict(evidence=evidence, lanes=audit))
     atomic_json(ns.OUT/("natural_format_"+suffix), result)
-    for name in ("strict", "formatted", "table_strict", "table_formatted"):
+    for name in ("strict", "formatted", "extended", "table_strict", "table_formatted"):
         print(name, [v["correct"] for v in result[name]["fixed"].values()])
     print("changed", result["changed_questions"], "questions,", result["changed_lanes"],
           "lanes. First line rejected", result["first_line_disallowed"])

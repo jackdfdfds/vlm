@@ -9,10 +9,15 @@ from zipfile import ZipFile
 
 from experiments.ch4 import natural_collect as nc, natural_experiment as exp
 from experiments.ch4 import natural_format as fmt, natural_score as ns
+from experiments.ch4.natural_ablation_plot import frontier
 from experiments.ch4.test_natural_score import mock_shard
 
 
 class NaturalExperimentTest(unittest.TestCase):
+    def test_frontier(self):
+        self.assertEqual(frontier([(3, 4), (1, 2), (1, 3), (2, 3), (3, 4), (4, 3)]),
+                         [(1, 3), (3, 4)])
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)

@@ -87,6 +87,36 @@ class FormatTest(unittest.TestCase):
             for text in ("42", "42\nThe answer is 42.", "42 kg", "Final Answer: 42"):
                 self.assertEqual(nf.grade(text, False, ref), int(ns.grade(text, False, ref)[0]))
 
+    def test_supplementary_grade_does_not_change_primary(self):
+        q = "How much food was consumed per capita in 2001?"
+        text = "4.\nIn 2001, people consumed 4 kilograms of food per capita."
+        self.assertEqual(nf.grade(text, False, table("4", unit="kg", question=q)), 0)
+        self.assertEqual(nf.repeated_quantity(text, False, question=q, unit="kg"), "4")
+        for bad in (text.replace("2001", "2002"), text.replace("4 kilograms", "6 kilograms"),
+                    text.replace("kilograms", "pounds"), text.replace("consumed", "never consumed"),
+                    text.replace("4.\n", "4.\nWe measured 9 kilograms.\n")):
+            self.assertIsNone(nf.repeated_quantity(bad, False, unit="kg", question=q))
+        self.assertIsNone(nf.repeated_quantity(text, True, unit="kg", question=q))
+        money = "6.\nPotatoes cost $6 per cwt in 2003."
+        for question, expected in (("Per cwt, how much in 2003?", "6"), ("Price in 2003?", None)):
+            self.assertEqual(nf.repeated_quantity(money, False, unit="$", question=question), expected)
+        self.assertIsNone(nf.repeated_quantity("6.\nThe toll is $12.", False, unit="$", question=""))
+        for unit, value in (("$", "My estimate is $4."), ("$", "One possible answer is $4."),
+                            ("kg", "The estimated amount was 4 kilograms."),
+                            ("kg", "Look in 2002 and 2003.\nThe amount was 4 kg.")):
+            self.assertIsNone(nf.repeated_quantity("4.\n"+value, False, question=q, unit=unit))
+
+    def test_range_needs_a_consistent_equation(self):
+        text = ("2.\nThe greatest number is 9.\nThe least number is 7.\n"
+                "9 − 7 = 2\nThe range is 2.")
+        def check(t):
+            return nf.repeated_quantity(t, False, unit=None, question="What is the range?")
+        self.assertEqual(check(text), "2")
+        self.assertIsNone(nf.repeated_quantity(text, False, unit=None, question="How many oranges?"))
+        for bad in (text.replace("9", "8"), text.replace("9 −", "8 −"), text.replace("is 7", "is 1"),
+                    text.replace("is 2", "is 7"), text.replace("= 2", "= 9"), text.replace("2.\n", "6.\n")):
+            self.assertIsNone(check(bad))
+
     def test_verified_replay_and_private_audit(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -167,6 +167,73 @@ def plot(folder):
             "Five seeds share one dev set. Random is exact. Lines give paired 95% intervals from 5,000 within-source image bootstraps given fixed routes, unadjusted."),
             color=sub, size=10)
         fig.savefig(folder/"natural_ablation.png")
+        tradeoff(report, folder, tr)
+
+
+def frontier(points):
+    """Non-dominated (cost, accuracy) pairs. Keep only the best value at tied cost."""
+    result = []
+    for cost, value in sorted(points, key=lambda p: (p[0], -p[1])):
+        if not result or value > result[-1][1]:
+            result.append((cost, value))
+    return result
+
+
+def tradeoff(report, folder, tr):
+    """Only compare measured fixed tiers and the two matched allocation points."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+    from matplotlib.ticker import MaxNLocator
+
+    fixed = report["overall"]["formatted"]["fixed"]
+    labels = ("R083", "R20", "R30", "R50", "R75", "all_pages")
+    methods = [
+        ("lr_early", tr("浅层语义", "Early LR"), "#AB4D1D", "s"),
+        ("lr_early_dir", tr("浅层加目录", "Fusion LR"), "#006E65", "o"),
+        ("mlp_early_dir", tr("融合 MLP", "Fusion MLP"), "#395FA4", "D"),
+        ("oracle", tr("事后上界", "Oracle"), "#795093", "^"),
+    ]
+    fig = Figure(figsize=(15, 7.1), dpi=125, facecolor="white")
+    FigureCanvasAgg(fig)
+    fig.text(.057, .897, tr("视觉缓存开销与问答质量", "Visual cache cost and QA accuracy"),
+             weight="bold", fontsize=20)
+    fig.text(.057, .831, tr("开发验证 300 题    /    主评分    /    自适应方法只在 20% 和 30% 两档成本下回放",
+                            "300 dev questions    /    Primary grading    /    Adaptive replay only at 20% and 30% costs"))
+    axes = []
+    for i, (field, title) in enumerate((
+            ("pcie_mib", tr("平均视觉回填量（MiB / 题）", "Mean visual refill (MiB / request)")),
+            ("kv_mib", tr("平均视觉驻留，含目录（MiB / 题）", "Mean live visual KV incl. directory (MiB / request)")))):
+        ax = fig.add_axes([.075+i*.474, .232, .393, .498])
+        axes.append(ax)
+        ax.set_axisbelow(True)
+        ax.grid(color="#E3E9ED")
+        ax.tick_params(length=0, pad=7)
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
+        ax.set_xlabel(title, labelpad=11)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        if i == 0:
+            ax.set_ylabel(tr("答题正确率（%）", "Accuracy (%)"), labelpad=10)
+        pts = [(fixed[l][field], fixed[l]["accuracy"]*100) for l in labels]
+        ax.scatter(*zip(*pts), label=tr("固定档", "Fixed"), color="#142F45", s=47, zorder=4)
+        ax.axhline(fixed["F"]["accuracy"]*100, ls=":", color="#697F90", label=tr("Full 正确率", "Full accuracy"))
+        for name, title, color, mark in methods:
+            xy = [(report[t][field], report[t]["methods"][name]["accuracy"]*100) for t in ("R20", "R30")]
+            ax.scatter(*zip(*xy), marker=mark, facecolors="none", edgecolors=color, linewidth=1.8,
+                       label=title, s=88, zorder=5)
+            if name != "oracle":
+                pts.extend(xy)
+        ax.plot(*zip(*frontier(pts)), lw=1.6, color="#59958C", label=tr("图中方法的非支配点", "Plotted frontier"))
+        ax.margins(x=.06, y=.13)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="center", bbox_to_anchor=(.5, .782),
+               frameon=False, ncol=7, fontsize=10, handletextpad=.4)
+    fig.text(.057, .077, tr("固定档从左至右为 8.3%、20%、30%、50%、75%、全页回填。折线仅连接图示可选方法的非支配点，不代表中间成本有实测。",
+                            "Fixed tiers from left to right: 8.3%, 20%, 30%, 50%, 75%, all pages. Lines connect non-dominated options shown. No interpolation measured."),
+             color="#496577", fontsize=10)
+    fig.text(.057, .031, tr("Full 常驻仅示正确率，事后上界需已知得分，两者均不计入前沿。回填量按实际页数和张量大小核算，未测预测器上线后的推理速度。",
+                            "Resident Full is a reference. The oracle uses realized outcomes. Both are excluded from the frontier. No online speedup is inferred."),
+             color="#496577", fontsize=10)
+    fig.savefig(folder/"natural_pareto.png")
 
 
 if __name__ == "__main__":
