@@ -30,6 +30,28 @@ python -m unittest experiments.ch4.test_natural_dataset
 python experiments/ch4/natural_pack.py outputs/raw/budget/natural_v1/upload/train/train-01.zip --sha ed6c42e05ed43dc983530c934537144c805bc2cb14efe24308e50d6bdd35aab1
 ```
 
+### 自然问答首批七档验证
+
+只使用训练分片 `train-01` 的 60 图、100 题。真实 GPU 端跑七档，每档独立重建相同会话，第二轮贪心短答最多 64 词元，测量顺序按输入包摘要和题号打乱。预热和重放不计入正式耗时。另用 20% 和全页各重放一次，要求首词可复现，浅层特征及首组目录分数逐元素一致。纯文本均值来自独立文本前向，在线部署需额外计费。每题完成后写入 JSON，特征单独写 NPZ 并绑定原始结果摘要。按相同参数重跑可断点续算。
+
+1. 仅复用旧 300 题拟合的逻辑回归头。每 20 题设一个分界，遇同图双问后移一题。主检验按批匹配固定 20% 的总 K，限制最大 K 及含目录视觉 KV 最大驻留量。30% 为补充点。候选为 8.3%、20%、30%、50%。对照包括固定档、等额随机期望、调整至等额的题干规则、仅图长、纯文本、浅层语义、仅目录、两种融合和事后最优。五种子只用于同分时的选择。
+2. 另测上轮多项关键词规则，默认 50%、触发时全页回填。学习策略分别用旧头预测全页相对 50% 增益超过 5 个百分点才全页回填。此阈值仅供探索。各策略总成本不同，逐项报告相对全页与常驻的得失，不能据此主张质量等效。
+3. 固定选档后在本机核对参考答案。严格匹配完整回答，大小写、空白和句末句号规范化，截断、空答为错。VQA 与 TextVQA 采用众数，DocVQA 接受原始备选，数值型按数值等值，表格货币题允许前置美元符号。共识、文档 ANLS 和图表 5% 容差为本地敏感性分析。按来源分层以图重采样 5,000 次，区间以已锁分配为条件。只把四个双问来源纳入同图分析。结果用于训练集诊断。
+
+```bash
+# GPU 使用第三章版本 721b651，沿用旧 7B 权重版本和标准档配置。只需无答案分片。
+export PYTHONPATH=src PYTORCH_ALLOC_CONF=expandable_segments:True
+python -u -m experiments.ch4.natural_probe --pack train-01.zip --model ./Qwen2.5-VL-7B-Instruct --out run/train-01 --sha ed6c42e05ed43dc983530c934537144c805bc2cb14efe24308e50d6bdd35aab1
+
+# 本地取回 run/train-01 到 outputs/raw/budget/natural_v1/run/train-01 后，按以下顺序执行
+python -m experiments.ch4.natural_policy lock
+python -m experiments.ch4.natural_score --shards 1
+python -m experiments.ch4.natural_policy score
+python -m experiments.ch4.natural_plot
+```
+
+**首批判分前记录**　分批题数为 21、19、20、21、19。100 份 JSON 和 100 份 NPZ 联合摘要为 `ceaaa1e85ca8a72af280b9e3be8170b9019aec1dde07f3fe4becc4d87fee9654`。四档等额分配与半量或全页回退的选档内容摘要为 `2d61302995dfe49b8744e87db54db0bd03047442c7d9d708bd4a7e9bd561c0c4`。
+
 ## 同图等成本分配和高预算回退
 
 2026-12-17 的跟进实验使用 7B 的同一环境和问题后缀，保留原有 30 题和 270 题结果。事先设定以下检验。
