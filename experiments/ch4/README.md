@@ -52,6 +52,8 @@ python -m experiments.ch4.natural_plot
 
 **首批判分前记录**　分批题数为 21、19、20、21、19。100 份 JSON 和 100 份 NPZ 联合摘要为 `ceaaa1e85ca8a72af280b9e3be8170b9019aec1dde07f3fe4becc4d87fee9654`。四档等额分配与半量或全页回退的选档内容摘要为 `2d61302995dfe49b8744e87db54db0bd03047442c7d9d708bd4a7e9bd561c0c4`。
 
+**判分后的补充诊断**　首批报告的 `post_hoc_table_first_line` 只将 TabMWP 数值题改为取首个非空行匹配，所有截断仍判错。仅检查完整回答评分对追加解释的敏感性。后文可能与首行矛盾，正式得分、预测器选档和主比较仍用整答结果。[查看分来源结果](../../outputs/ch4_probe/natural_train_01.json) · [资源约束下的策略回放](../../outputs/ch4_probe/natural_policy_01.json)
+
 ## 同图等成本分配和高预算回退
 
 2026-12-17 的跟进实验使用 7B 的同一环境和问题后缀，保留原有 30 题和 270 题结果。事先设定以下检验。

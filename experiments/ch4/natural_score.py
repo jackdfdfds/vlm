@@ -82,7 +82,11 @@ def lane_result(lane, ref, full):
             or not _integer(lane["k"], 1)):
         raise ValueError("Malformed natural-question measurement")
     strict, alt = grade(lane["prediction"], lane["truncated"], ref)
-    return dict(correct=int(strict), sensitivity=alt, truncated=lane["truncated"],
+    # Post-hoc diagnostic only. Do not turn explanatory text into positive training labels.
+    top = strict
+    if ref["dataset"] == "TabMWP" and lane["prediction"].strip():
+        top, _ = grade(lane["prediction"].strip().splitlines()[0], lane["truncated"], ref)
+    return dict(correct=int(strict), table_first_line=int(top), sensitivity=alt, truncated=lane["truncated"],
                 empty=not lane["prediction"].strip(), differs_from_full=lane["tokens"] != full["tokens"],
                 **{k: lane[k] for k in METRICS})
 
@@ -166,6 +170,7 @@ def fixed(rows, label):
               for k in (*METRICS, "correct", "truncated", "empty", "differs_from_full")}
     steps = totals["generated_tokens"]-n
     return dict(correct=totals["correct"], accuracy=totals["correct"]/n,
+                post_hoc_table_first_line=sum(u["table_first_line"] for u in lanes),
                 truncated=totals["truncated"], truncated_rate=totals["truncated"]/n,
                 empty=totals["empty"], differs_from_full=totals["differs_from_full"],
                 mean_k=totals["k"]/n, peak_k=max(u["k"] for u in lanes),
@@ -236,6 +241,9 @@ def main(shards):
     rows, evidence = load(shards)
     protocol = dict(
         scope="Natural training shards only. No held-out results or learned policy.",
+        post_hoc_table_first_line="Diagnostic after primary scoring. Grade only the first nonblank line "
+                                  "on TabMWP. All truncated replies still score zero. Other sources unchanged. "
+                                  "A correct first line may be contradicted in later text. No routing use.",
         labels=LABELS, manifest_sha256=MANIFEST_SHA,
         strict="Whole response after case, whitespace and final period normalization. Empty/truncated score zero. "
                "Consensus-mode VQA/TextVQA targets, any DocVQA alias, exact numeric value for numeric forms "

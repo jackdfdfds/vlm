@@ -125,6 +125,15 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual(ns.grade("0.01", False, question("ChartQA", "0")), (False, 0.))
         self.assertEqual(ns.grade("0", False, question("ChartQA", "0")), (True, 1.))
 
+    def test_table_diagnostic_does_not_change_primary(self):
+        for ds, text, cut, expected in (("TabMWP", "  \n42.\nActually 7", False, 1),
+                                         ("TabMWP", "42\nreason", True, 0),
+                                         ("TabMWP", "7\n42", False, 0),
+                                         ("TabMWP", "", False, 0),
+                                         ("DocVQA", "42\nreason", False, 0)):
+            out = ns.lane_result(lane(text, truncated=cut), question(ds), lane())
+            self.assertEqual((out["correct"], out["table_first_line"]), (0, expected))
+
     def test_table_units(self):
         self.assertEqual(ns.grade("42.00", False, question("TabMWP")), (True, 1.))
         self.assertEqual(ns.grade("$42.00", False, question("TabMWP")), (False, 0.))
