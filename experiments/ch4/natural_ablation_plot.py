@@ -187,12 +187,8 @@ def tradeoff(report, folder, tr):
 
     fixed = report["overall"]["formatted"]["fixed"]
     labels = ("R083", "R20", "R30", "R50", "R75", "all_pages")
-    methods = [
-        ("lr_early", tr("浅层语义", "Early LR"), "#AB4D1D", "s"),
-        ("lr_early_dir", tr("浅层加目录", "Fusion LR"), "#006E65", "o"),
-        ("mlp_early_dir", tr("融合 MLP", "Fusion MLP"), "#395FA4", "D"),
-        ("oracle", tr("事后上界", "Oracle"), "#795093", "^"),
-    ]
+    methods = [("lr_early_dir", tr("主融合方案", "Primary fusion LR"), "#AB4D1D", "s"),
+               ("oracle", tr("事后上界", "Oracle"), "#795093", "^")]
     fig = Figure(figsize=(15, 7.1), dpi=125, facecolor="white")
     FigureCanvasAgg(fig)
     fig.text(.057, .897, tr("视觉缓存开销与问答质量", "Visual cache cost and QA accuracy"),
@@ -215,20 +211,30 @@ def tradeoff(report, folder, tr):
         if i == 0:
             ax.set_ylabel(tr("答题正确率（%）", "Accuracy (%)"), labelpad=10)
         pts = [(fixed[l][field], fixed[l]["accuracy"]*100) for l in labels]
-        ax.scatter(*zip(*pts), label=tr("固定档", "Fixed"), color="#142F45", s=47, zorder=4)
+        ax.scatter(*zip(*pts), label=tr("固定档", "Fixed"), color="#142F45", s=35, zorder=4)
         ax.axhline(fixed["F"]["accuracy"]*100, ls=":", color="#697F90", label=tr("Full 正确率", "Full accuracy"))
+        options = [(report[t][field], report[t]["methods"][m]["accuracy"]*100)
+                   for t in ("R20", "R30") for m in report["models"]]
+        ax.scatter(*zip(*options), label=tr("61 种配置", "61 fits"), c="#C3D0DF", s=17, zorder=2)
+        pts.extend(options)
         for name, title, color, mark in methods:
             xy = [(report[t][field], report[t]["methods"][name]["accuracy"]*100) for t in ("R20", "R30")]
             ax.scatter(*zip(*xy), marker=mark, facecolors="none", edgecolors=color, linewidth=1.8,
-                       label=title, s=88, zorder=5)
-            if name != "oracle":
-                pts.extend(xy)
-        ax.plot(*zip(*frontier(pts)), lw=1.6, color="#59958C", label=tr("图中方法的非支配点", "Plotted frontier"))
+                       label=title, s=74, zorder=5)
+        ax.plot(*zip(*frontier(pts)), lw=1.6, color="#006E65", label=tr("探索性前沿", "Exploratory frontier"))
+        for j, t in enumerate(("R20", "R30")):
+            top = max(report[t]["methods"][m]["accuracy"] for m in report["models"])*100
+            x = report[t][field]
+            ax.plot(x, top, "o", color="#006E65", ms=6, zorder=6)
+            ax.annotate(f"{top:.2f}%", (x, top), xytext=((10, 12) if j else (-8, 22)),
+                        ha="left" if j else "right", textcoords="offset points",
+                        bbox=dict(facecolor="white", edgecolor="none", pad=1),
+                        color="#006E65", weight="bold", fontsize=10)
         ax.margins(x=.06, y=.13)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="center", bbox_to_anchor=(.5, .782),
                frameon=False, ncol=7, fontsize=10, handletextpad=.4)
-    fig.text(.057, .077, tr("固定档从左至右为 8.3%、20%、30%、50%、75%、全页回填。折线仅连接图示可选方法的非支配点，不代表中间成本有实测。",
-                            "Fixed tiers from left to right: 8.3%, 20%, 30%, 50%, 75%, all pages. Lines connect non-dominated options shown. No interpolation measured."),
+    fig.text(.057, .077, tr("固定档从左至右为 8.3%、20%、30%、50%、75%、全页回填。绿点为验证集同成本下的最高分，允许两个资源点取不同配置，未经留出集确认。",
+                            "Fixed tiers from left to right are 8.3%, 20%, 30%, 50%, 75%, all pages. Green points use separate dev maxima, without holdout confirmation."),
              color="#496577", fontsize=10)
     fig.text(.057, .031, tr("Full 常驻仅示正确率，事后上界需已知得分，两者均不计入前沿。回填量按实际页数和张量大小核算，未测预测器上线后的推理速度。",
                             "Resident Full is a reference. The oracle uses realized outcomes. Both are excluded from the frontier. No online speedup is inferred."),
