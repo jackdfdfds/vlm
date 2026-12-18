@@ -2,6 +2,22 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 混合请求鲁棒性验证
+
+基于 `fc13223` 的[统一输出协议](#统一输出协议下的11维目录预算验证)做本地 CPU 回放。需要原机训练与开发标签、盲包引用、特征、`unified_routes.npz` 和原始版本的 [unified_budget.json](../../outputs/ch4_probe/unified_budget.json)。独立分区和 CharXiv Test 不参与。仅复现图形需脱敏汇总、绘图库及中文字体。验证环境为 Python 3.10、NumPy 1.26.4、scikit-learn 1.7.2、SciPy、threadpoolctl 和 Matplotlib。
+
+```bash
+python -m experiments.ch4.robust_replay --workers 5
+python -m experiments.ch4.robust_report
+python -m experiments.ch4.robust_plot
+python -m unittest experiments.ch4.test_robust_replay experiments.ch4.test_robust_features experiments.ch4.test_robust_mechanism
+```
+
+1. 回放逐项校验上轮预测、真实评分和成本指纹。56 个配置各用 10 个固定种子，原图整组无放回，同批共享实际总 K、单题 K 上限和视觉驻留上限。每个 K 的原始回填记录核为 212,992 字节。四个真实档位之外只生成目标成本。按两项上限过滤，用位集求最近可达总额，等距取低，之后再做多重选择背包。随机基线取所有等额可行分配的均匀期望。
+2. 断点保存在 `outputs/raw/budget/natural_v1/local/robust/<配置摘要>/`。同一命令校验并复用每个种子，输入或校验值变化时拒绝混用。汇总自动运行机制分析、特征扰动和单进程计时。主结果直接读封存分数。仅为解释及计时按原训练集复原系数，M1、M3 必须逐元素复现原分数。计时依赖本机及负载，会影响新运行的完整汇总指纹。
+3. [脱敏结果](../../outputs/ch4_probe/robust_budget.json)中 `sizes`、`scenes`、`budgets` 分别按批大小、构成和总预算索引。`local` 按目标点限制双峰，`wide` 在同批所有资源点使用 50% 双峰。`composition` 对比 M1 相对固定档的增益变化，S2–S4 对同为 60 题的均衡子集，S8_wide 对 `budgets.wide`，其余对 S1。`mechanism` 列出分任务、图长及同图交换结果。`features`、`timings`、`evidence` 分别保存相关性和置换、求解成本、断点摘要。准确率用比例，比较差用百分点，节省率用百分数。
+4. 主比较为约 20 题混合批的 20% 等额 M1 对固定档、图长和先验。按来源重采样原图，保留每张图在所有布局中的出现记录。批次区间混合十次布局内部的整批重采样，不将重排当作新数据。其余分析为探索性。[批大小和任务构成](../../outputs/ch4_probe/robust_batches.png) · [资源曲线](../../outputs/ch4_probe/robust_resources.png)
+
 ## 五来源自然问答集
 
 2026-12-18 建成 `natural_v1`，720 图、1,200 题，全部来自五个公开数据源的训练部分。每个来源贡献训练 120 题、验证 60 题和独立留出 60 题。训练和开发分区已完成七档问答，独立留出分区尚未评估。[分片大小、校验值和分层计数](../../outputs/ch4_probe/natural_v1.json)可用于复核本机产物。图片、题干及答案均保留在 Git 忽略的 `outputs/raw/budget/natural_v1/`。
