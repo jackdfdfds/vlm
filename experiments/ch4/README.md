@@ -2,6 +2,38 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 相对固定档的双向换档风险与新图验证
+
+[冻结协议](../../outputs/ch4_probe/risk_protocol.json) · [结果与限制](../../outputs/ch4_probe/README.md#相对固定档的双向换档风险与新图验证) · [开发数据摘要](../../outputs/ch4_probe/risk_dev.json) · [独立新图摘要](../../outputs/ch4_probe/risk_fresh.json)
+
+**证据链**　初始代码为 `89b3cd7`。在 `3516f51` 封存候选、原训练和开发证据指纹、各依赖脚本摘要、模型数值指纹、开发选型和新数据清单。新图采集可与开发分析并行，选型完成前只核验生成进度、协议和特征，未给新题打分。原自然测试 300 题只使用盲输入与来源元数据排重，原答题结果不参与任何训练、校准或选择。CharXiv Test 800 未使用。
+
+**数据与生成**　需要已有 natural_v1 本地原料、公开来源缓存、先导盲包、统一提示下的训练与开发标签及特征、robust_replay 断点。原始数据不在 Git。新包根目录为 `outputs/raw/budget/fresh_v1`。已构建者直接运行 `python -m experiments.ch4.fresh_data --verify`。从已有候选池重建时，先运行同模块 `--prepare` 再用 `--download` 取缺少的公开图片。固定 SHA 拒绝替换输入。下列步骤要求原环境和私有证据，公开汇总支持单独绘图。
+
+- GPU 用原实验只读的第三章 `721b651`，Qwen2.5-VL-7B-Instruct，PyTorch 2.14.1+cu130，Transformers 5.27.1，L4。模型清单 SHA-256 为 `e13cccd127544c2053badc529a8b6dc58ddc9815aa831b8735392b50237c76dd`。只传脚本和三份 `upload/fresh/fresh-0N.zip`，每包只含图像与索引、图哈希、题干。沿用表格纯数字、其他短答的 64 词元协议。
+- 运行 `python -u -m experiments.ch4.fresh_probe --model Qwen2.5-VL-7B-Instruct --out fresh_v1/run`，按 1、2、3 顺序为每包加上 `--pack fresh_v1/fresh-0N.zip --sha 对应的清单摘要`。按档记断点，每 10 题导出，100 题整包归档。六个路由档首组完整评分与第三层题段均值各自须完全一致。Full 常驻不采集这两个向量。采集 hook 有主机同步，不以这些运行时间评价在线性能。
+- 取回三份完整导出到本地 `fresh_v1/run`，逐个比对日志 Export 的长度和 SHA，`local/exports.json` 保存包文件名至 SHA 的映射。盲分配从含参考的本地清单只取白名单元数据，模型只接收决策前特征，档位无权访问评分。所有非事后分配锁定后才关联参考。按批验证等额页数、单题页峰值和视觉驻留峰值。
+
+**复核**　CPU 使用 Python 3.10、NumPy 1.26.4、SciPy 1.15.3、scikit-learn 1.7.2、threadpoolctl，Pillow 版本见冻结文件。历史复建顺序为 `risk_report dev`、`risk_report freeze`，仅在无已冻结协议的工作副本中运行。dev 会重建原训练预测，逐元素核对四个历史对照及十次重排的全部分配。原登记存在后拒绝重新选型，以下命令在有原始私有证据的本机验证一致性。再次运行评分只复核原指纹，不接受不同结果。
+
+```bash
+python -m experiments.ch4.risk_report verify
+python -m experiments.ch4.risk_report blind
+python -m experiments.ch4.risk_report score
+python -m experiments.ch4.risk_cost
+python -m experiments.ch4.risk_bench --include-blind
+python -m experiments.ch4.risk_plot
+python -m unittest discover -s experiments/ch4 -p "test_risk*.py"
+python -m unittest discover -s experiments/ch4 -p "test_fresh*.py"
+python -m unittest discover -s experiments/ch4 -p "test_floor*.py"
+```
+
+**决策与对照**　参考档为 j，候选档为 a，二元正确性为 Y。以同题真实配对结果拟合 W（j 错 a 对）和 L（j 对 a 错），包括降档挽回与升档反转。Pair 最大化预测 W−L，Risk 最大化预测 W−2L。后者的真实目标等价于最大化正确题数减去相对固定档受损的题数。先验 F0 仅用训练集四档正确率。RiskPrior、RiskGeo、RiskDir、AccJoint 是开发选型后加入的解释性对照，依次只用平均事件、图长与主色标记、目录，以及同一组特征直接预测各档正确率。其他候选和选择约束见协议。TQRA 为离散适配，见 [risk_reference.py](risk_reference.py)。同图交换仅衡量在相同两档下互换分配的影响。
+
+**工程验证**　[risk_runtime.py](risk_runtime.py) 在已有首组 11 维目录描述、对数视觉长度和 32×32 缩略图主色箱占比的前提下，按一个参考档保留模型状态。无需将训练样本、来源、参考答案或浅层隐藏状态带入分配器。[risk_solver.py](risk_solver.py) 为精确等额求解的备选实现，冻结评估仍用旧 DP。先对每行可行成本取相对下界的超额或相对上界的节余，选择较窄状态轴。把二进制浮点分数通分为整数，每行减常数，按全路径最大分差留出不可达标记和保护位。长整数移位模拟增加页数，按槽比较分数，平分时回溯原前驱页数的首次到达顺序。小于 8 个请求或预计历史槽位超过 8 Mbit 时回退至旧 DP。计时不含描述统计提取、数据传输、组批、模型前向及排队。新图只核对动作，不参与计时或调优。
+
+**可主张的改进**　[Signed Rescue Routing](https://arxiv.org/html/2609.07786) 已研究挽回与反转的分头预测，[Counterfactual Harm](https://arxiv.org/html/2204.12993) 给出相对默认选择的收益与损害，[Consequence-Sensitive Visual Token Compression](https://arxiv.org/html/2608.09176) 讨论共享视觉预算下的外部错误代价，[RAVEL-KV](https://arxiv.org/abs/2611.39925) 关注相对 Full KV 的质量下降风险。本实验将参考换为同一模型在当前资源下可执行的固定档，同时处理释放页数的降档和消耗页数的升档。首词生成前不能观察固定档是否正确，故从同题多档记录学习条件联合事件。严格等额与双峰值约束使用实际页成本。[TQRA](https://arxiv.org/html/2612.12334v1) 仅作思想适配，其 0.4 倍保底在本次校准上不会激活。位槽并行可参考 [SWAR](https://aggregate.org/SWAR/over.html)，本实现需要额外保留历史求解器并列访问次序。以上均不作首创声明。
+
 ## 预算分配收益来源与预测器失效诊断
 
 基于 `79073bf` 的训练和开发证据进行 CPU 诊断。使用 Python 3.10、NumPy 1.26.4、scikit-learn 1.7.2、SciPy、threadpoolctl。保留原有 `natural_v1` 本地训练与开发包、统一标签、早期隐藏状态、纯文本、目录评分及 `robust_replay`、`core_replay` 断点。原开发集已反复分析，区间均为探索性。禁止用历史独立测试结果选择新方法。
