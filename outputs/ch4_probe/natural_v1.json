@@ -1,0 +1,273 @@
+{
+  "candidate_sources": {
+    "ChartQA": {
+      "candidates": 150,
+      "checks": {
+        "eligible": 150
+      },
+      "manifest_sha256": "1a6e58bad3c6bf4e758cc94447c79b73e028f463af3d1a9be3e0e37186cb82c2"
+    },
+    "DocVQA": {
+      "candidates": 180,
+      "checks": {
+        "eligible": 180
+      },
+      "manifest_sha256": "5b46f21e4ff56229ba059280f80e7bdf10a9ca211f767fbf0950275ee8514939"
+    },
+    "TabMWP": {
+      "candidates": 280,
+      "checks": {
+        "eligible": 280
+      },
+      "manifest_sha256": "0dd0501106d8e1b40a736ac63edb075ad261966d193986de8500221885c2f169"
+    },
+    "TextVQA": {
+      "candidates": 150,
+      "checks": {
+        "eligible": 147,
+        "prompt": 3
+      },
+      "manifest_sha256": "207bcbe0c359539aeea8e86cea80c9419c2c85531202d06b9fd3dcb1ab2d71b0"
+    },
+    "VQAv2": {
+      "candidates": 150,
+      "checks": {
+        "eligible": 150
+      },
+      "manifest_sha256": "f198aadeb28766cda04b08a93db6f00d2300568a8a8735fd7ca17f8cf203f301"
+    }
+  },
+  "prior_images_excluded": 222,
+  "scope": "Public training questions only. No model outputs or budget labels.",
+  "shards": [
+    {
+      "bytes": 10726835,
+      "images": 60,
+      "path": "upload/train/train-01.zip",
+      "questions": 100,
+      "sha256": "ed6c42e05ed43dc983530c934537144c805bc2cb14efe24308e50d6bdd35aab1"
+    },
+    {
+      "bytes": 10539944,
+      "images": 60,
+      "path": "upload/train/train-02.zip",
+      "questions": 100,
+      "sha256": "c307a52b373e5c0de5a68a1c9707ffaa6c2d1d91cf06ad800567d75351c2ed81"
+    },
+    {
+      "bytes": 8942503,
+      "images": 60,
+      "path": "upload/train/train-03.zip",
+      "questions": 100,
+      "sha256": "8d76331e8dcba1804784ed5cf3bdadba1c5d992f4f72af7dab8b139899ae4603"
+    },
+    {
+      "bytes": 10617756,
+      "images": 60,
+      "path": "upload/train/train-04.zip",
+      "questions": 100,
+      "sha256": "8983038b6f0f83a629edd3668e8c5b371ac1d78619bce5ffef425322ec1b706c"
+    },
+    {
+      "bytes": 9687124,
+      "images": 60,
+      "path": "upload/train/train-05.zip",
+      "questions": 100,
+      "sha256": "cb540c48eeb737b25477a5329c71fc4f8cafb58c21a2abfbac54897079a3936e"
+    },
+    {
+      "bytes": 10693364,
+      "images": 60,
+      "path": "upload/train/train-06.zip",
+      "questions": 100,
+      "sha256": "89a5f2395b72859384f33347112e2547d3ffa70c419b58ccaecdc6655b9b9ffc"
+    },
+    {
+      "bytes": 9061740,
+      "images": 60,
+      "path": "upload/dev/dev-01.zip",
+      "questions": 100,
+      "sha256": "f73cbeb5efada9cfafce64fc45212b1a9bff5e4ad82e8fad7edd840fb52cd832"
+    },
+    {
+      "bytes": 10386324,
+      "images": 60,
+      "path": "upload/dev/dev-02.zip",
+      "questions": 100,
+      "sha256": "e1f65bba98434973fefeaa4b22f021738126aa3599537f02d2807baaa8893967"
+    },
+    {
+      "bytes": 7751641,
+      "images": 60,
+      "path": "upload/dev/dev-03.zip",
+      "questions": 100,
+      "sha256": "fcf7c780b4de290b06bb6b4f7aaf2770925adcc4e1ec586e51b27350a9aa9884"
+    },
+    {
+      "bytes": 10937747,
+      "images": 60,
+      "path": "upload/holdout/holdout-01.zip",
+      "questions": 100,
+      "sha256": "89d25a1215041e032309fa10508075eb553a8132883a5c7b1e3979428ef535ed"
+    },
+    {
+      "bytes": 10342853,
+      "images": 60,
+      "path": "upload/holdout/holdout-02.zip",
+      "questions": 100,
+      "sha256": "a62d1416f39d59a6cfd0437486411ffa88bdeac9050716c0f2a55bcb2f719a3e"
+    },
+    {
+      "bytes": 13128627,
+      "images": 60,
+      "path": "upload/holdout/holdout-03.zip",
+      "questions": 100,
+      "sha256": "81baa6c8c8039cc9b9242c0fd573c6bef8d8fdf05d8ca46eaf6b326b3594de6f"
+    }
+  ],
+  "splits": {
+    "dev": {
+      "by_dataset": {
+        "ChartQA": {
+          "images": 30,
+          "questions": 60,
+          "types": {
+            "aggregate_or_count": 29,
+            "compare_or_trend": 8,
+            "other_chart": 23
+          }
+        },
+        "DocVQA": {
+          "images": 30,
+          "questions": 60,
+          "types": {
+            "document": 60
+          }
+        },
+        "TabMWP": {
+          "images": 60,
+          "questions": 60,
+          "types": {
+            "calculation": 30,
+            "lookup": 30
+          }
+        },
+        "TextVQA": {
+          "images": 30,
+          "questions": 60,
+          "types": {
+            "ocr": 60
+          }
+        },
+        "VQAv2": {
+          "images": 30,
+          "questions": 60,
+          "types": {
+            "count": 15,
+            "read": 15,
+            "scene": 30
+          }
+        }
+      },
+      "images": 180,
+      "questions": 300,
+      "references_sha256": "4eba03294bac3484ffb3a299e7666736f6335512caa68cc619aa47fdfff28fe5"
+    },
+    "holdout": {
+      "by_dataset": {
+        "ChartQA": {
+          "images": 30,
+          "questions": 60,
+          "types": {
+            "aggregate_or_count": 27,
+            "compare_or_trend": 13,
+            "other_chart": 20
+          }
+        },
+        "DocVQA": {
+          "images": 30,
+          "questions": 60,
+          "types": {
+            "document": 60
+          }
+        },
+        "TabMWP": {
+          "images": 60,
+          "questions": 60,
+          "types": {
+            "calculation": 30,
+            "lookup": 30
+          }
+        },
+        "TextVQA": {
+          "images": 30,
+          "questions": 60,
+          "types": {
+            "ocr": 60
+          }
+        },
+        "VQAv2": {
+          "images": 30,
+          "questions": 60,
+          "types": {
+            "count": 15,
+            "read": 15,
+            "scene": 30
+          }
+        }
+      },
+      "images": 180,
+      "questions": 300,
+      "references_sha256": "40076e6a6af0ae1f740642aa09ebef9a0ece2da9062c6e019ecc21a4d2255110"
+    },
+    "train": {
+      "by_dataset": {
+        "ChartQA": {
+          "images": 60,
+          "questions": 120,
+          "types": {
+            "aggregate_or_count": 56,
+            "compare_or_trend": 21,
+            "other_chart": 43
+          }
+        },
+        "DocVQA": {
+          "images": 60,
+          "questions": 120,
+          "types": {
+            "document": 120
+          }
+        },
+        "TabMWP": {
+          "images": 120,
+          "questions": 120,
+          "types": {
+            "calculation": 60,
+            "lookup": 60
+          }
+        },
+        "TextVQA": {
+          "images": 60,
+          "questions": 120,
+          "types": {
+            "ocr": 120
+          }
+        },
+        "VQAv2": {
+          "images": 60,
+          "questions": 120,
+          "types": {
+            "count": 30,
+            "read": 30,
+            "scene": 60
+          }
+        }
+      },
+      "images": 360,
+      "questions": 600,
+      "references_sha256": "e9a4b671a861327b5ff7621d36584afad0094deceb0956d5fff69468526b6832"
+    }
+  },
+  "upload_bytes": 122816458,
+  "version": "natural_v1"
+}

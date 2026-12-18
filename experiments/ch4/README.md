@@ -2,6 +2,34 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 五来源自然问答集
+
+2026-12-18 建成 `natural_v1`，720 图、1,200 题，全部来自五个公开数据源的训练部分。每个来源贡献训练 120 题、验证 60 题和独立留出 60 题。此次仅构建原始图文问答集，尚无新模型输出或各预算得分。[分片大小、校验值和分层计数](../../outputs/ch4_probe/natural_v1.json)可用于复核本机产物。图片、题干及答案均保留在 Git 忽略的 `outputs/raw/budget/natural_v1/`。
+
+- VQA v2 取同图场景题与计数或读字题，TextVQA 取同图两个文字问题。两者均要求 10 个原标注中至少 8 个完全一致。保留全部人类答案。只按所需 ZIP 成员下载 TextVQA 图片。
+- ChartQA 取人工训练原题。题型来自题干关键词，只用来描述构成。DocVQA 固定取公开训练集第 0 和 18 两个分片，每个 UCSF 文档选择一页两题，保留多个可接受答案。TabMWP 取一表一题的自由回答子集，查表和计算各半，用单元格数值核验官方答案。
+- 按来源图号、原文档或无序表格内容分组。全局排除旧 222 图与新图之间、各分区之间的重复文件、解码 RGB、近似相同的缩略图和规范化题干。缩略图为 64×64 灰度图，平均绝对差不超过 0.25 时剔除。此检查不能保证语义或问句模板均不重合。未使用 CharXiv Test 800。
+
+**复建与核验**　从仓库根目录运行，保留旧 32、150、40 图对应的盲包、清单和本地参考答案以作排除。使用 Python 3.10、NumPy、Pillow、requests 及 pyarrow。候选构建支持已有缓存，回读校验不联网。
+
+```bash
+python -m experiments.ch4.natural_scene
+python -m experiments.ch4.natural_text
+python -m experiments.ch4.natural_doc
+python -m experiments.ch4.natural_table
+python -m experiments.ch4.natural_dataset
+python -m experiments.ch4.natural_dataset --verify
+python -m experiments.ch4.natural_preview
+python -m unittest experiments.ch4.test_natural_dataset
+```
+
+本地 `index.html` 只展示训练集。各分区的本地 `local/*.jsonl` 包含原始题号、分组、参考答案和 `uid`。推理只传所需的 `upload/<split>/*.zip`，优先取 `train-01.zip`。每包 100 题、60 图，仅含图片与 `inputs.json`。问题索引在包内从零开始。用分片 SHA-256 和包内索引联结结果，每个分片单独保存断点。决策时禁用来源、题序、题型、每图题数及其他请求的参考信息。保留旧实验的固定输入校验，新分片使用 `natural_pack.read_shard` 读取。
+
+```bash
+# 在上传端或 Colab 接收端使用同一条校验命令，只需 Python 标准库
+python experiments/ch4/natural_pack.py outputs/raw/budget/natural_v1/upload/train/train-01.zip --sha ed6c42e05ed43dc983530c934537144c805bc2cb14efe24308e50d6bdd35aab1
+```
+
 ## 同图等成本分配和高预算回退
 
 2026-12-17 的跟进实验使用 7B 的同一环境和问题后缀，保留原有 30 题和 270 题结果。事先设定以下检验。
