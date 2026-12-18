@@ -2,6 +2,23 @@
 
 在 CharXiv 验证集上用 Qwen3-VL-4B-Thinking 做配对实验。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## 预算分配收益来源与预测器失效诊断
+
+基于 `79073bf` 的训练和开发证据进行 CPU 诊断。使用 Python 3.10、NumPy 1.26.4、scikit-learn 1.7.2、SciPy、threadpoolctl。保留原有 `natural_v1` 本地训练与开发包、统一标签、早期隐藏状态、纯文本、目录评分及 `robust_replay`、`core_replay` 断点。原开发集已反复分析，区间均为探索性。禁止用历史独立测试结果选择新方法。
+
+```bash
+python -m experiments.ch4.diagnose_cost
+python -m experiments.ch4.diagnose_features
+python -m experiments.ch4.diagnose_semantics
+python -m experiments.ch4.diagnose_plot
+python -m unittest discover -s experiments/ch4 -p "test_diagnose*.py"
+```
+
+- [成本与分配](../../outputs/ch4_probe/diagnose_cost.json)的 `panels.S1` 是混合开发 300 题，`S6` 为去表重组 240 题。P1–P9 和幂律对照遵守整批真实总 K 和两项峰值限制，每组 10 个整图布局。P2 仅近似固定页数。等成本、放宽峰值、真实得分单侧上界均为诊断，不能当成可部署的等额效果。F0 并列采用原优化器对浮点值的精确求和。每布局保存带指纹断点。
+- [目录与加档](../../outputs/ch4_probe/diagnose_features.json)按原提示绑定首组四头评分，核验页数及回填字节。训练拟合探针，在开发计算 Spearman、按来源控制的相关、升级事件 AUC/AP/Brier 和整图配对区间。M1 档间差只用于排序。旧头部消融保留原提示标识，未混合计分。
+- [语义对照](../../outputs/ch4_probe/diagnose_semantics.json)的 S1–S7 为特征编号，H 系列将纯文本换成浅层多模态，场景键为 `mixed` 和 `no_tables`。训练集拟合投影和模型，已知路线直接复用。同图预留一高一低档的诊断与原混合批的分配分别记录。
+- [诊断图](../../outputs/ch4_probe/diagnose_mechanism.png)只需脱敏成本汇总、Matplotlib 与中文字体。
+
 ## 独立自然问答正式验证
 
 使用 [natural_v1](../../outputs/ch4_probe/natural_v1.json) 原始划分。训练 600 题，开发 300 题，独立测试 180 图、300 题。沿用本地 Python 3.10、NumPy 1.26.4、scikit-learn 1.7.2 环境，单线程复算。[冻结协议](../../outputs/ch4_probe/final_protocol.json) 和 [脱敏结果](../../outputs/ch4_probe/final_budget.json) 可公开，原图、参考与逐题记录仅保存在本地。复画八图只需两个公开汇总 `final_budget.json`、`core_budget.json`、Matplotlib 和中文字体。
