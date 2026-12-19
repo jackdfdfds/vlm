@@ -2,6 +2,47 @@
 
 当前预算分配实验在五来源自然问答上使用 Qwen2.5-VL-7B-Instruct。早期轮内刷新实验在 CharXiv 验证集上使用 Qwen3-VL-4B-Thinking。沿用 G1 按论文 ID 划分的 Dev 200 图和 Test 800 图，划分种子 42。早期问答取固定顺序的前 8 或 32 图，时序验证另取 Dev 索引 64–95（从 0 开始）。第三章的模型适配器、分页和冻结配置只读复用。结果和使用限制见[实验汇总](../../outputs/ch4_probe/README.md)。
 
+## E5 真实卸载与跨请求在线分配
+
+[实测结果与限制](../../outputs/ch4_probe/README.md#e5-真实卸载与跨请求在线分配) · [汇总数据](../../outputs/ch4_probe/e5_report.json) · [流程图](../../outputs/ch4_probe/e5_flow.png)
+
+**决策位置**　首次图像轮按第三章标准档建立历史，只生成 1 个词元。真实问题轮的第 3 层先算首组评分。在调用第三章 GQA Top-K 前，用每请求独立的函数环境读取 4 个 KV 头的均分，暂停当前协程。CPU 从实时分数提取原 11 个统计量，结合视觉词元数的对数和缩略图主色箱占比是否达到一半，调用冻结的挽回和受损预测器。效用为挽回概率减去 2 倍受损概率。只允许 8.3%、20%、30%、50% 四档。以固定档的批总页数为等式约束，以该批固定档单题页数峰值和视觉 KV 峰值为上限，重排并列解的顺序沿用 42 加请求偏移量。Risk 走预热的 Numba 精确 DP，RiskDP、RiskPacked 和 RiskGreedy 分别走字典、位槽和单位成本贪心。
+
+**恢复执行**　每个协程仍持有自己的问题前缀、位置、投影结果、策略及缓冲区。得到解后替换首组的临时 K，并更新本请求后续层组的召回率。继续用第三章原有 Top-K 和实际 CPU 卸载、回填、解码路径。没有第二次为预算运行模型。首组均值归并会额外做一次，D2H 同步、主色统计和等待状态均计入测量。每题断言只编码一张图、两轮各预填充一次、四组 K 一致，非 Full 路径的每层回填总字节数须与目标切片和驻留负载相符。调度批可容纳多个请求，GPU 始终逐个执行。
+
+**边界与复核**　只用原开发集 S1、种子 42 的整图布局和训练 600 题的冻结推理系数。TabMWP 沿用数字协议。固定档 check 独立运行原选页函数，生成结束后才取出评分。历史断点没有完整页 ID，首组只能按存档分数检查 Top-K 集合。同机另跑固定四档，使用本机冻结代码从原版首组分数重算选档，逐题核对执行档的四组 ID、词元、答案和字节。对历史与当次的四档答案交叉套用两套选档，区分生成变化和分配变化。所有参考答案和评分都留在本地。
+
+### 复现实验
+
+GPU 环境为 L4 23,034 MiB、驱动 580.82.07、Python 3.13.18、PyTorch 2.14.1+cu130、torchvision 0.29.1+cu130、transformers 5.27.1、accelerate 1.16.0、Pillow 11.3.0、NumPy 2.4.6、SciPy 1.16.3、Numba 0.64.0、greenlet 3.5.6、nvidia-ml-py 13.620.70。模型为 [Qwen2.5-VL-7B-Instruct 冻结快照](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/tree/cc594898137f460bfe9f0759e9844b3ce807cfb5)，5 个分片 SHA-256 均与官方元数据匹配。使用 BF16、SDPA、每页 4 个词元。冻结基线来自 Git 对象 `721b651`，脚本签名按相对路径与换行归一后的内容计算。
+
+1. 保留本地原开发数据、冻结模型及历史断点。在仓库根目录生成无答案输入、仅供推理的系数和可复现的运行代码包。工作树中的第三章改动不参与打包。命令不会申请显卡。
+2. 仅把 `outputs/raw/budget/e5/` 中的 `worker.zip`、`dev.zip` 和 `weights.npz` 放到独立 GPU 工作目录。解开 worker.zip，模型目录命名为 `Qwen2.5-VL-7B-Instruct`。在 GPU 工作目录设置 `PYTHONPATH=src`、OMP 和 BLAS 单线程，运行 `python -m experiments.ch4.e5_worker`。复核原版可单独运行 `python -m experiments.ch4.e5_control`，避免与测速进程同时运行。
+3. 在本机生成队列，按阶段核验后再将对应 JSON 原子放入工作目录的 `queue/`。完成时重命名为 .done。每个批次先写临时文件后原子替换，续跑需保留同版本 result、queue 和输入。程序核验运行环境、代码、批次身份，碰到冲突即停止。
+4. 将 GPU 端 result 树按原相对路径取回 `outputs/raw/budget/e5/result/`。本地校验签名、覆盖率、驻留、计数、同机与历史参考，计算按来源分层的图片配对和整批配对区间，各 5,000 次。归档只发布汇总数及图表。定长输出跳过评分。
+
+```powershell
+python -m experiments.ch4.e5_evidence
+python -m experiments.ch4.e5_route
+python -m experiments.ch4.e5_plan bundle
+python -m experiments.ch4.e5_plan smoke --name 01-smoke
+python -m experiments.ch4.e5_plan first --name 02-first
+python -m experiments.ch4.e5_plan hundred --name 03-hundred
+python -m experiments.ch4.e5_plan complete --name 04-complete
+python -m experiments.ch4.e5_plan resources --name 05-resources
+python -m experiments.ch4.e5_plan controls --name 06-controls
+python -m experiments.ch4.e5_plan perf --sizes 1 20 --modes natural --name 07-core
+python -m experiments.ch4.e5_plan perf --sizes 5 10 30 --modes natural --name 08-natural
+python -m experiments.ch4.e5_plan perf --modes 32 --name 09-fixed32
+python -m experiments.ch4.e5_plan perf --modes 64 --name 10-fixed64
+python -m experiments.ch4.e5_plan stop --name 99-stop
+python -m experiments.ch4.e5_report
+python -m experiments.ch4.e5_report --publish
+python -m experiments.ch4.e5_plot
+```
+
+**计时口径**　各档共用已解码、同时到达的输入。自然生成上限 64，定长 32/64 忽略 EOS。每个调度规模只用开发集首批，预热后 5 次轮换方法顺序。组批等待 T1 设为零，首词与末词时间包含图像轮和等待其他请求的时间，另存仅问题轮、剔除其他请求等待的服务时间。TPOT 按首词之后的实际解码步数加权。吞吐按整批墙钟计时，包含收尾与计量。T2/T11 包含子过程，CPU 与 CUDA 区间存在重叠。T10 的范围包括暂存和复制，纯 DMA 仅由独立 Profiler 抽样给出。每批 check 和 resources 前清空闲缓存，perf 每组第 1 轮清缓存、其后共享进程保留池。显存主比较以同口径 check 为准，NVML 峰值是采样下界。
+
 ## 异构视觉请求下的精确求解与风险控制
 
 **暂定题目**　《面向异构视觉请求的KV缓存自适应预算分配与高效求解》。本轮完成 E1 至 E4。用原开发集复核算法，冻结两批独立 300 题和 CharXiv Test 800，未重新训练或调用 GPU。原协议、第三章实现和此前独立结论均保持不变。
